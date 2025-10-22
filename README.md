@@ -1,70 +1,208 @@
-# Getting Started with Create React App
+# Zajuna Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Frontend web application for the Zajuna learning management system (LMS), built with a Moodle-inspired user interface. This project provides a modern, responsive interface for managing users, courses, and administrative tasks.
 
-## Available Scripts
+## 🚀 Características Principales
 
-In the project directory, you can run:
+- **Navegación Tipo Moodle**: Sidebar jerárquico con navegación intuitiva y colapsable
+- **Gestión de Usuarios**: CRUD completo con filtros avanzados y búsqueda
+- **Sistema de Filtros**: Controles dinámicos con operadores personalizables
+- **Páginas de Categorías**: Vistas organizadas para Usuarios, Cuentas y Cursos
+- **Routing Hash-Based**: Compatible con la estructura de Moodle
+- **Formularios Optimizados**: Validación, estados de focus y feedback visual
+- **Tabla Compacta**: Visualización eficiente con paginación y hover states
+- **Responsive Design**: Adaptable a diferentes tamaños de pantalla
+
+## 🛠️ Tecnologías Utilizadas
+
+- **React** 18.x
+- **React Router DOM** v6 (HashRouter)
+- **Axios** para llamadas a API REST
+- **React Icons** para iconografía
+- **CSS Custom** (moodle-theme.css) para estilos precisos
+- **Create React App** como base
+
+## 📋 Requisitos Previos
+
+- Node.js >= 14.x
+- npm >= 6.x
+- Acceso al backend/API de Zajuna (Moodle)
+
+## ⚙️ Instalación
+
+1. Clonar el repositorio:
+```bash
+git clone https://github.com/Jr01sena/Zajuna.git
+cd Zajuna
+```
+
+2. Instalar dependencias:
+```bash
+npm install
+```
+
+3. Configurar variables de entorno:
+```bash
+cp .env.example .env
+```
+
+Editar `.env` con tus credenciales:
+```properties
+REACT_APP_API=http://localhost/zajuna/zajuna/webservice/rest/server.php
+REACT_APP_API_KEY=tu_api_key_aqui
+```
+
+4. Iniciar el servidor de desarrollo:
+```bash
+npm start
+```
+
+La aplicación se abrirá en [http://localhost:3000](http://localhost:3000)
+
+## 📦 Comandos Disponibles
 
 ### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Ejecuta la app en modo desarrollo.\
+Los cambios se reflejan automáticamente sin recargar la página.
 
 ### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Ejecuta el test runner en modo interactivo.
 
 ### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Genera la versión optimizada para producción en la carpeta `build/`.\
+Los archivos están minificados y listos para deploy.
 
 ### `npm run eject`
+⚠️ **Operación irreversible**. Expone la configuración interna de Webpack/Babel.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## 📁 Estructura del Proyecto
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```
+zajuna-frontend/
+├── public/                    # Archivos estáticos
+├── src/
+│   ├── api/                  # Clientes de API (Axios)
+│   │   ├── apiClientUsers.js
+│   │   └── apiClientCourses.js
+│   ├── assets/               # Logos y recursos
+│   │   └── logos/
+│   ├── components/           # Componentes reutilizables
+│   │   ├── Sidebar/         # Navegación lateral
+│   │   ├── UsersTableView.js
+│   │   ├── UserForm.js
+│   │   └── ...
+│   ├── hooks/               # Custom hooks
+│   │   └── useDebounce.js
+│   ├── layout/              # Componentes de layout
+│   │   ├── ZajunaHeader.js
+│   │   ├── ZajunaSidebar.js
+│   │   └── ZajunaLayout.js
+│   ├── pages/               # Páginas principales
+│   │   ├── UsersPage.js
+│   │   ├── AccountsPage.js
+│   │   ├── CoursesPage.js
+│   │   ├── UserFormPage.js
+│   │   └── UserEditPage.js
+│   ├── services/            # Lógica de negocio/API
+│   │   ├── usersService.js
+│   │   └── coursesService.js
+│   ├── styles/              # Estilos globales
+│   │   └── moodle-theme.css
+│   ├── App.js               # Componente raíz y routing
+│   └── index.js             # Entry point
+├── .env.example             # Plantilla de variables de entorno
+├── .gitignore
+├── package.json
+└── README.md
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## 🎨 Sistema de Estilos
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+El proyecto utiliza un tema custom (`moodle-theme.css`) con variables CSS:
 
-## Learn More
+```css
+--moodle-green: #39A900        /* Verde Zajuna/Moodle */
+--moodle-header-blue: #053449  /* Azul oscuro para iconos */
+--moodle-grey-bg: #F5F7F6      /* Fondo de página */
+--moodle-border: #D6D6D6       /* Bordes */
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Métricas de Componentes
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+**Filtros:**
+- Select: 34px alto, 116px ancho, border-radius 10px
+- Input: 34px alto, 200px ancho, border-radius 6px
+- Gap: 4px entre controles
 
-### Code Splitting
+**Sidebar:**
+- Width: 340px
+- Padding por nivel: 20px (nivel 1), 32px (nivel 2), 44px (nivel 3)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+**Tabla:**
+- Filas body: padding vertical 3px, line-height 14px
+- Columnas 2+: padding-left 44px
 
-### Analyzing the Bundle Size
+## 🔗 Rutas Disponibles
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+| Ruta | Componente | Descripción |
+|------|-----------|-------------|
+| `/` | UsersTableView | Lista principal de usuarios |
+| `/users` | UsersPage | Categoría: Usuarios |
+| `/users/accounts` | AccountsPage | Categoría: Cuentas |
+| `/users/new` | UserFormPage | Formulario nuevo usuario |
+| `/users/:id/edit` | UserEditPage | Editar usuario existente |
+| `/courses` | CoursesPage | Categoría: Cursos |
 
-### Making a Progressive Web App
+## 🔧 Configuración de API
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+El proyecto consume la API REST de Moodle/Zajuna. Endpoints principales:
 
-### Advanced Configuration
+- **GET** `/webservice/rest/server.php?wsfunction=core_user_get_users`
+- **POST** `/webservice/rest/server.php?wsfunction=core_user_create_users`
+- **POST** `/webservice/rest/server.php?wsfunction=core_user_update_users`
+- **POST** `/webservice/rest/server.php?wsfunction=core_user_delete_users`
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+Parámetros requeridos:
+- `wstoken`: Token de autenticación
+- `moodlewsrestformat`: json
 
-### Deployment
+## 📝 Notas de Desarrollo
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+### Decisiones Técnicas
 
-### `npm run build` fails to minify
+1. **HashRouter vs BrowserRouter**: Se usa hash routing para compatibilidad con la estructura de directorios de Moodle.
+2. **CSS Custom vs Library**: CSS puro permite control exacto del estilo Moodle sin sobrecarga.
+3. **Client-side filtering**: `getUserById` filtra en cliente por limitaciones de la API (workaround temporal).
+4. **Iconografía externa**: Iconos de ayuda/required fuera de inputs para mejor UX.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### Pendientes de Optimización
+
+- [ ] Resolver ESLint warnings (unused vars, anchor validity)
+- [ ] Optimizar `getUserById` con endpoint dedicado backend
+- [ ] Implementar lazy loading en rutas
+- [ ] Añadir tests unitarios para componentes clave
+
+## 🤝 Contribución
+
+1. Fork el proyecto
+2. Crea una rama para tu feature (`git checkout -b feature/nueva-caracteristica`)
+3. Commit tus cambios (`git commit -m 'feat: añadir nueva característica'`)
+4. Push a la rama (`git push origin feature/nueva-caracteristica`)
+5. Abre un Pull Request
+
+## 📄 Licencia
+
+Este proyecto es privado y pertenece a Zajuna/SENA.
+
+## 👥 Autores
+
+- Equipo de Desarrollo Zajuna
+
+## 📞 Soporte
+
+Para reportar bugs o solicitar features, abre un issue en el repositorio.
+
+---
+
+**Última actualización:** Octubre 2025  
+**Estado:** ✅ Producción Ready
