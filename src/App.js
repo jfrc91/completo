@@ -1,0 +1,27 @@
+import React from "react";
+import UsersTableView from "./components/UsersTableView";
+import ZajunaLayout from "./layout/ZajunaLayout";
+import { Routes, Route } from "react-router-dom";
+import UserFormPage from "./pages/UserFormPage";
+import UserEditPage from "./pages/UserEditPage";
+import UsersPage from "./pages/UsersPage";
+import AccountsPage from "./pages/AccountsPage";
+import CoursesPage from "./pages/CoursesPage";
+
+function App() {
+  return (
+    <ZajunaLayout>
+      <Routes>
+        <Route path="/" element={<UsersTableView />} />
+        <Route path="/users" element={<UsersPage />} />
+        <Route path="/users/accounts" element={<AccountsPage />} />
+        <Route path="/users/new" element={<UserFormPage />} />
+        <Route path="/users/:id/edit" element={<UserEditPage />} />
+        <Route path="/courses" element={<CoursesPage />} />
+      </Routes>
+    </ZajunaLayout>
+  );
+}
+
+export default App;
+

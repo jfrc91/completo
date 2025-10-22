@@ -1,0 +1,855 @@
+/* src/styles/moodle-theme.css
+   Tema visual tipo Moodle / Zajuna para la vista "Examinar lista de usuarios"
+   Última actualización: 2025-10-18
+*/
+
+/* GLOBAL */
+:root{
+  --moodle-green-strong: #39A900; /* header dark green - Zajuna green */
+  --moodle-green: #39A900; /* strong green for buttons/active - Zajuna green */
+  --moodle-green-light: #E6EFDC; /* table header */
+  --moodle-grey-bg: #F5F7F6; /* page background */
+  --moodle-text: #333333;
+  --moodle-accent: #0D47A1; /* blue breadcrumb / links */
+  --moodle-header-blue: #053449; /* Zajuna/Moodle header dark blue */
+  --moodle-border: #D6D6D6;
+  --sidebar-bg: #e8e8e8;
+  --sidebar-item-hover: #d8d8d8;
+  /* Table spacing control */
+  --table-from-second-left-padding: 44px; /* total left padding from column 2 onwards */
+}
+
+/* ==========================
+   SIDEBAR NAVIGATION
+   ========================== */
+.zajuna-sidebar {
+  /* Match layout column width to avoid extra right gap next to the green divider */
+  width: 340px;
+  min-width: 340px;
+  background: #ffffff;
+  border-right: none;
+  padding: 12px 0;
+  font-family: Arial, sans-serif;
+  overflow-y: visible;
+  height: auto;
+}
+
+/* Sidebar Section */
+.sidebar-section {
+  margin-bottom: 24px;
+  background: #cccccc;
+  border-radius: 8px;
+  margin: 8px 8px;
+  padding: 8px 0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.sidebar-section-header {
+  padding: 8px 12px;
+  background: #ffffff;
+  border-radius: 6px;
+  margin: 0 8px 8px 8px;
+}
+
+.sidebar-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--moodle-green);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-section-content {
+  padding: 4px 0;
+}
+
+/* Sidebar Nav Items */
+.sidebar-nav-item {
+  width: 100%;
+}
+
+.sidebar-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  color: #222222;
+  text-decoration: none;
+  font-size: 13px;
+  transition: background 0.15s;
+  cursor: pointer;
+}
+
+.sidebar-nav-item.level-1 .sidebar-nav-link {
+  padding-left: 20px;
+}
+
+.sidebar-nav-item.level-2 .sidebar-nav-link {
+  padding-left: 32px;
+}
+
+.sidebar-nav-item.level-3 .sidebar-nav-link {
+  padding-left: 44px;
+  font-size: 12.5px;
+}
+
+.sidebar-nav-link:hover {
+  background: var(--sidebar-item-hover);
+}
+
+.sidebar-nav-item.active .sidebar-nav-link {
+  background: var(--moodle-green-light);
+  font-weight: 600;
+}
+
+.nav-item-chevron {
+  display: inline-flex;
+  align-items: center;
+  color: #666;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.nav-item-chevron:hover {
+  color: #333;
+}
+
+.nav-item-icon {
+  display: inline-flex;
+  align-items: center;
+  color: #053449; /* Moodle dark blue color for icons */
+  flex-shrink: 0;
+}
+
+.nav-item-text {
+  flex: 1;
+  color: #222222;
+  cursor: pointer;
+}
+
+.nav-item-text:hover {
+  text-decoration: underline;
+}
+
+/* Sidebar Search */
+.sidebar-search {
+  padding: 8px 12px;
+}
+
+.sidebar-search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-search-input {
+  width: 100%;
+  height: 32px;
+  padding: 6px 32px 6px 10px;
+  border: 1px solid #bdbdbd;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: Arial, sans-serif;
+  outline: none;
+  background: #fff;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.sidebar-search-input:focus {
+  border-color: var(--moodle-green);
+  border-width: 2px;
+  padding: 5px 31px 5px 9px;
+}
+
+.sidebar-search-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s;
+}
+
+.sidebar-search-btn:hover {
+  color: var(--moodle-green);
+}
+
+html,body,#root {
+  height: 100%;
+  margin: 0;
+  font-family: "Arial", "Helvetica", sans-serif;
+  color: var(--moodle-text);
+  background: #fff;
+  overflow-x: hidden;
+}
+
+/* Ensure main title starts flush to align with sidebar block top */
+.moodle-title {
+  margin: 0;
+  padding: 0;
+}
+
+.table-moodle {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-family: "Arial", "Helvetica", sans-serif;
+  background: #fff;
+}
+.table-moodle thead {
+  background: var(--moodle-green-light);
+}
+.table-moodle th, .table-moodle td {
+  /* Igualar altura visual entre encabezado y filas usando line-height */
+  padding: 6px 12px; /* vertical compacto */
+  text-align: left;
+  border-bottom: 1px solid #e6e6e6;
+  font-size: 13px;
+  line-height: 16px; /* controla la altura del contenido */
+  height: auto; /* evita forzar alturas distintas por navegador */
+  box-sizing: border-box;
+}
+.table-moodle thead {
+  background: #fff;
+}
+.table-moodle th {
+  color: var(--moodle-green);
+  font-weight: 700;
+  font-size: 13px;
+  background: #fff;
+  border-bottom: 2px solid #e6e6e6;
+}
+.table-moodle thead tr:first-child th {
+  border-top: 2px solid #e6e6e6 !important;
+}
+.table-moodle th.table-icons {
+  color: #222 !important;
+}
+  .table-moodle tbody tr:hover {
+    background: #e0e0e0 !important;
+  }
+/* Alternado de filas: solo una definición */
+.table-moodle tbody tr:nth-child(odd) {
+  background-color: #f5f7f6 !important;
+}
+.table-moodle tbody tr:nth-child(even) {
+  background-color: #fff !important;
+}
+.table-moodle td.user-name {
+  color: var(--moodle-green);
+  font-weight: 400; /* not bold, only header is bold */
+}
+  .table-icons {
+    text-align: center;
+    width: 90px;
+  }
+.moodle-paginator-top {
+  display:flex;
+  gap:6px;
+  align-items:center;
+}
+
+/* PAGINATION (Moodle Zajuna exact style) */
+.moodle-pager {
+  display: flex;
+  gap: 0;
+  justify-content: center;
+  align-items: center;
+  margin: 10px 0;
+}
+.moodle-pager button {
+  min-width: 36px;
+  height: 32px;
+  border-radius: 0;
+  border: 1px solid #dcdcdc;
+  border-left: none;
+  background: #fff;
+  color: var(--moodle-green);
+  cursor: pointer;
+  padding: 0 8px;
+  font-size: 13px;
+  font-family: Arial, sans-serif;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  box-shadow: none;
+  font-weight: 400;
+}
+.moodle-pager button:first-child {
+  border-left: 1px solid #dcdcdc;
+  border-radius: 6px 0 0 6px;
+}
+.moodle-pager button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.moodle-pager button:hover:not(:disabled) {
+  background: #f7f7f7;
+  border-color: #cfcfcf;
+  color: var(--moodle-green);
+}
+.moodle-pager button.active {
+  background: var(--moodle-green);
+  color: #fff;
+  border-color: var(--moodle-green);
+  font-weight: 600;
+}
+.moodle-pager button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* FILTER AREA */
+.moodle-filter {
+  padding: 14px 18px;
+  border-bottom:1px solid var(--moodle-border);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.moodle-filter.closed .filter-body { display: none; }
+/* Flecha de despliegue con círculo gris al hover */
+.filter-header .moodle-chevron-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  border: none;
+  color: #1d1d1d;
+  cursor: pointer;
+  padding: 0;
+  font-size: 16px;
+}
+.filter-header .moodle-chevron-toggle .moodle-chevron-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  transition: background 0.15s;
+  margin-right: 8px;
+}
+.filter-header .moodle-chevron-toggle:hover .moodle-chevron-circle {
+  background: #f0f1f2;
+}
+.filter-header .moodle-chevron-toggle .chevron {
+  color: #222;
+  width: 20px;
+  height: 20px;
+  display: block;
+  transition: color 0.15s;
+}
+.filter-header .moodle-chevron-toggle:hover .chevron {
+  color: var(--moodle-green);
+}
+.filter-header .moodle-chevron-toggle .filter-title {
+  color: #1d1d1d;
+  font-size: 16px;
+  font-weight: 400;
+}
+.moodle-filter .filter-row {
+  display: flex;
+  gap: 8px !important; /* fixed gap to combine with label margin for total spacing */
+  align-items: center;
+  padding-left: 36px; /* indentación para alinear con el botón 'Añadir filtro' */
+  margin-bottom: 12px; /* a bit more vertical space */
+}
+.moodle-filter label {
+  font-size: 14px;
+  color: #222;
+  width: 220px; /* ensure long label fits in one line */
+  min-width: 220px;
+  white-space: nowrap; /* keep label in a single line */
+  font-weight: 400;
+  margin-right: 100px !important; /* Final spacing: 100px + 8px gap */
+}
+.moodle-filter select, .moodle-filter input {
+  height: 32px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #bdbdbd;
+  font-size: 14px;
+  background: #fff;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+/* default widths for better spacing (can shrink on very small screens) */
+.moodle-filter .filter-row select { min-width: 150px; }
+.moodle-filter .filter-row input { min-width: 300px; }
+.moodle-search-input {
+  height: 34px !important; /* match select visual height */
+  padding: 6px 12px !important;
+  border-radius: 6px !important; /* rectangular like screenshot */
+  border: 1px solid #bdbdbd !important;
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  outline: none;
+  background: #fff;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.moodle-search-input:focus {
+  border-color: var(--moodle-green) !important;
+  border-width: 2px !important;
+  box-shadow: 0 0 0 2px rgba(57, 169, 0, 0.18) !important;
+  padding: 5px 11px !important; /* keep total size when border grows */
+}
+
+/* Select with same visual style/effect as search input */
+.moodle-select {
+  height: 34px !important; /* control height */
+  padding: 6px 22px 6px 10px !important; /* tighter padding, keep arrow space */
+  border-radius: 10px !important; /* even less rounded */
+  border: 1px solid #bdbdbd !important;
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  outline: none;
+  background: #fff;
+  box-sizing: border-box;
+  min-width: 88px !important; /* restore previous compact baseline */
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: menulist; /* keep native arrow style */
+  -moz-appearance: menulist;
+  appearance: menulist;
+}
+
+/* Stronger selector to ensure styles apply within filter block */
+.moodle-filter .moodle-select,
+.moodle-filter .moodle-search-input {
+  line-height: 1.2;
+}
+
+/* Tighter space between operator select and input to match screenshot */
+.moodle-filter .filter-row { gap: 4px !important; }
+
+/* Shorter input width to avoid overly long field */
+.moodle-filter .filter-row .moodle-search-input {
+  width: 200px !important; /* much shorter input width */
+  min-width: 200px !important;
+  max-width: 100%;
+}
+
+/* Make the operator select shorter in length */
+.moodle-filter .filter-row .moodle-select {
+  width: 116px !important; /* restore previous width */
+}
+.moodle-select:focus {
+  border-color: var(--moodle-green) !important;
+  border-width: 2px !important;
+  box-shadow: 0 0 0 2px rgba(57, 169, 0, 0.18) !important;
+}
+
+/* Align the actions (Add filter) with the select/input column */
+.moodle-filter .filter-actions {
+  display: flex;
+}
+.moodle-filter .actions-aligned {
+  margin-left: calc(36px + 220px + 100px + 8px); /* Final alignment with 100px label margin */
+  /* eliminado: volver a alineación original */
+}
+.btn-moodle {
+  background: var(--moodle-green);
+  color:#fff;
+  border:1px solid var(--moodle-green);
+  padding:7px 12px;
+  border-radius:7px;
+  font-size:13px;
+  cursor:pointer;
+}
+.btn-moodle:hover { background:#185a1a; }
+
+
+
+/* TABLE */
+
+
+.table-moodle {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-family: "Arial", "Helvetica", sans-serif;
+  background: #fff;
+  box-shadow: none;
+  border-radius: 0;
+  border: none;
+  table-layout: auto;
+}
+.table-moodle thead {
+  background: #fff;
+}
+.table-moodle th, .table-moodle td {
+  padding: 6px 12px; /* vertical compacto */
+  text-align: left;
+  border-bottom: 1px solid #d6d6d6;
+  font-size: 13px;
+  line-height: 16px;
+  height: auto;
+  border-left: none;
+  border-right: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Make body rows shorter without affecting the header */
+.table-moodle tbody td {
+  padding-top: 3px;
+  padding-bottom: 3px;
+  line-height: 14px;
+}
+.table-moodle th {
+  color: var(--moodle-green);
+  font-weight: 700;
+  font-size: 13px;
+  background: #fff;
+  border-bottom: 2px solid #e6e6e6;
+  letter-spacing: 0.02em;
+}
+.table-moodle thead tr:first-child th {
+  border-top: 2px solid #e6e6e6 !important;
+}
+.table-moodle th.table-icons {
+  color: #222 !important;
+}
+.table-moodle tbody tr {
+  transition: background 0.15s;
+}
+.table-moodle tbody tr:hover {
+  background: #e0e0e0 !important;
+}
+.table-icons {
+  text-align: center;
+  width: 110px;
+}
+
+/* icon column */
+.table-icons {
+  text-align: center;
+  width: 140px;
+  min-width: 140px;
+}
+
+/* Shift columns from 'Dirección de correo' to the end slightly to the right */
+/* Applies extra left padding to columns 2..n (keeps the first column unchanged) */
+.table-moodle thead th:nth-child(n+2),
+.table-moodle tbody td:nth-child(n+2) {
+  padding-left: var(--table-from-second-left-padding);
+}
+
+/* icon buttons */
+.icon-btn {
+  border: none;
+  background: transparent;
+  padding: 3px;
+  margin-left: 3px;
+  cursor: pointer;
+  color: var(--moodle-green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-btn svg { width: 16px; height: 16px; }
+.icon-btn.gray { color: #6b6b6b; }
+.icon-btn:hover { transform: translateY(-1px); }
+
+/* Keep pagination also at bottom w/ spacing */
+
+
+.moodle-pager {
+  display: flex;
+  gap: 0;
+  justify-content: center;
+  align-items: center;
+  margin: 10px 0;
+}
+.moodle-pager button {
+  min-width: 36px;
+  height: 32px;
+  border-radius: 0;
+  border: 1px solid #dcdcdc;
+  border-left: none;
+  background: #fff;
+  color: var(--moodle-green);
+  cursor: pointer;
+  padding: 0 8px;
+  font-size: 13px;
+  font-family: Arial, sans-serif;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  box-shadow: none;
+  font-weight: 400;
+}
+.moodle-pager button:first-child {
+  border-left: 1px solid #dcdcdc;
+  border-radius: 6px 0 0 6px;
+}
+.moodle-pager button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.moodle-pager button:hover:not(:disabled) {
+  background: #f7f7f7;
+  border-color: #cfcfcf;
+  color: var(--moodle-green);
+}
+.moodle-pager button.active {
+  background: var(--moodle-green);
+  color: #fff;
+  border-color: var(--moodle-green);
+  font-weight: 600;
+}
+.moodle-pager button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.table-moodle td.user-name {
+  color: var(--moodle-green);
+  font-weight: 400;
+}
+
+
+
+/* Responsive */
+@media (max-width: 768px) {
+  .moodle-container {
+    width: 98%;
+  }
+  
+  .moodle-top-row {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  
+  .table-moodle {
+    font-size: 12px;
+  }
+  
+  .table-moodle thead {
+    background: #fff;
+  }
+  .table-moodle th {
+    color: var(--moodle-green);
+    font-weight: 700;
+    font-size: 13px;
+    background: #fff;
+    border-bottom: 2px solid var(--moodle-green);
+    letter-spacing: 0.02em;
+  }
+  .table-moodle tbody tr:nth-child(odd) {
+    background-color: #f5f7f6 !important;
+  }
+  .table-moodle tbody tr:nth-child(even) {
+    background-color: #fff !important;
+  }
+}
+
+/* ==========================
+   Moodle-like User Form
+   ========================== */
+.moodle-userform {
+  border: none !important;
+  border-radius: 0 !important;
+  overflow: visible;
+  background: #fff;
+  box-shadow: none !important;
+  outline: none !important;
+  /* Fixed gutter for field icons so controls align */
+  --field-icon-gutter: 44px;
+}
+.mform-user-title {
+  /* Bring edit-user title slightly higher to align with sidebar header */
+  padding: 8px 18px 8px 18px;
+  border-bottom: none;
+}
+.mform-user-title h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 24px;
+  font-weight: 400;
+  color: #333;
+  line-height: 1.3;
+}
+.mform-topbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: none;
+  border-bottom: none;
+}
+.mform-topbar-right { display: flex; justify-content: flex-end; }
+.mform-section-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.mform-section-toggle {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: #333;
+  font-family: inherit;
+}
+.mform-section-toggle .moodle-chevron-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  transition: background 0.15s;
+}
+.mform-section-toggle:hover .moodle-chevron-circle {
+  background: #f0f1f2;
+}
+.mform-section-toggle .chevron {
+  color: #222;
+  width: 20px;
+  height: 20px;
+  display: block;
+  transition: color 0.15s;
+}
+.mform-section-toggle:hover .chevron {
+  color: var(--moodle-green);
+}
+.mform-section-toggle .section-title {
+  display: inline-block;
+  line-height: 1;
+  vertical-align: middle;
+  font-size: 16px;
+  font-weight: 400;
+  color: #333;
+}
+.mform-topbar .link-btn { background: none; border: none; color: var(--moodle-green); cursor: pointer; font-size: 13px; }
+.mform-body { padding: 16px 18px; }
+.mform-row { display: flex; align-items: center; gap: 64px; padding: 8px 0; }
+.mform-label { width: 240px; min-width: 240px; color: #222; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; align-self: flex-start; padding-top: 6px; }
+.mform-field { flex: 1; position: relative; }
+.mform-input, .mform-select {
+  width: 420px;
+  max-width: 100%;
+  height: 34px;
+  padding: 6px 10px;
+  border: 1px solid #bdbdbd;
+  border-radius: 4px;
+  font-size: 14px;
+  box-sizing: border-box;
+  background-color: #fff;
+  transition: border-width 0.15s, padding 0.15s;
+}
+.mform-input:focus, .mform-select:focus {
+  background-color: #fff;
+  border: 3px solid var(--moodle-green) !important;
+  outline: none;
+  box-shadow: none;
+  padding: 4px 8px;
+}
+.field-with-icons input:focus,
+.field-with-icons select:focus {
+  background-color: #fff;
+  border: 3px solid var(--moodle-green) !important;
+  outline: none;
+  box-shadow: none;
+  padding: 4px 8px;
+}
+.mform-input.invalid {
+  border: 1px solid #bdbdbd;
+  box-shadow: none;
+}
+.mform-input:disabled, .mform-select:disabled {
+  background-color: #f5f5f5;
+  color: #666;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+/* Icons outside the input with minimal consistent margin */
+.field-with-icons { display: inline-flex; align-items: center; gap: 14px; }
+.field-with-icons .field-icons { display: inline-flex; align-items: center; gap: 6px; min-width: 28px; }
+/* Uniform icon size for field icons */
+.field-with-icons .field-icons svg { width: 14px; height: 14px; }
+/* Keep selects visually consistent */
+.field-with-icons .mform-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-color: #fff; }
+.password-field { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0; align-self: flex-start; }
+.password-field .icon-btn.eye { border: none; background: #fff; color: #333; width: 36px; height: 34px; border: 1px solid #bdbdbd; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color 0.15s; }
+.password-field .icon-btn.eye:hover:not(:disabled) { border-color: var(--moodle-green); }
+.password-field .icon-btn.eye:disabled { opacity: 0.5; cursor: not-allowed; }
+.password-input-row { display: flex; align-items: flex-start; gap: 8px; }
+.mform-check { margin-top: 12px !important; }
+.mform-field .mform-check { margin-top: 12px !important; }
+.checkbox { display: inline-flex; align-items: center; gap: 8px; color: #333; font-size: 14px; width: 100%; }
+/* Checkbox active/ focus styles */
+.mform-field input[type="checkbox"] { accent-color: var(--moodle-green); }
+.mform-field input[type="checkbox"]:focus-visible { outline: 2px solid #000; outline-offset: 1px; }
+.help-icon { margin-left: 6px; display: inline-flex; align-items: center; }
+.req-icon { margin-left: 6px; display: inline-flex; align-items: center; }
+.mform-hint { margin-top: 12px; color: #333; font-size: 12px; display: block; }
+.mform-hint.field-with-icons { display: inline-flex; align-items: flex-start; gap: 14px; }
+.mform-hint.field-with-icons .field-icons { min-width: 28px; }
+.mform-hint.field-with-icons span:last-child { flex: 1; line-height: 1.5; }
+.mform-row-sub { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.mform-sub-label { width: 240px; min-width: 240px; color: #222; font-size: 14px; }
+.mform-sub-field { flex: 1; }
+.mform-actions { display: flex; justify-content: flex-start; gap: 10px; padding-top: 10px; border-top: 1px solid #d6d6d6; margin-top: 8px; padding-left: calc(240px + 64px + 48px); margin-left: 0; }
+.btn-primary { background: var(--moodle-green); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.btn-primary:hover { background: #2f8a00; }
+.btn-secondary { background: #6c757d; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+
+/* ==========================
+   USERS CATEGORY PAGE
+   ========================== */
+.users-category-page {
+  /* Bring the main title slightly higher to align with the sidebar section header */
+  padding: 8px 5px 20px 5px;
+  background: #fff;
+}
+
+.category-main-title {
+  font-size: 28px;
+  color: #333;
+  font-weight: 400;
+  margin: 0 0 20px 0;
+  padding: 0;
+}
+
+.category-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.category-section {
+  border-bottom: 1px solid #ddd;
+  padding: 15px 0;
+}
+
+.category-section:last-child {
+  border-bottom: none;
+}
+
+.category-section-title {
+  font-size: 16px;
+  color: var(--moodle-green);
+  font-weight: 400;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.category-section-title:hover {
+  text-decoration: underline;
+}
+.btn-secondary:hover { background: #5c636a; }
+.mform-alert { padding: 12px; border-radius: 6px; margin: 8px 0; border: 1px solid; }
+.mform-alert.error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+.mform-alert.success { background: #d4edda; border-color: #c3e6cb; color: #155724; }
