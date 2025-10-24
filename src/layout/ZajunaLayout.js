@@ -22,11 +22,12 @@ function ZajunaLayout({ children }) {
       {/* Cuerpo principal */}
       <Box sx={{ display: "flex", backgroundColor: "#E9ECEF", minHeight: "400px" }}>
         {/* Sidebar - comienza al nivel del contenido */}
-        <Box sx={{ 
-          width: "340px",
-          minWidth: "340px",
-          backgroundColor: "#FFFFFF"
-        }}>
+          <Box sx={{ 
+            /* use CSS variable so layout adapts automatically when --sidebar-width changes */
+            width: "var(--sidebar-width)",
+            minWidth: "var(--sidebar-width)",
+            backgroundColor: "#FFFFFF"
+          }}>
           <ZajunaSidebar />
         </Box>
 
