@@ -25,7 +25,7 @@ export default function UsersTableView() {
   const [usernameVal, setUsernameVal] = useState("");
   const [emailOp, setEmailOp] = useState("contains");
   const [emailVal, setEmailVal] = useState("");
-  const [filterLogic, setFilterLogic] = useState("AND"); // AND | OR
+  const [filterLogic] = useState("AND"); // AND | OR
   const [showActiveFilters, setShowActiveFilters] = useState(true);
   const [selectedFiltersToRemove, setSelectedFiltersToRemove] = useState([]);
 
@@ -60,7 +60,7 @@ export default function UsersTableView() {
         return [];
       };
 
-      let baseDataset = [];
+  // baseDataset not used in current implementation
 
       if (fieldFilters.length > 0) {
         // Agrupar por campo y obtener desde by-field en paralelo
@@ -77,8 +77,7 @@ export default function UsersTableView() {
           return [field, normalizeList(raw)];
         }));
 
-        // Combinar por lógica seleccionada (AND/OR) usando ids
-        const byFieldMap = new Map(results);
+  // Combinar por lógica seleccionada (AND/OR) usando ids
         const lists = results.map(([, list]) => list);
 
         const idOf = (u) => u.id ?? `${u.userid ?? u.ID ?? JSON.stringify(u)}`; // heurística
@@ -182,11 +181,7 @@ export default function UsersTableView() {
     }
   };
 
-  const handleRemoveFilter = (idx) => {
-    const newFilters = filters.filter((_, i) => i !== idx);
-    setFilters(newFilters);
-    setCurrentPage(1);
-  };
+  // individual filter removal is handled via selection and handleRemoveSelectedFilters
 
   const handleRemoveSelectedFilters = () => {
     const newFilters = filters.filter((_, i) => !selectedFiltersToRemove.includes(i));
@@ -326,13 +321,13 @@ export default function UsersTableView() {
               />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', marginLeft: 0, marginTop: 0, marginBottom: 0 }}>
-              <a
-                href="#"
-                onClick={(e) => { e.preventDefault(); setShowMoreFilters((v) => !v); }}
-                style={{ color: '#39A900', fontSize: 14, textDecoration: 'none', marginLeft: 0 }}
+              <button
+                type="button"
+                onClick={() => setShowMoreFilters((v) => !v)}
+                style={{ background: 'none', border: 'none', color: '#39A900', fontSize: 14, textDecoration: 'none', cursor: 'pointer', marginLeft: 0 }}
               >
                 {showMoreFilters ? 'Mostrar menos...' : 'Mostrar más...'}
-              </a>
+              </button>
             </div>
             {showMoreFilters && (
               <>

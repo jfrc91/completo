@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import "../../styles/moodle-theme.css";
 
 export default function SidebarSection({ title, children, defaultOpen = false }) {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
+  const [isOpen] = useState(defaultOpen);
 
   return (
     <div className="sidebar-section">

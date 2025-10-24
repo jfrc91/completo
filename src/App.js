@@ -7,6 +7,7 @@ import UserEditPage from "./pages/UserEditPage";
 import UsersPage from "./pages/UsersPage";
 import AccountsPage from "./pages/AccountsPage";
 import CoursesPage from "./pages/CoursesPage";
+import CoursesManagePage from "./pages/CoursesManagePage";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/users/new" element={<UserFormPage />} />
         <Route path="/users/:id/edit" element={<UserEditPage />} />
         <Route path="/courses" element={<CoursesPage />} />
+  <Route path="/courses/manage" element={<CoursesManagePage />} />
       </Routes>
     </ZajunaLayout>
   );

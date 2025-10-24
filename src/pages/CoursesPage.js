@@ -11,7 +11,7 @@ function CoursesPage() {
       
       <div className="category-sections">
         <div className="category-section">
-          <h3 className="category-section-title" onClick={() => navigate('#')}>
+          <h3 className="category-section-title" onClick={() => navigate('/courses/manage')}>
             Administrar cursos y categorías
           </h3>
         </div>

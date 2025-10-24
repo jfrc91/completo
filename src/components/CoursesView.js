@@ -1,0 +1,586 @@
+import React, { useEffect, useState } from "react";
+import { CircularProgress, Alert, Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { FaEye, FaCog, FaGripLines, FaSearch, FaArrowUp, FaArrowDown, FaTrash, FaCopy } from "react-icons/fa";
+import { coursesService } from "../services/coursesService";
+
+export default function CoursesView() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const [selectedCourse, setSelectedCourse] = useState(null);
+  const [enrolledUsers, setEnrolledUsers] = useState([]);
+
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [topFilter, setTopFilter] = useState("");
+  const [searchValue, setSearchValue] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [allCourses, setAllCourses] = useState([]);
+  const [loadingAllCourses, setLoadingAllCourses] = useState(false);
+  const [searchResults, setSearchResults] = useState(null); // null = no active search, [] = searched but no results
+  const [searchMeta, setSearchMeta] = useState({ count: 0, raw: null });
+
+  const handleSearchAction = async () => {
+    const q = (searchValue || '').trim();
+    if (!q) {
+      setSearchResults(null);
+      return;
+    }
+    setLoadingAllCourses(true);
+    try {
+      // Use the service search which will prefer a server endpoint but will
+      // always fall back to a global client-side filter to guarantee results
+      // include any course in the database.
+      const list = await coursesService.search(q);
+      const arr = Array.isArray(list) ? list : (list.items || list.courses || list || []);
+      setSearchMeta({ count: arr.length, raw: null });
+      setSearchResults(arr);
+    } catch (e) {
+      console.error('search error', e);
+      setSearchResults([]);
+      setSearchMeta({ count: 0, raw: null });
+    } finally {
+      setLoadingAllCourses(false);
+    }
+  };
+  const [coursesInCategory, setCoursesInCategory] = useState([]);
+  const [loadingCategoryCourses, setLoadingCategoryCourses] = useState(false);
+
+  useEffect(() => {
+    const loadAll = async () => {
+      try {
+        const res = await coursesService.getCategories();
+        // API might return an array or an object with items/categories
+        let cats = [];
+        if (Array.isArray(res)) cats = res;
+        else cats = res.items || res.categories || res || [];
+        // If the API doesn't include a numeric count property for categories, fetch counts per category
+        // Note: this triggers one request per category when needed; acceptable for small sets.
+        const needCounts = cats.filter((c) => {
+          const has = c.coursecount !== undefined && c.coursecount !== null;
+          const hasAlt = c.count !== undefined && c.count !== null;
+          return !(has || hasAlt || (c.courses && Array.isArray(c.courses)));
+        });
+
+        if (needCounts.length > 0) {
+          // fetch counts in parallel
+          const counts = await Promise.all(
+            needCounts.map(async (c) => {
+              try {
+                const cr = await coursesService.getCoursesByField("category", c.id);
+                const list = Array.isArray(cr) ? cr : (cr.items || cr.courses || cr || []);
+                return { id: c.id, _count: list.length };
+              } catch (e) {
+                return { id: c.id, _count: 0 };
+              }
+            })
+          );
+          const countsMap = counts.reduce((acc, cur) => ({ ...acc, [String(cur.id)]: cur._count }), {});
+          cats = cats.map((c) => ({ ...c, _count: countsMap[String(c.id)] ?? c._count }));
+        }
+
+  // Ensure a visible flag exists for each category (default: visible)
+  cats = cats.map((c) => ({ ...c, visible: c.visible !== undefined ? c.visible : true }));
+  setCategories(cats);
+        if (cats.length > 0) setSelectedCategory((prev) => String(prev || cats[0].id));
+      } catch (e) {
+        setError("No se pudieron cargar las categorías");
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadAll();
+  }, []);
+
+  useEffect(() => {
+    const load = async () => {
+      if (!selectedCategory) {
+        setCoursesInCategory([]);
+        return;
+      }
+      setLoadingCategoryCourses(true);
+      try {
+        const res = await coursesService.getCoursesByField("category", selectedCategory);
+        const list = res.items || res.courses || res || [];
+        setCoursesInCategory(list);
+      } catch (e) {
+        setCoursesInCategory([]);
+      } finally {
+        setLoadingCategoryCourses(false);
+      }
+    };
+    load();
+  }, [selectedCategory]);
+
+  // Load all courses when topFilter == 'courses'
+  useEffect(() => {
+    let mounted = true;
+    const loadAll = async () => {
+      // Only load global list when user selected 'courses' and no specific category is selected
+      if (topFilter !== 'courses' || (topFilter === 'courses' && selectedCategory)) return;
+      setLoadingAllCourses(true);
+      try {
+        const res = await coursesService.getAll();
+        const list = Array.isArray(res) ? res : (res.items || res.courses || res || []);
+        if (mounted) setAllCourses(list);
+      } catch (e) {
+        if (mounted) setAllCourses([]);
+      } finally {
+        if (mounted) setLoadingAllCourses(false);
+      }
+    };
+    loadAll();
+    return () => { mounted = false; };
+  }, [topFilter, selectedCategory]);
+
+  // Debounce search input to avoid rapid filtering
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchValue), 250);
+    return () => clearTimeout(t);
+  }, [searchValue]);
+
+  const handleShowEnrolled = async (course) => {
+    try {
+      setSelectedCourse(course);
+      const data = await coursesService.getEnrolledUsers(course.id);
+      setEnrolledUsers(data.items || data.users || []);
+    } catch (e) {
+      setEnrolledUsers([]);
+    }
+  };
+
+  const getCategoryCount = (cat) => {
+    const candidates = [
+      cat._count,
+      cat.coursecount,
+      cat.count,
+      cat.numcourses,
+      cat.numbercourses,
+      (cat.courses && Array.isArray(cat.courses) && cat.courses.length),
+      cat.coursescount,
+    ];
+    for (const v of candidates) {
+      if (v !== undefined && v !== null) {
+        const n = Number(v);
+        if (!Number.isNaN(n)) return n;
+        return String(v);
+      }
+    }
+    return 0;
+  };
+
+  // Determine a human-friendly category name for a given course. The backend
+  // may return the category as a name string, or as an id under several field
+  // names. Try common name fields first, then fall back to resolving an id
+  // against the loaded `categories` state.
+  const getCourseCategoryName = (course) => {
+    if (!course) return '';
+    // common direct name fields
+    if (course.category && typeof course.category === 'string' && course.category.trim()) return course.category;
+    if (course.categoryname && typeof course.categoryname === 'string' && course.categoryname.trim()) return course.categoryname;
+    if (course.category_name && typeof course.category_name === 'string' && course.category_name.trim()) return course.category_name;
+    if (course.categoryfullname && typeof course.categoryfullname === 'string' && course.categoryfullname.trim()) return course.categoryfullname;
+
+    // try to detect an id field (several possible names)
+    const possibleId = course.categoryid ?? course.category_id ?? course.categoryId ?? course.catid ?? course.category;
+    if (possibleId !== undefined && possibleId !== null) {
+      const found = categories.find((c) => String(c.id) === String(possibleId));
+      if (found) return found.name || found.fullname || found.text || '';
+    }
+    return '';
+  };
+
+  // Move category up in the list (swap with previous index)
+  const handleMoveCategoryUp = (catId) => {
+    setCategories((prev) => {
+      const idx = prev.findIndex((c) => String(c.id) === String(catId));
+      if (idx <= 0) return prev; // already first or not found
+      const copy = [...prev];
+      const tmp = copy[idx - 1];
+      copy[idx - 1] = copy[idx];
+      copy[idx] = tmp;
+      return copy;
+    });
+    // TODO: persist new order to backend if API supports it
+  };
+
+  // Move category down in the list (swap with next index)
+  const handleMoveCategoryDown = (catId) => {
+    setCategories((prev) => {
+      const idx = prev.findIndex((c) => String(c.id) === String(catId));
+      if (idx === -1 || idx >= prev.length - 1) return prev; // not found or already last
+      const copy = [...prev];
+      const tmp = copy[idx + 1];
+      copy[idx + 1] = copy[idx];
+      copy[idx] = tmp;
+      return copy;
+    });
+    // TODO: persist new order to backend if API supports it
+  };
+
+  // Helper to move an item inside an array by swapping positions
+  const moveInArray = (arr, fromIndex, toIndex) => {
+    if (!Array.isArray(arr)) return arr;
+    if (fromIndex < 0 || toIndex < 0 || fromIndex >= arr.length || toIndex >= arr.length) return arr;
+    const copy = [...arr];
+    const tmp = copy[toIndex];
+    copy[toIndex] = copy[fromIndex];
+    copy[fromIndex] = tmp;
+    return copy;
+  };
+
+  // Move a course up in the currently visible course list (search results, category list or global list)
+  const handleMoveCourseUp = (courseId) => {
+    // If search results are open, operate on searchResults
+    if (searchResults !== null) {
+      setSearchResults((prev) => {
+        const arr = asArray(prev);
+        const idx = arr.findIndex((c) => String(c.id) === String(courseId));
+        if (idx <= 0) return prev;
+        return moveInArray(arr, idx, idx - 1);
+      });
+      return;
+    }
+
+    // If topFilter === 'courses' and no category selected -> operate on allCourses
+    if (topFilter === 'courses' && !selectedCategory) {
+      setAllCourses((prev) => {
+        const arr = asArray(prev);
+        const idx = arr.findIndex((c) => String(c.id) === String(courseId));
+        if (idx <= 0) return prev;
+        return moveInArray(arr, idx, idx - 1);
+      });
+      return;
+    }
+
+    // Otherwise operate on the courses of the selected category
+    setCoursesInCategory((prev) => {
+      const arr = asArray(prev);
+      const idx = arr.findIndex((c) => String(c.id) === String(courseId));
+      if (idx <= 0) return prev;
+      return moveInArray(arr, idx, idx - 1);
+    });
+  };
+
+  // Move a course down in the currently visible course list
+  const handleMoveCourseDown = (courseId) => {
+    if (searchResults !== null) {
+      setSearchResults((prev) => {
+        const arr = asArray(prev);
+        const idx = arr.findIndex((c) => String(c.id) === String(courseId));
+        if (idx === -1 || idx >= arr.length - 1) return prev;
+        return moveInArray(arr, idx, idx + 1);
+      });
+      return;
+    }
+
+    if (topFilter === 'courses' && !selectedCategory) {
+      setAllCourses((prev) => {
+        const arr = asArray(prev);
+        const idx = arr.findIndex((c) => String(c.id) === String(courseId));
+        if (idx === -1 || idx >= arr.length - 1) return prev;
+        return moveInArray(arr, idx, idx + 1);
+      });
+      return;
+    }
+
+    setCoursesInCategory((prev) => {
+      const arr = asArray(prev);
+      const idx = arr.findIndex((c) => String(c.id) === String(courseId));
+      if (idx === -1 || idx >= arr.length - 1) return prev;
+      return moveInArray(arr, idx, idx + 1);
+    });
+  };
+
+  // Toggle category visibility for other users (in-memory)
+  const toggleCategoryVisibility = (catId) => {
+    setCategories((prev) => prev.map((c) => {
+      if (String(c.id) === String(catId)) {
+        return { ...c, visible: !(c.visible === false) };
+      }
+      return c;
+    }));
+    // TODO: persist visibility to backend if API supports it
+  };
+
+  // Categories list is shown as-is (top filter controls visibility). If needed later, we can add a separate category search.
+  const filteredCategories = categories;
+
+  // Decide source of courses depending on topFilter and selectedCategory
+  // If a category is selected, prefer coursesInCategory. If topFilter === 'courses' but no category selected, show allCourses.
+  const coursesSource = (selectedCategory && coursesInCategory && coursesInCategory.length >= 0)
+    ? coursesInCategory
+    : (topFilter === 'courses' ? allCourses : coursesInCategory);
+
+  // Ensure coursesSource is an array (API may return an object with items/courses)
+  const asArray = (v) => {
+    if (!v) return [];
+    if (Array.isArray(v)) return v;
+    if (v.items && Array.isArray(v.items)) return v.items;
+    if (v.courses && Array.isArray(v.courses)) return v.courses;
+    return [];
+  };
+
+  const coursesSourceArray = asArray(coursesSource);
+
+  // Ensure searchResults is treated as an array when rendering (API may return an object)
+  const searchResultsArray = asArray(searchResults);
+
+  // Decide whether to apply the live (debounced) filter:
+  // - apply when we're in the global "courses" topFilter view (user expects live filtering there),
+  // - or when searchResults has been activated (we're showing the search panel).
+  // When browsing a specific category (default), typing in the search box should not
+  // filter the current category list live; the user must press Enter or click the
+  // magnifier to run a full database search.
+  const shouldFilterLive = (topFilter === 'courses') || (searchResults !== null);
+
+  const displayedCourses = coursesSourceArray.filter((course) => {
+    if (!shouldFilterLive) return true; // don't filter while typing in category view
+    if (!debouncedSearch) return true;
+    const name = (course.fullname || course.displayname || course.shortname || "").toLowerCase();
+    return name.includes(debouncedSearch.toLowerCase());
+  });
+
+  return (
+    <div className="courses-page-root courses-page-left" style={{ paddingTop: 0 }}>
+  <div className="courses-manage-top">
+        {searchResults === null && (
+          <select
+            className="moodle-select courses-top-select"
+            value={topFilter}
+            onChange={(e) => setTopFilter(String(e.target.value))}
+          >
+            <option value="">Categoría de curso y cursos</option>
+            <option value="categories">Categorías de curso</option>
+            <option value="courses">Cursos</option>
+          </select>
+        )}
+
+        <div className="search-wrapper">
+          <input
+            className="moodle-search-input"
+            placeholder="Buscar cursos"
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSearchAction();
+              }
+            }}
+          />
+          <button className="moodle-search-btn" title="Buscar" onClick={handleSearchAction}>
+            <FaSearch />
+          </button>
+          {searchResults !== null && (
+            <button
+              type="button"
+              className="moodle-search-clear"
+              title="Cerrar resultados"
+              aria-label="Cerrar resultados"
+              onClick={() => { setSearchResults(null); setSearchValue(''); setSearchMeta({ count: 0, raw: null }); }}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      </div>
+
+      {loading && <CircularProgress />}
+      {error && <Alert severity="error">{error}</Alert>}
+
+      {!loading && !error && (
+        <>
+          {searchResults === null && (
+            <div className="manage-header">Administrar categorías de cursos y cursos</div>
+          )}
+          {searchResults !== null ? (
+            <div className="search-results-plain">
+              <h1 style={{ marginTop: 8, marginBottom: 6 }}>Resultados de la búsqueda</h1>
+              <h3 style={{ marginTop: 0, marginBottom: 16, fontWeight: 400 }}>Cursos</h3>
+              {loadingAllCourses ? (
+                <div style={{ textAlign: 'center', padding: 12 }}>Buscando...</div>
+              ) : (
+                (!searchResults || searchResultsArray.length === 0) ? (
+                  <div className="courses-empty">No se encontraron cursos con las palabras "{(searchValue || '').trim()}"</div>
+                ) : (
+                  // Wrap rows in a table-like container so rows share borders like a table
+                  <div className="courses-list search-results-list">
+                    {searchResultsArray.map((course) => (
+                      <div className="courses-row course-row" key={course.id}>
+                        <div className="row-left">
+                          <input type="checkbox" style={{ marginLeft: 0 }} />
+                          <div className="course-main search-inline" style={{ marginLeft: 12 }}>
+                            <a className="course-link" href={`#/course/${course.id}`}>{course.fullname || course.displayname || course.shortname}</a>
+                            <span className="course-meta">{getCourseCategoryName(course) || course.shortname || ''}</span>
+                          </div>
+                        </div>
+                        <div className="row-right">
+                          <button className="icon-btn" title="Editar" onClick={(e) => { e.stopPropagation(); /* open edit UI */ }}><FaCog /></button>
+                          <button className="icon-btn" title="Eliminar" onClick={(e) => { e.stopPropagation(); /* delete course */ }}><FaTrash /></button>
+                          <button className="icon-btn" title={course.hidden ? 'Mostrar curso' : 'Ocultar curso'} onClick={(e) => { e.stopPropagation(); /* toggle hidden */ }}><FaEye /></button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )
+              )}
+
+              {/* Search meta shown below the results casillas. Only render when we have a valid positive count */}
+              {(() => {
+                const metaCount = Number.isFinite(Number(searchMeta.count)) ? Number(searchMeta.count) : (Array.isArray(searchResultsArray) ? searchResultsArray.length : 0);
+                return metaCount > 0 ? (
+                  <div className="search-results-meta">{`Mostrando todos ${metaCount} cursos`}</div>
+                ) : null;
+              })()}
+            </div>
+          ) : (
+            (() => {
+              const onlyCategories = topFilter === 'categories';
+              const onlyCourses = topFilter === 'courses';
+              const isLoadingCourses = topFilter === 'courses' ? loadingAllCourses : loadingCategoryCourses;
+              return (
+                <div className={`manage-two-col ${onlyCategories || onlyCourses ? 'single' : ''}`}>
+                  {onlyCourses ? null : (
+                    <div className={`left-panel ${onlyCategories ? 'full-width' : ''}`}>
+                      <div className="panel">
+                        <div className="panel-title">Categorías de curso</div>
+                        <div className="panel-body categories-panel">
+                          <div style={{ textAlign: 'center' }}>
+                            <button className="create-category-btn">Crear nueva categoría</button>
+                          </div>
+                          <div className="categories-list">
+                            {filteredCategories.length === 0 ? (
+                              <div className="courses-empty">No hay categorías en esta vista</div>
+                            ) : (
+                              filteredCategories.map((cat) => (
+                                <div
+                                  className={`courses-row category-row ${String(cat.id) === String(selectedCategory) ? 'selected' : ''}`}
+                                  key={cat.id}
+                                  onClick={() => setSelectedCategory(String(cat.id))}
+                                  role="button"
+                                  tabIndex={0}
+                                >
+                                  <div className="row-left">
+                                    <input type="checkbox" onClick={(e) => e.stopPropagation()} />
+                                    <a
+                                      className="course-link"
+                                      href="#"
+                                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSelectedCategory(String(cat.id)); }}
+                                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedCategory(String(cat.id)); } }}
+                                      role="button"
+                                      tabIndex={0}
+                                    >
+                                      {cat.name || cat.fullname || cat.text}
+                                    </a>
+                                  </div>
+                                  <div className="row-right">
+                                    {/* Category visibility toggle: show/hide category to other users */}
+                                    <button
+                                      className="icon-btn"
+                                      title={cat.visible === false ? 'Mostrar categoría' : 'Ocultar categoría'}
+                                      aria-pressed={cat.visible === false ? 'false' : 'true'}
+                                      onClick={(e) => { e.stopPropagation(); toggleCategoryVisibility(cat.id); }}
+                                    >
+                                      <FaEye />
+                                    </button>
+                                    <button className="icon-btn icon-arrow" title="Subir" onClick={(e) => { e.stopPropagation(); handleMoveCategoryUp(cat.id); }}><FaArrowUp /></button>
+                                    <button className="icon-btn icon-arrow" title="Bajar" onClick={(e) => { e.stopPropagation(); handleMoveCategoryDown(cat.id); }}><FaArrowDown /></button>
+                                    <button className="icon-btn" title="Editar" onClick={(e) => { e.stopPropagation(); /* open edit UI if implemented */ }}><FaCog /></button>
+                                    {/* Show course count aligned to the right; accessible and indicates 'Cursos' on hover */}
+                                    <div
+                                      className="category-count"
+                                      title={`Cursos: ${getCategoryCount(cat)}`}
+                                      tabIndex={0}
+                                      role="button"
+                                      aria-label={`Cursos: ${getCategoryCount(cat)}`}
+                                      onClick={(e) => { e.stopPropagation(); /* no-op click - keeps accessibility affordance */ }}
+                                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); } }}
+                                    >
+                                      {getCategoryCount(cat)}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {onlyCategories ? null : (
+                    <div className={`right-panel ${onlyCourses ? 'full-width' : ''}`}>
+                      {/* If a specific category is selected and it has zero courses, don't render the white .panel box.
+                          Instead show a small, muted message outside of the panel structure. */}
+                      <div className="panel">
+                        <div className="panel-title">{categories.find(c => String(c.id) === String(selectedCategory))?.name || 'Cursos'}</div>
+                        <div className="panel-body courses-panel">
+                          {isLoadingCourses ? (
+                            <div>Loading...</div>
+                          ) : coursesSourceArray.length === 0 ? (
+                            // Selected category but empty: show small message inside panel-body (no inner white box)
+                            <div className="empty-category-message">No hay cursos en esta categoría</div>
+                          ) : (
+                            <div className="courses-list">
+                                {displayedCourses.map((course, idx) => (
+                                  <div className="courses-row course-row" key={course.id}>
+                                    <div className="row-left">
+                                      <button className="drag-handle" title="Mover" onClick={(e) => e.stopPropagation()}><FaGripLines /></button>
+                                      <input type="checkbox" onClick={(e) => e.stopPropagation()} style={{ marginLeft: 8 }} />
+                                      <div className="course-main" style={{ marginLeft: 12 }}>
+                                        <a className="course-link" href={`#/course/${course.id}`}>{course.fullname || course.displayname || course.shortname}</a>
+                                        <div className="course-subtitle" style={{ color: '#777', fontSize: 12 }}>{course.shortname || getCourseCategoryName(course) || ''}</div>
+                                      </div>
+                                    </div>
+                                    <div className="row-right">
+                                      <button className="icon-btn" title="Editar" onClick={(e) => { e.stopPropagation(); /* open edit UI */ }}><FaCog /></button>
+                                      <button className="icon-btn" title="Copiar" onClick={(e) => { e.stopPropagation(); /* copy course */ }}><FaCopy /></button>
+                                      <button className="icon-btn" title="Eliminar" onClick={(e) => { e.stopPropagation(); /* delete course */ }}><FaTrash /></button>
+                                      <button className="icon-btn" title={course.hidden ? 'Mostrar curso' : 'Ocultar curso'} onClick={(e) => { e.stopPropagation(); /* toggle hidden */ }}><FaEye /></button>
+                                      <button
+                                        className="icon-btn icon-arrow"
+                                        title="Subir"
+                                        onClick={(e) => { e.stopPropagation(); handleMoveCourseUp(course.id); }}
+                                        disabled={idx === 0}
+                                      ><FaArrowUp /></button>
+                                      <button
+                                        className="icon-btn icon-arrow"
+                                        title="Bajar"
+                                        onClick={(e) => { e.stopPropagation(); handleMoveCourseDown(course.id); }}
+                                        disabled={idx === (displayedCourses.length - 1)}
+                                      ><FaArrowDown /></button>
+                                    </div>
+                                  </div>
+                                ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()
+          )}
+        </>
+      )}
+
+      <Dialog open={!!selectedCourse} onClose={() => setSelectedCourse(null)}>
+        <DialogTitle>
+          Usuarios matriculados en: {selectedCourse?.fullname}
+        </DialogTitle>
+        <DialogContent>
+          {enrolledUsers.length === 0 ? (
+            <div style={{ padding: 8 }}>No hay usuarios matriculados</div>
+          ) : (
+            <ul>
+              {enrolledUsers.map((u) => (
+                <li key={u.id}>{u.firstname} {u.lastname} — {u.email}</li>
+              ))}
+            </ul>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

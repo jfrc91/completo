@@ -254,7 +254,7 @@ html,body,#root {
   }
 .moodle-paginator-top {
   display:flex;
-  gap:6px;
+    gap: 30px;
   align-items:center;
 }
 
@@ -307,11 +307,11 @@ html,body,#root {
 
 /* FILTER AREA */
 .moodle-filter {
-  padding: 14px 18px;
+  padding: 10px 14px; /* slightly reduced */
   border-bottom:1px solid var(--moodle-border);
   display:flex;
   flex-direction:column;
-  gap:10px;
+  gap:8px;
 }
 .moodle-filter.closed .filter-body { display: none; }
 /* Flecha de despliegue con círculo gris al hover */
@@ -439,6 +439,72 @@ html,body,#root {
   max-width: 100%;
 }
 
+/* Search wrapper: position icon inside the input to the right */
+.search-wrapper {
+  position: relative;
+  display: inline-block;
+}
+.moodle-search-btn {
+  position: absolute;
+  right: 6px; /* keep a small inset from the edge */
+  top: 50%;
+  transform: translateY(-50%);
+  height: 28px;
+  width: 34px;
+  border-radius: 6px;
+  background: var(--moodle-green);
+  color: #fff;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  z-index: 3;
+}
+.moodle-search-input {
+  padding-right: 84px !important; /* room for the search button + clear button inside the same area */
+}
+.moodle-search-btn svg { width: 14px; height: 14px; }
+
+/* Clear button shown inside the input area (right side). Keep it visually subtle and
+   inline with the search button. Positioned to the left of the green search button. */
+.moodle-search-clear {
+  position: absolute;
+  right: 44px; /* placed left of the green search button */
+  top: 50%;
+  transform: translateY(-50%);
+  height: 26px;
+  min-width: 26px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(0,0,0,0.04);
+  color: #333;
+  border: 1px solid rgba(0,0,0,0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  z-index: 2;
+}
+.moodle-search-clear:hover { background: rgba(0,0,0,0.06); }
+
+/* Select styling: rounded green outline like the screenshot */
+.courses-top-select {
+  border-radius: 16px;
+  border: 2px solid var(--moodle-green);
+  padding: 6px 16px;
+  height: 36px;
+  background: #fff;
+  color: #333;
+}
+.courses-top-select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(57, 169, 0, 0.12);
+}
+
 /* Make the operator select shorter in length */
 .moodle-filter .filter-row .moodle-select {
   width: 116px !important; /* restore previous width */
@@ -549,17 +615,267 @@ html,body,#root {
 .icon-btn {
   border: none;
   background: transparent;
-  padding: 3px;
-  margin-left: 3px;
+  padding: 2px;
+  margin-left: 2px; /* reduced so icons sit closer together */
   cursor: pointer;
   color: var(--moodle-green);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
 }
-.icon-btn svg { width: 16px; height: 16px; }
+.icon-btn svg { width: 12px; height: 12px; }
 .icon-btn.gray { color: #6b6b6b; }
 .icon-btn:hover { transform: translateY(-1px); }
+
+/* Specific styles for category row icons (eye, arrows, gear) to match the small UI shown */
+/* Category row icons: place icons into fixed slots so they align vertically across rows. */
+.category-row .row-right { display: flex; align-items: center; gap: 0.2px; }
+/* Icon slot for small action buttons (eye, arrows, etc.) */
+.category-row .row-right .icon-btn { width: 32px; height: 32px; padding: 4px; border-radius: 6px; background: transparent; color: var(--moodle-green); display: inline-flex; align-items: center; justify-content: center; }
+/* Slightly larger SVGs for better visibility */
+.category-row .row-right .icon-btn svg { width: 16px; height: 16px; }
+.category-row .icon-arrow { color: var(--moodle-green); opacity: 1; }
+.category-row .icon-grip { color: #9e9e9e; }
+.category-row .icon-badge { background: #fff; color: #333; border-radius: 10px; padding: 2px 6px; font-size: 12px; font-weight: 600; border: 1px solid #e6e6e6; }
+
+/* Hide move arrows on edges: first category row shouldn't show "Subir" (move up),
+   and last category row shouldn't show "Bajar" (move down). Use attribute selectors
+   to be explicit about the button meaning and :first-child/:last-child for position. */
+
+/* Keep the slot but hide the up-arrow in the first visible category row */
+.categories-list .courses-row:first-child .icon-arrow[title="Subir"],
+.categories-list .courses-row:first-child .icon-arrow[title='Subir'] {
+  visibility: hidden; /* preserves layout */
+  pointer-events: none;
+  opacity: 0.0;
+}
+
+/* Keep the slot but hide the down-arrow in the last visible category row */
+.categories-list .courses-row:last-child .icon-arrow[title="Bajar"],
+.categories-list .courses-row:last-child .icon-arrow[title='Bajar'] {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0.0;
+}
+
+/* Hide move-up in the first course row and move-down in the last course row so
+   the buttons are not present (keeps layout stable by using visibility:hidden). */
+.courses-list .courses-row:first-child .icon-btn.icon-arrow[title="Subir"],
+.courses-list .courses-row:first-child .icon-btn.icon-arrow[title='Subir'] {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0.0;
+}
+.courses-list .courses-row:last-child .icon-btn.icon-arrow[title="Bajar"],
+.courses-list .courses-row:last-child .icon-btn.icon-arrow[title='Bajar'] {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0.0;
+}
+
+/* Also apply the same rule for search results list (when search results are shown) */
+.search-results-list .courses-row:first-child .icon-btn.icon-arrow[title="Subir"],
+.search-results-list .courses-row:first-child .icon-btn.icon-arrow[title='Subir'] {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0.0;
+}
+.search-results-list .courses-row:last-child .icon-btn.icon-arrow[title="Bajar"],
+.search-results-list .courses-row:last-child .icon-btn.icon-arrow[title='Bajar'] {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0.0;
+}
+
+/* Fallback: if a button is rendered with the disabled attribute, hide it too */
+.courses-list .icon-btn[disabled],
+.search-results-list .icon-btn[disabled] {
+  display: none !important;
+}
+
+
+/* Slightly lift icons on hover for affordance */
+.category-row .icon-btn:hover { transform: translateY(-2px); }
+
+/* Ensure drag handle in course rows also matches the same dimensions */
+.drag-handle { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; color: var(--moodle-green); background: transparent; border: none; padding: 2px; border-radius: 6px; }
+.drag-handle svg { width: 12px; height: 12px; }
+
+/* Force icons inside the categories panel to be green and ensure svg uses currentColor */
+.categories-panel .icon-btn,
+.categories-panel .icon-btn svg,
+.categories-panel .icon-arrow,
+.categories-panel .icon-grip,
+.categories-panel .drag-handle {
+  color: var(--moodle-green) !important;
+}
+.categories-panel .icon-btn svg,
+.categories-panel .drag-handle svg {
+  width: 12px !important;
+  height: 12px !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+/* Ensure icons and drag-handles inside the courses panel use the Moodle Zajuna green
+   so action icons match the visual language of the app. Use !important to override
+   third-party icon defaults. */
+.courses-panel .icon-btn,
+.courses-panel .icon-btn svg,
+.courses-panel .icon-arrow,
+.courses-panel .drag-handle,
+.courses-list .icon-btn,
+.courses-list .icon-btn svg,
+.courses-list .icon-arrow,
+.courses-list .drag-handle,
+.right-panel .icon-btn,
+.right-panel .icon-btn svg,
+.right-panel .icon-arrow,
+.right-panel .drag-handle {
+  color: var(--moodle-green) !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+/* Extra-specific rules to override inline SVG/presentation attributes and
+   third-party icon styles that may set fills/paths directly. This targets
+   SVG elements and their children inside the courses/right panels so all
+   action icons (Editar, Copiar, Eliminar, Ocultar, Subir, Bajar) appear
+   in Zajuna green. */
+.courses-list .icon-btn,
+.courses-list .icon-btn svg,
+.courses-list .icon-btn svg *,
+.right-panel .icon-btn,
+.right-panel .icon-btn svg,
+.right-panel .icon-btn svg *,
+.courses-list .drag-handle,
+.courses-list .drag-handle svg,
+.courses-list .drag-handle svg *,
+.right-panel .drag-handle,
+.right-panel .drag-handle svg,
+.right-panel .drag-handle svg * {
+  color: var(--moodle-green) !important;
+  fill: var(--moodle-green) !important;
+  stroke: var(--moodle-green) !important;
+}
+
+/* Finally, target path/rect/circle elements just in case some icons use
+   those shapes with explicit attributes. */
+.courses-list svg path,
+.courses-list svg rect,
+.courses-list svg circle,
+.right-panel svg path,
+.right-panel svg rect,
+.right-panel svg circle {
+  fill: var(--moodle-green) !important;
+  stroke: var(--moodle-green) !important;
+}
+
+/* Additional safeguard: ensure any SVG elements inside category rows inherit the moodle green color.
+   This targets <svg>, <path>, <g> elements and applies fill/stroke/currentColor with !important to
+   override other styles coming from third-party icon libs or inline attributes. */
+.categories-panel svg,
+.categories-panel svg *,
+.categories-list svg,
+.categories-list svg * {
+  color: var(--moodle-green) !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+  /* ensure SVG uses currentColor if an inline color is present */
+  vector-effect: non-scaling-stroke;
+}
+
+/* Also target the row-right group where icon buttons live to be extra specific */
+.category-row .row-right .icon-btn,
+.category-row .row-right .icon-grip,
+.category-row .row-right .icon-arrow,
+.category-row .row-right .drag-handle {
+  color: var(--moodle-green) !important;
+}
+
+/* Hide the "Subir" (move up) button for the first category row and
+   the "Bajar" (move down) button for the last category row. Use
+   visibility:hidden to keep the slot size so other icons stay aligned. */
+.categories-list .courses-row:first-child .icon-btn.icon-arrow[title="Subir"],
+.categories-list .courses-row:first-child .icon-btn.icon-arrow[title="Up"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.categories-list .courses-row:last-child .icon-btn.icon-arrow[title="Bajar"],
+.categories-list .courses-row:last-child .icon-btn.icon-arrow[title="Down"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Force edit buttons in category rows to have a fixed width so they align vertically */
+
+
+/* .icon-course styles removed (graduation cap icon removed from UI) */
+
+/* Ensure there is exactly 5px space from the Edit icon to the right edge of the white .categories-list container. */
+.categories-list { padding-right: 5px; }
+
+/* Unified fixed slots for action icons so columns line up across rows. */
+/* Use a fixed grid for action icons so each icon occupies its own column and rows
+   line up vertically like Moodle. Columns: eye / up / down / edit / cap */
+.categories-list .row-right {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: 32px 32px 32px 32px 48px; /* last column reserved for count */
+  column-gap: 6px;
+  align-items: center;
+  justify-content: end; /* keep actions to the right */
+}
+
+/* All action icons (eye, up, down, edit) use the same slot size so they align vertically. */
+.categories-list .row-right .icon-btn {
+  width: 28px;
+  height: 28px;
+  padding: 3px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* .icon-course removed */
+
+/* Keep the first icon (Ver) at its slot, but pull the following icons closer to it.
+   This reduces space between Ver and Edit while keeping Ver visually fixed. */
+.categories-list .row-right .icon-btn:not(:first-child):not([title="Editar"]) {
+  margin-left: 0; /* removed negative shift to avoid overlapping the cap */
+}
+.categories-list .row-right .icon-btn:first-child { z-index: 4; }
+
+/* .icon-course removed */
+
+/* Slightly larger svg inside the 32px slot for readability */
+.categories-list .row-right .icon-btn svg { width: 16px; height: 16px; }
+
+/* Category count element (right-most column) */
+.categories-list .row-right .category-count {
+  text-align: right;
+  font-weight: 600;
+  color: #333;
+  font-size: 12px;
+  padding-right: 4px;
+}
+
+/* Hover/focus affordance: indicate these numbers represent courses */
+.categories-list .row-right .category-count:hover,
+.categories-list .row-right .category-count:focus {
+  cursor: pointer;
+  color: #0b5fff;
+  text-decoration: underline;
+  background: rgba(11,95,255,0.04);
+  border-radius: 3px;
+  outline: none;
+}
+
+/* .icon-course removed */
 
 /* Keep pagination also at bottom w/ spacing */
 
@@ -680,8 +996,8 @@ html,body,#root {
 .mform-topbar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 8px 12px; /* reduced */
   border-top: none;
   border-bottom: none;
 }
@@ -814,6 +1130,441 @@ html,body,#root {
   background: #fff;
 }
 
+/* COURSES/CATEGORIES PANEL (Moodle-like container) */
+.courses-manage-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 28px; /* slightly reduced space between title and filters */
+}
+
+.courses-page-root {
+  padding-top: 0;
+  /* make the courses page a vertical flex container so we can stretch the two-column
+     area to fill the viewport. We use a conservative header offset so panels don't
+     sit underneath global headers — adjust --courses-top-offset if your header
+     size differs. */
+  display: flex;
+  flex-direction: column;
+  /* Viewport minus top chrome (header, top bars). Tune the default 120px as needed. */
+  --courses-top-offset: 120px;
+  min-height: calc(100vh - var(--courses-top-offset));
+  /* Small extra bottom margin so the view doesn't sit flush to the browser edge */
+  margin-bottom: 20px;
+}
+
+.courses-page-left {
+  padding-left: 12px; /* left gutter for courses page only */
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+
+.panel {
+  border-radius: 8px; /* rounded outer container */
+  overflow: hidden; /* ensure title and body are visually one block */
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border: 1px solid #d0d0d0; /* neutral border */
+  background-clip: padding-box;
+  background: #f3f4f4; /* light gray background for the whole panel */
+  transition: box-shadow 0.18s, transform 0.12s;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.panel:hover {
+  box-shadow: 0 12px 34px rgba(0,0,0,0.12);
+  transform: translateY(-1px);
+}
+
+.panel-title {
+  font-size: 14px;
+  color: #333;
+  font-weight: 600;
+  padding: 10px 12px;
+  background: #f3f4f4; /* match panel background so title blends in */
+  margin: 0;
+  border-bottom: 1px solid rgba(0,0,0,0.06); /* subtle separator under title */
+}
+
+.panel-body {
+  background: #d9d9d9; /* light gray panel background seen in screenshot */
+  border-radius: 0; /* panel already has rounded corners */
+  padding: 0; /* inner panels provide spacing */
+  box-shadow: none;
+  flex: 1 1 auto;
+  overflow: auto;
+}
+
+/* Ensure text inside the panel (content rows, controls) is 12px and not bold */
+.panel-body,
+.panel-body * {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  color: #333333;
+}
+
+/* Specifically ensure the courses panel (right column) uses 12px text as requested */
+.right-panel .panel-body,
+.right-panel .panel-body * {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+}
+
+/* Ensure panel title in the right panel is also not bold */
+.right-panel .panel-title {
+  font-weight: 400 !important;
+}
+
+/* Stronger safeguard: ensure all text inside the right-panel is normal weight */
+.right-panel, .right-panel * {
+  font-weight: 400 !important;
+}
+
+/* But keep the panel title styling separate (it may be larger/bolder) */
+.panel-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Left panel specific: make the 'Categorías de curso' title non-bold and 14px as requested */
+.left-panel .panel-title {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.categories-panel {
+  padding: 12px 12px 18px 12px;
+  background: #d9d9d9; /* same background to blend */
+  border-radius: 0; /* outer panel provides rounding */
+  position: relative; /* allow absolute positioning of actions */
+}
+
+.categories-list {
+  background: #fff; /* white inner container */
+  border-radius: 6px;
+  /* keep top/left/bottom padding but ensure exactly 5px space on the right so edit icons line up */
+  padding: 12px 10px 12px 12px;
+  max-width: 100%; /* allow the white box to occupy full available width */
+  margin: 0; /* align left so the box spans available space */
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.02) inset;
+}
+
+/* Make courses panel and list mirror categories styles */
+.courses-panel {
+  /* Mirror categories panel appearance but use a single authoritative rule
+     so we don't get conflicting duplicate rules elsewhere in the file. */
+  padding: 56px 12px 18px 12px; /* top padding set to align with .categories-panel */
+  background: #d9d9d9;
+  border-radius: 0;
+  position: relative;
+}
+
+.courses-list {
+  background: #fff;
+  border-radius: 6px;
+  padding: 12px 12px; /* slightly larger padding so content breathes when full-width */
+  max-width: 100%; /* allow courses list to use full column width */
+  margin: 0; /* no centering, span the available space */
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.02) inset;
+}
+
+/* Make the white inner container of the right (courses) panel slightly narrower
+   so it doesn't touch the panel edges and appears visually smaller than the
+   full panel width. This only affects the courses panel to keep categories unchanged. */
+.right-panel .courses-list {
+  max-width: calc(100% - 48px);
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+/* Align categories-list and courses-list top edges by setting consistent top padding on panel-body */
+.categories-panel {
+  padding-top: 56px; /* keep categories top padding */
+}
+
+.courses-list .courses-row {
+  border-bottom: 1px solid #e6e6e6;
+  margin-bottom: 0;
+}
+
+.courses-list .courses-row:last-child {
+  border-bottom: none;
+}
+
+.courses-list .courses-row:hover {
+  background: #fafafa;
+}
+
+
+.courses-row {
+  display: flex;
+  justify-content: space-between;
+  /* align items to the top so we can align the right-side icons to the subtitle line */
+  align-items: flex-start;
+  background: transparent;
+  border-radius: 2px;
+  padding: 8px 12px; /* further reduced vertical/horizontal padding for even shorter rows */
+  margin-bottom: 6px;
+  border-left: 4px solid transparent;
+  line-height: 1.2; /* tighter line height for compact rows */
+  min-height: 40px; /* reduced minimum height so rows appear shorter */
+}
+
+/* Make search result rows span the full content width (not centered narrow boxes) */
+.search-results-plain .search-result-row {
+  background: #fff;
+  border-top: 1px solid #e6e6e6; /* use top border to separate rows */
+  padding: 8px 12px; /* further reduced padding for compact appearance */
+  margin: 0; /* no gaps between rows */
+  width: 100%;
+  box-sizing: border-box;
+  line-height: 1.2;
+  min-height: 40px;
+}
+
+/* First row gets the top-most border visible and rounded top corners */
+.search-results-plain .search-result-row:first-child {
+  border-top: 1px solid #e6e6e6;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+
+/* Last row gets rounded bottom corners */
+.search-results-plain .search-result-row:last-child {
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.search-results-plain .search-result-row .row-left { display: flex; align-items: center; gap: 12px; }
+.search-results-plain .search-result-row .row-right { display: flex; gap: 8px; align-items: center; }
+
+/* Search results boxed list to mimic the courses-list white box */
+.search-results-list {
+  background: #fff;
+  border-radius: 6px;
+  padding: 8px; /* inner padding so rows don't touch the edges */
+  /* increase width to occupy more of the viewport; cap at 100% */
+  width: 100%; /* span the full available width of the panel */
+  max-width: 100%;
+  margin: 24px 0 12px 0; /* more top margin so there's noticeably more space under the "Cursos" heading */
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.02) inset;
+  border: 1px solid #e6e6e6; /* visible border so the box is clear */
+}
+.search-results-list .courses-row { border-bottom: 1px solid #e6e6e6; margin-bottom: 0; padding: 8px 12px; background: transparent; line-height: 1.2; min-height: 40px; }
+.search-results-list .courses-row:last-child { border-bottom: none; }
+
+/* Align the action icons to the subtitle line by nudging the right column down slightly.
+   This keeps the icons vertically aligned with the smaller, grey subtitle (course shortname)
+   while the left side remains a two-line stack (title + subtitle). Tweak the margin-top
+   value if you need finer alignment for your font/zoom settings. */
+.courses-list .courses-row .row-right,
+.search-results-list .courses-row .row-right {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+}
+
+/* Ensure the left side items (drag handle, checkbox, title block) are centered so
+   the course title (first line) sits on the same horizontal line as the checkbox. */
+.courses-list .courses-row .row-left,
+.search-results-list .courses-row .row-left {
+  display: flex;
+  align-items: center; /* centers checkbox and title-line */
+  gap: 12px;
+}
+
+/* Make the course-main a vertical stack for normal course lists so the title
+   aligns with the checkbox and subtitle appears below the title. */
+.courses-list .courses-row .course-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* centers the two-line block relative to checkbox */
+}
+
+/* For search results, make the course-main inline (row) so title and category
+   sit on the same line. We use a specific class (.search-inline) on the
+   markup to target only the search-results variant. */
+.search-results-list .courses-row .course-main {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-results-list .course-meta {
+  color: #777;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Small tweak for subtitle spacing so it looks visually separated from the title */
+.courses-list .courses-row .course-subtitle,
+.search-results-list .courses-row .course-subtitle {
+  margin-top: 2px;
+  color: #777;
+  font-size: 12px;
+}
+
+/* Reduce the visual weight of text inside each search-result casilla. Make
+   the course name and metadata slightly smaller and tighten line-height so
+   the content appears less dominant compared to surrounding UI. */
+.search-results-list,
+.search-results-list .courses-row,
+.search-results-plain .search-result-row {
+  font-size: 12px; /* slightly smaller than default */
+  line-height: 1.25; /* tighter lines for compact appearance */
+}
+
+/* Make the course link a touch larger than the rest of the row but still
+   smaller than previous sizing. This preserves emphasis while reducing
+   overall visual dominance. */
+.search-results-list .courses-row .course-link,
+.search-results-plain .search-result-row .course-link {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+/* Meta line shown under the search results box */
+.search-results-meta {
+  text-align: center;
+  margin-top: 6px;
+  margin-bottom: 12px;
+  color: #666;
+  font-size: 13px; /* slightly larger per request */
+  font-weight: 500;
+}
+
+/* Reduce the heading sizes for the search results area so they don't dominate the layout */
+.search-results-plain h1 {
+  font-size: 27px; /* increased by 4px + 3px additional request */
+  margin-top: 8px;
+  margin-bottom: 6px;
+  font-weight: 400; /* normal weight (not bold) */
+}
+.search-results-plain h3 {
+  font-size: 16px; /* increased by 1px per request */
+  margin-top: 0;
+  margin-bottom: 12px; /* slightly larger gap below subtitle */
+  font-weight: 400; /* normal weight */
+}
+.categories-list .courses-row {
+  border-bottom: 1px solid #e6e6e6; /* separator line between rows */
+  margin-bottom: 0; /* remove extra gap, separators handle spacing */
+}
+.categories-list .courses-row:last-child {
+  border-bottom: none;
+}
+
+.categories-list .courses-row:hover {
+  background: #fafafa;
+}
+
+/* Increase spacing between the checkbox and the category title to match visual spec */
+.categories-list .courses-row .row-left {
+  display: flex;
+  align-items: center;
+  gap: 14px; /* space between checkbox and title */
+}
+
+.courses-row.selected { border-left-color: var(--moodle-green); }
+
+.course-link { color: var(--moodle-green); text-decoration: none; }
+.course-link:hover { text-decoration: underline; }
+
+.create-category-btn {
+  display: inline-block;
+  margin: 8px auto 16px auto;
+  background: #e3e3e3;
+  color: #333;
+  border-radius: 8px;
+  padding: 8px 18px;
+  border: none;
+}
+
+/* Keep the create button visually available but remove it from the normal flow
+   so the inner white boxes of categories and courses align at the same vertical level */
+.categories-panel .create-category-btn {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 20; /* ensure button stays above inner white boxes */
+}
+
+/* Small extra gap so the white boxes don't sit flush under the top padding */
+.categories-list, .courses-list {
+  margin-top: 8px; /* small gap so boxes don't sit flush under the top padding */
+}
+
+/* Force the Edit icon to have a 5px gap to the right edge of the white container so all
+   edit icons visually align across rows regardless of hidden arrow slots. */
+.categories-list .row-right .icon-btn[title="Editar"],
+.categories-list .row-right .icon-btn[title='Editar'] {
+  margin-right: 5px !important;
+}
+.manage-two-col { display: flex; gap: 32px; align-items: stretch; width: 100%; box-sizing: border-box; flex: 1 1 auto; }
+/* Make both panels occupy exactly half of the available width (accounting for gap)
+   so they fill the view horizontally while respecting the gap/margins. */
+.left-panel, .right-panel {
+  flex: 0 0 calc((100% - 32px) / 2);
+  max-width: calc((100% - 32px) / 2);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+/* Ensure the direct .panel children inside the two-column layout grow equally and fill column height
+   This makes the categories and courses panels the same height and allows .panel-body to scroll if content overflows. */
+.manage-two-col > .left-panel > .panel,
+.manage-two-col > .right-panel > .panel {
+  flex: 1 1 auto;
+  display: flex; /* reinforce panel is flex column */
+  flex-direction: column;
+}
+
+/* Keep a configurable minimum if needed; default is 0. */
+.manage-two-col > .left-panel > .panel,
+.manage-two-col > .right-panel > .panel {
+  min-height: var(--courses-panel-min-height, 0);
+}
+
+/* When only categories are shown (manage-two-col.single), make the left panel occupy the full width
+   and hide the right panel. Also make inner white boxes span the available width. */
+
+/* Ensure that when the two-column container is in `single` mode the single panel
+   (either left or right) occupies the full available width rather than being
+   constrained to half. This overrides the equal-split rules above. */
+.manage-two-col.single > .left-panel,
+.manage-two-col.single > .right-panel {
+  flex: 0 0 100% !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* When single, ensure the inner white boxes use full width as well */
+.manage-two-col.single .categories-list,
+.manage-two-col.single .courses-list {
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+
+
+/* Header above the left panel: larger, not bold */
+.courses-page-left .manage-header {
+  font-size: 27px;
+  font-weight: 400;
+  color: #333;
+  margin: 0 0 12px 0; /* space below the header */
+}
+
 .category-main-title {
   font-size: 28px;
   color: #333;
@@ -853,3 +1604,33 @@ html,body,#root {
 .mform-alert { padding: 12px; border-radius: 6px; margin: 8px 0; border: 1px solid; }
 .mform-alert.error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
 .mform-alert.success { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+
+/* Message shown when a selected category has no courses - small and without the white panel background */
+.panel-body .empty-category-message {
+  font-size: 12px;
+  color: var(--moodle-text-muted, #666);
+  margin: 12px auto;
+  padding: 6px 12px;
+  background: transparent;
+  text-align: center;
+  max-width: 88%;
+}
+
+.courses-empty {
+  padding: 8px 6px;
+  text-align: center;
+  color: var(--moodle-text-muted, #666);
+  font-size: 12px;
+}
+
+/* Ensure the two-column manage layout stacks on narrower screens and remains balanced */
+@media (max-width: 900px) {
+  .manage-two-col {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .left-panel, .right-panel {
+    flex: 1 1 100% !important;
+    min-width: 0;
+  }
+}

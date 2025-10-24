@@ -35,10 +35,10 @@ function ZajunaLayout({ children }) {
           sx={{
             flex: 1,
             minWidth: 0,
-            pt: "20px",
-            pr: 3,
-            pb: 3,
-            pl: 3,
+            pt: "12px", /* reduced top padding */
+            pr: 2,      /* reduced right padding */
+            pb: 2,      /* reduced bottom padding */
+            pl: 2,      /* reduced left padding */
             backgroundColor: "white",
             borderLeft: "1px solid var(--moodle-green)",
             fontFamily: "Arial, sans-serif",

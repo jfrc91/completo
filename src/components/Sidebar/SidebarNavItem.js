@@ -39,18 +39,44 @@ export default function SidebarNavItem({
   };
 
   const handleTextClick = (e) => {
-    // Si tiene href válido, navegar
+    // If a navigation href is provided, prefer navigating when the text is clicked.
+    // The chevron still toggles expand/collapse. This preserves the common UX where
+    // the text opens the linked view while the chevron only expands the subtree.
     if (href && href !== "#") {
-      e.preventDefault();
-      navigate(href);
-    } else if (onClick) {
-      // Si tiene onClick personalizado
+      // If the item both has children and a href, do BOTH: toggle the subtree and navigate.
+      // Toggle first so the UI expands immediately, then navigate programmatically.
+      if (hasChildren && onToggle) {
+        e.preventDefault();
+        try {
+          onToggle();
+        } catch (err) {
+          // ignore toggle errors
+        }
+        try {
+          navigate(href);
+        } catch (err) {
+          if (typeof window !== 'undefined') {
+            window.location.hash = href;
+          }
+        }
+        return;
+      }
+
+      // Otherwise just navigate
+      try {
+        navigate(href);
+      } catch (err) {
+        if (typeof window !== 'undefined') {
+          window.location.hash = href;
+        }
+      }
+      return;
+    }
+
+    // If there's a custom onClick handler, call it
+    if (onClick) {
       e.preventDefault();
       onClick();
-    } else if (hasChildren && onToggle) {
-      // Si solo tiene hijos y no hay href, hacer toggle
-      e.preventDefault();
-      onToggle();
     }
   };
 
