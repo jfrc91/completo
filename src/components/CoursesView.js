@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { CircularProgress, Alert, Dialog, DialogTitle, DialogContent } from "@mui/material";
-import { FaEye, FaCog, FaGripLines, FaSearch, FaArrowUp, FaArrowDown, FaTrash, FaCopy } from "react-icons/fa";
+import { FaEye, FaCog, FaSearch, FaArrowUp, FaArrowDown, FaTrash, FaCopy } from "react-icons/fa";
 import { coursesService } from "../services/coursesService";
 
 export default function CoursesView() {
@@ -9,6 +9,8 @@ export default function CoursesView() {
 
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [enrolledUsers, setEnrolledUsers] = useState([]);
+  // Track which course row is selected (for checkbox + green left border)
+  const [selectedCourseId, setSelectedCourseId] = useState(null);
 
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -533,11 +535,17 @@ export default function CoursesView() {
                   // Wrap rows in a table-like container so rows share borders like a table
                   <div className="courses-list search-results-list">
                     {searchResultsArray.map((course) => (
-                      <div className="courses-row course-row" key={course.id}>
+                      <div className={`courses-row course-row ${String(course.id) === String(selectedCourseId) ? 'selected' : ''}`} key={course.id}>
                         <div className="row-left">
-                          <input type="checkbox" style={{ marginLeft: 0 }} />
+                          <input type="checkbox" style={{ marginLeft: 0 }} onClick={(e) => e.stopPropagation()} />
                           <div className="course-main search-inline" style={{ marginLeft: 12 }}>
-                            <a className="course-link" href={`#/course/${course.id}`}>{course.fullname || course.displayname || course.shortname}</a>
+                            <a
+                              className="course-link"
+                              href={`#/course/${course.id}`}
+                              onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleCourseDetails(course); setSelectedCourseId(String(course.id)); }}
+                            >
+                              {course.fullname || course.displayname || course.shortname}
+                            </a>
                             <span className="course-meta">{getCourseCategoryName(course) || course.shortname || ''}</span>
                           </div>
                         </div>
@@ -649,15 +657,27 @@ export default function CoursesView() {
                           ) : (
                             <div className="courses-list">
                                 {displayedCourses.map((course, idx) => (
-                                  <div className="courses-row course-row" key={course.id}>
+                                  <div className={`courses-row course-row ${String(course.id) === String(selectedCourseId) ? 'selected' : ''}`} key={course.id}>
                                     <div className="row-left">
-                                      <button className="drag-handle" title="Mover" onClick={(e) => e.stopPropagation()}><FaGripLines /></button>
+                                      <button className="drag-handle custom-black" title="Mover" onClick={(e) => e.stopPropagation()}>
+                                        {/* Custom black drag icon (inline SVG) matching provided asset */}
+                                        <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                                          {/* Lines (cross) */}
+                                          <path d="M12 6 L12 18" stroke="#000" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                                          <path d="M6 12 L18 12" stroke="#000" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                                          {/* Arrowheads as filled triangles (black) */}
+                                          <path d="M12 3 L8.5 7 L15.5 7 Z" fill="#000" />
+                                          <path d="M12 21 L8.5 17 L15.5 17 Z" fill="#000" />
+                                          <path d="M3 12 L7 8.5 L7 15.5 Z" fill="#000" />
+                                          <path d="M21 12 L17 8.5 L17 15.5 Z" fill="#000" />
+                                        </svg>
+                                      </button>
                                       <input type="checkbox" onClick={(e) => e.stopPropagation()} style={{ marginLeft: 8 }} />
                                       <div className="course-main" style={{ marginLeft: 12 }}>
                                         <a
                                           className="course-link"
                                           href={`#/course/${course.id}`}
-                                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleCourseDetails(course); }}
+                                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleCourseDetails(course); setSelectedCourseId(String(course.id)); }}
                                         >
                                           {course.fullname || course.displayname || course.shortname}
                                         </a>
@@ -742,7 +762,7 @@ export default function CoursesView() {
                                 <button
                                   type="button"
                                   className="detail-category-link"
-                                  onClick={() => { setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
+                                  onClick={() => { setSelectedCategory(String(cat.id)); setExpandedCourse(null); setSelectedCourseId(null); }}
                                 >
                                   {cat.name || cat.fullname}
                                 </button>
@@ -752,7 +772,7 @@ export default function CoursesView() {
                             if (courseDetail.category !== undefined && courseDetail.category !== null) {
                               const raw = String(courseDetail.category);
                               return (
-                                <button type="button" className="detail-category-link" onClick={() => { setSelectedCategory(raw); setExpandedCourse(null); }}>
+                                <button type="button" className="detail-category-link" onClick={() => { setSelectedCategory(raw); setExpandedCourse(null); setSelectedCourseId(null); }}>
                                   {raw}
                                 </button>
                               );

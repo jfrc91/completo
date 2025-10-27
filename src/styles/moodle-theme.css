@@ -708,6 +708,26 @@ html,body,#root {
 /* Ensure drag handle in course rows also matches the same dimensions */
 .drag-handle { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; color: var(--moodle-green); background: transparent; border: none; padding: 2px; border-radius: 6px; }
 .drag-handle svg { width: 12px; height: 12px; }
+/* Allow specific drag-handles to remain black (use class .custom-black) */
+.drag-handle.custom-black,
+.drag-handle.custom-black svg,
+.drag-handle.custom-black svg path,
+.drag-handle.custom-black svg circle,
+.drag-handle.custom-black svg rect {
+  color: #000 !important;
+  fill: #000 !important;
+  stroke: #000 !important;
+}
+
+/* Make the custom black drag-handle visibly larger so the shape is clear */
+.drag-handle.custom-black {
+  width: 28px !important;
+  height: 28px !important;
+}
+.drag-handle.custom-black svg {
+  width: 18px !important;
+  height: 18px !important;
+}
 
 /* Force icons inside the categories panel to be green and ensure svg uses currentColor */
 .categories-panel .icon-btn,
@@ -1469,9 +1489,12 @@ html,body,#root {
    the course title (first line) sits on the same horizontal line as the checkbox. */
 .courses-list .courses-row .row-left,
 .search-results-list .courses-row .row-left {
-  display: flex;
-  align-items: center; /* centers checkbox and title-line */
-  gap: 12px;
+  /* Use a fixed three-column grid: drag handle | checkbox | title block
+     This guarantees the checkbox sits at the same x position across all rows. */
+  display: grid;
+  grid-template-columns: 36px 28px 1fr; /* drag-handle, checkbox, content */
+  align-items: center;
+  column-gap: 12px;
 }
 
 /* Make the course-main a vertical stack for normal course lists so the title
@@ -1481,6 +1504,19 @@ html,body,#root {
   flex-direction: column;
   justify-content: center; /* centers the two-line block relative to checkbox */
 }
+
+/* Ensure checkboxes are positioned consistently inside the fixed grid slot */
+.courses-list .courses-row .row-left input[type="checkbox"],
+.search-results-list .courses-row .row-left input[type="checkbox"] {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+}
+
+/* Small safeguard: if a drag-handle is absent (some rows), keep checkbox in the same slot by
+   forcing an empty placeholder width via a pseudo-element on the row-left */
+.courses-list .courses-row .row-left:empty::before { content: ''; display: inline-block; width: 36px; }
 
 /* For search results, make the course-main inline (row) so title and category
    sit on the same line. We use a specific class (.search-inline) on the
@@ -1565,6 +1601,16 @@ html,body,#root {
   display: flex;
   align-items: center;
   gap: 14px; /* space between checkbox and title */
+}
+
+/* Ensure category checkboxes match the courses panel checkbox size for visual parity */
+.categories-list .courses-row .row-left input[type="checkbox"],
+.categories-list .courses-row input[type="checkbox"] {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  vertical-align: middle;
 }
 
 .courses-row.selected { border-left-color: var(--moodle-green); }
