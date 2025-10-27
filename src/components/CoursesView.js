@@ -19,6 +19,12 @@ export default function CoursesView() {
   const [loadingAllCourses, setLoadingAllCourses] = useState(false);
   const [searchResults, setSearchResults] = useState(null); // null = no active search, [] = searched but no results
   const [searchMeta, setSearchMeta] = useState({ count: 0, raw: null });
+  // Track an expanded course whose details panel should appear below both panels
+  const [expandedCourse, setExpandedCourse] = useState(null);
+
+  const toggleCourseDetails = (course) => {
+    setExpandedCourse((prev) => (prev && String(prev.id) === String(course.id) ? null : course));
+  };
 
   const handleSearchAction = async () => {
     const q = (searchValue || '').trim();
@@ -457,7 +463,7 @@ export default function CoursesView() {
                                 <div
                                   className={`courses-row category-row ${String(cat.id) === String(selectedCategory) ? 'selected' : ''}`}
                                   key={cat.id}
-                                  onClick={() => setSelectedCategory(String(cat.id))}
+                                  onClick={() => { setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
                                   role="button"
                                   tabIndex={0}
                                 >
@@ -466,8 +472,8 @@ export default function CoursesView() {
                                     <a
                                       className="course-link"
                                       href="#"
-                                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSelectedCategory(String(cat.id)); }}
-                                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedCategory(String(cat.id)); } }}
+                                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
+                                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedCategory(String(cat.id)); setExpandedCourse(null); } }}
                                       role="button"
                                       tabIndex={0}
                                     >
@@ -528,7 +534,13 @@ export default function CoursesView() {
                                       <button className="drag-handle" title="Mover" onClick={(e) => e.stopPropagation()}><FaGripLines /></button>
                                       <input type="checkbox" onClick={(e) => e.stopPropagation()} style={{ marginLeft: 8 }} />
                                       <div className="course-main" style={{ marginLeft: 12 }}>
-                                        <a className="course-link" href={`#/course/${course.id}`}>{course.fullname || course.displayname || course.shortname}</a>
+                                        <a
+                                          className="course-link"
+                                          href={`#/course/${course.id}`}
+                                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleCourseDetails(course); }}
+                                        >
+                                          {course.fullname || course.displayname || course.shortname}
+                                        </a>
                                         <div className="course-subtitle" style={{ color: '#777', fontSize: 12 }}>{course.shortname || getCourseCategoryName(course) || ''}</div>
                                       </div>
                                     </div>
@@ -561,6 +573,43 @@ export default function CoursesView() {
                 </div>
               );
             })()
+          )}
+          {/* Expanded course details panel spanning both columns */}
+          {expandedCourse && (
+            <div className="panel expanded-course-panel" style={{ marginTop: 16 }}>
+              <div className="panel-title" style={{ fontWeight: 400 }}>{expandedCourse.fullname || expandedCourse.displayname || 'Detalle del curso'}</div>
+              <div className="panel-body">
+                {/* Centered action buttons (Vista, Editar, Usuarios matriculados, Borrar, Ocultar, Copia de seguridad, Restaurar) */}
+                <div className="expanded-panel-inner">
+                  <div className="expanded-actions" role="toolbar" aria-label="Acciones de curso">
+                    <button type="button" className="action-pill" title="Vista">Vista</button>
+                    <button type="button" className="action-pill" title="Editar">Editar</button>
+                    <button type="button" className="action-pill" title="Usuarios matriculados">Usuarios matriculados</button>
+                    <button type="button" className="action-pill" title="Borrar">Borrar</button>
+                    <button type="button" className="action-pill" title="Ocultar">Ocultar</button>
+                    <button type="button" className="action-pill" title="Copia de seguridad">Copia de seguridad</button>
+                    <button type="button" className="action-pill" title="Restaurar">Restaurar</button>
+                  </div>
+                </div>
+
+                {/* Two lines below the buttons, left-aligned vertical list of bold titles */}
+                <div className="expanded-details" aria-hidden={false}>
+                  <div className="expanded-details-left">
+                    <div className="detail-title">Nombre completo</div>
+                    <div className="detail-title">Nombre corto</div>
+                    <div className="detail-title">Número de ID</div>
+                    <div className="detail-title">Categoría</div>
+                    <div className="detail-title">Agrupamientos</div>
+                    <div className="detail-title">Grupos</div>
+                    <div className="detail-title">Asignaciones de roles</div>
+                    <div className="detail-title">Métodos de matriculación</div>
+                    <div className="detail-title">Formato</div>
+                    <div className="detail-title">Secciones</div>
+                    <div className="detail-title">Módulos utilizados</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
         </>
       )}

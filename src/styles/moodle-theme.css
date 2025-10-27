@@ -1234,6 +1234,69 @@ html,body,#root {
   font-weight: 600;
 }
 
+/* Expanded course details - centered action buttons like the screenshot */
+.expanded-panel-inner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px 12px;
+}
+.expanded-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: nowrap; /* keep actions on a single first line */
+  justify-content: center;
+  align-items: center;
+  overflow-x: auto; /* allow horizontal scroll on very small widths */
+}
+.action-pill {
+  /* Match the appearance of the 'Crear nueva categoría' button */
+  background: #e3e3e3;
+  color: #333 !important;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 13px !important;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.06s ease;
+}
+.action-pill:hover {
+  background: #bdbdbd; /* same hover tone as create-category-btn */
+  color: #333 !important;
+  transform: translateY(-1px);
+}
+.action-pill:active { transform: translateY(0.5px); }
+
+/* Expanded details list - left aligned vertical titles under the action buttons */
+.expanded-details {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start; /* align to left edge of panel */
+  margin-top: 28px; /* two lines below the action row - increased spacing */
+  padding-left: 18px; /* small left padding so text aligns visually with panel content */
+  box-sizing: border-box;
+}
+.expanded-details-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.expanded-details-left .detail-title {
+  font-weight: 700 !important; /* bold titles */
+  font-size: 13px !important;
+  color: #333;
+}
+
+/* Ensure there is comfortable spacing at the bottom of the expanded course panel
+   so the last line of content never sits flush against the panel's edge. */
+.expanded-course-panel .panel-body {
+  padding-bottom: 24px; /* keeps ~2 lines worth of spacing from last content to panel bottom */
+}
+
 /* Left panel specific: make the 'Categorías de curso' title non-bold and 14px as requested */
 .left-panel .panel-title {
   font-size: 14px;
@@ -1488,6 +1551,7 @@ html,body,#root {
   border-radius: 8px;
   padding: 8px 18px;
   border: none;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.06s ease;
 }
 
 /* Keep the create button visually available but remove it from the normal flow
@@ -1499,6 +1563,13 @@ html,body,#root {
   transform: translateX(-50%);
   margin: 0;
   z-index: 20; /* ensure button stays above inner white boxes */
+}
+
+/* Hover state: cambia de color al pasar el mouse */
+.create-category-btn:hover {
+  background: #bdbdbd; /* un poco más claro */
+  color: #333 !important; /* mantener el color de la letra sin cambios */
+  transform: translateX(-50%) translateY(-1px);
 }
 
 /* Small extra gap so the white boxes don't sit flush under the top padding */
