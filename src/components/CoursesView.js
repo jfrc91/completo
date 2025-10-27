@@ -21,9 +21,129 @@ export default function CoursesView() {
   const [searchMeta, setSearchMeta] = useState({ count: 0, raw: null });
   // Track an expanded course whose details panel should appear below both panels
   const [expandedCourse, setExpandedCourse] = useState(null);
+  const [courseDetail, setCourseDetail] = useState(null);
+  const [loadingCourseDetail, setLoadingCourseDetail] = useState(false);
+  const [courseDetailError, setCourseDetailError] = useState(null);
 
   const toggleCourseDetails = (course) => {
     setExpandedCourse((prev) => (prev && String(prev.id) === String(course.id) ? null : course));
+  };
+
+  // When expandedCourse changes, fetch its detailed info from the backend
+  useEffect(() => {
+    let mounted = true;
+    const loadDetail = async () => {
+      if (!expandedCourse) {
+        setCourseDetail(null);
+        setCourseDetailError(null);
+        setLoadingCourseDetail(false);
+        return;
+      }
+      setLoadingCourseDetail(true);
+      setCourseDetailError(null);
+      try {
+        // Pass the whole expandedCourse object to the service; it will resolve an id from multiple possible fields.
+        const data = await coursesService.getCourseDetail(expandedCourse);
+        if (!mounted) return;
+        // backend may return object directly or wrapper
+        const detail = Array.isArray(data) ? data[0] : (data && (data.course || data.item || data.data)) || data;
+        setCourseDetail(detail || null);
+      } catch (e) {
+        console.error('Failed to load course detail', e);
+        const msg = (e && e.response && (e.response.data?.message || e.response.data?.error)) || e.message || 'No se pudieron cargar los detalles';
+        if (mounted) setCourseDetailError(msg);
+        if (mounted) setCourseDetail(null);
+      } finally {
+        if (mounted) setLoadingCourseDetail(false);
+      }
+    };
+    loadDetail();
+    return () => { mounted = false; };
+  }, [expandedCourse]);
+
+  const renderListNames = (arr, key = 'name') => {
+    // If backend explicitly returned null, show 0 per requirement
+    if (arr === null) return '0';
+    if (!Array.isArray(arr) || arr.length === 0) return '-';
+    const nodes = arr.map((x, idx) => {
+      if (x === null || x === undefined) return null;
+      let label = '';
+      if (typeof x === 'string' || typeof x === 'number') label = String(x).trim();
+      else {
+        const keysToTry = [];
+        if (key) keysToTry.push(key);
+        keysToTry.push('name', 'enrol', 'method', 'method_name', 'shortname', 'username', 'roleshort', 'rolename', 'id');
+        for (const k of keysToTry) {
+          if (x[k] !== undefined && x[k] !== null && String(x[k]).trim() !== '') {
+            label = String(x[k]).trim();
+            break;
+          }
+        }
+        if (!label) {
+          try { label = JSON.stringify(x); } catch (e) { label = String(x); }
+        }
+      }
+      return label ? <div className="detail-subitem" key={`li-${idx}`}>{label}</div> : null;
+    }).filter(Boolean);
+    if (nodes.length === 0) return '-';
+    return <>{nodes}</>;
+  };
+
+  // Like renderListNames but treat empty arrays as '0' (used for groupings and groups per requirement)
+  const renderListOrZero = (arr, key = 'name') => {
+    if (arr === null) return '0';
+    if (Array.isArray(arr) && arr.length === 0) return '0';
+    return renderListNames(arr, key);
+  };
+
+  const renderModules = (mods) => {
+    // Null from backend should be shown as 0
+    if (mods === null) return '0';
+    if (!Array.isArray(mods) || mods.length === 0) return '-';
+    const nodes = mods.map((m, idx) => {
+      if (!m) return null;
+      const label = String(m.name ?? m).trim();
+      return label ? <div className="detail-subitem" key={`mod-${idx}`}>{label}</div> : null;
+    }).filter(Boolean);
+    return nodes.length === 0 ? '-' : <>{nodes}</>;
+  };
+
+  // Render sections: show only the 'name' of each section
+  const renderSections = (secs) => {
+    if (secs === null) return '0';
+    if (!Array.isArray(secs) || secs.length === 0) return '-';
+    const nodes = secs.map((s, idx) => {
+      if (!s) return null;
+      const label = String(s.name ?? s.title ?? s.section ?? '').trim();
+      return label ? <div className="detail-subitem" key={`sec-${idx}`}>{label}</div> : null;
+    }).filter(Boolean);
+    return nodes.length === 0 ? '-' : <>{nodes}</>;
+  };
+
+  // Render role assignments: show unique roleshort values deduped by roleid
+  const renderRoleAssignments = (arr) => {
+    if (arr === null) return '0';
+    if (!Array.isArray(arr) || arr.length === 0) return '-';
+    // Group by roleid (or by label if no roleid) and count occurrences
+    const map = new Map();
+    for (const a of arr) {
+      if (!a) continue;
+      const roleId = a.roleid ?? a.roleId ?? null;
+      const short = (a.roleshort || a.role_short || a.rolename || '').toString().trim();
+      const label = short || (roleId !== null && roleId !== undefined ? String(roleId) : '');
+      const key = roleId !== null && roleId !== undefined ? `id:${String(roleId)}` : `label:${label}`;
+      if (!map.has(key)) map.set(key, { label, count: 0 });
+      map.get(key).count += 1;
+    }
+    const items = Array.from(map.values()).filter(it => it && it.label);
+    if (items.length === 0) return <>{'-'}</>;
+    return (
+      <>
+        {items.map((it, idx) => (
+          <div className="detail-subitem" key={`${it.label}-${idx}`}>{`${it.label}: ${it.count}`}</div>
+        ))}
+      </>
+    );
   };
 
   const handleSearchAction = async () => {
@@ -592,21 +712,99 @@ export default function CoursesView() {
                   </div>
                 </div>
 
-                {/* Two lines below the buttons, left-aligned vertical list of bold titles */}
+                {/* Two lines below the buttons: render each title and its value on the same line */}
                 <div className="expanded-details" aria-hidden={false}>
-                  <div className="expanded-details-left">
-                    <div className="detail-title">Nombre completo</div>
-                    <div className="detail-title">Nombre corto</div>
-                    <div className="detail-title">Número de ID</div>
-                    <div className="detail-title">Categoría</div>
-                    <div className="detail-title">Agrupamientos</div>
-                    <div className="detail-title">Grupos</div>
-                    <div className="detail-title">Asignaciones de roles</div>
-                    <div className="detail-title">Métodos de matriculación</div>
-                    <div className="detail-title">Formato</div>
-                    <div className="detail-title">Secciones</div>
-                    <div className="detail-title">Módulos utilizados</div>
-                  </div>
+                  {loadingCourseDetail ? (
+                    <div style={{ paddingLeft: 8 }}><CircularProgress size={18} /></div>
+                  ) : courseDetailError ? (
+                    <div style={{ paddingLeft: 8, color: '#a00' }}>{courseDetailError}</div>
+                  ) : courseDetail ? (
+                    <>
+                      <div className="detail-row">
+                        <div className="detail-title">Nombre completo</div>
+                        <div className="detail-value">{courseDetail.fullname || '-'}</div>
+                      </div>
+                      <div className="detail-row">
+                        <div className="detail-title">Nombre corto</div>
+                        <div className="detail-value">{courseDetail.shortname || '-'}</div>
+                      </div>
+                      <div className="detail-row">
+                        <div className="detail-title">Número de ID</div>
+                        <div className="detail-value">{courseDetail.id ?? '-'}</div>
+                      </div>
+                      <div className="detail-row">
+                        <div className="detail-title">Categoría</div>
+                        <div className="detail-value">
+                          {(() => {
+                            const cat = categories.find(c => String(c.id) === String(courseDetail.category));
+                            if (cat) {
+                              return (
+                                <button
+                                  type="button"
+                                  className="detail-category-link"
+                                  onClick={() => { setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
+                                >
+                                  {cat.name || cat.fullname}
+                                </button>
+                              );
+                            }
+                            // If backend returned a category id or name we can't resolve, still allow clicking to filter by that id
+                            if (courseDetail.category !== undefined && courseDetail.category !== null) {
+                              const raw = String(courseDetail.category);
+                              return (
+                                <button type="button" className="detail-category-link" onClick={() => { setSelectedCategory(raw); setExpandedCourse(null); }}>
+                                  {raw}
+                                </button>
+                              );
+                            }
+                            return '-';
+                          })()}
+                        </div>
+                      </div>
+                      <div className="detail-row">
+                        <div className="detail-title">Agrupamientos</div>
+                        <div className="detail-value">{renderListOrZero(courseDetail.groupings)}</div>
+                      </div>
+                      <div className="detail-row">
+                        <div className="detail-title">Grupos</div>
+                        <div className="detail-value">{renderListOrZero(courseDetail.groups)}</div>
+                      </div>
+                      <div className="detail-row">
+                        <div className="detail-title">Asignaciones de roles</div>
+                        <div className="detail-value">{renderRoleAssignments(courseDetail.role_assignments)}</div>
+                      </div>
+                      <div className="detail-row">
+                        <div className="detail-title">Métodos de matriculación</div>
+                        <div className="detail-value">{Array.isArray(courseDetail.enrol_methods) ? renderListNames(courseDetail.enrol_methods, 'enrol') : (courseDetail.enrol_methods === null ? '0' : (courseDetail.enrol_methods ? JSON.stringify(courseDetail.enrol_methods) : '-'))}</div>
+                      </div>
+                      <div className="detail-row">
+                        <div className="detail-title">Formato</div>
+                        <div className="detail-value">{courseDetail.format || '-'}</div>
+                      </div>
+                      <div className="detail-row">
+                        <div className="detail-title">Secciones</div>
+                        <div className="detail-value">{renderSections(courseDetail.sections)}</div>
+                      </div>
+                      <div className="detail-row">
+                        <div className="detail-title">Módulos utilizados</div>
+                        <div className="detail-value">{renderModules(courseDetail.modules)}</div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="detail-row"><div className="detail-title">Nombre completo</div><div className="detail-value">-</div></div>
+                      <div className="detail-row"><div className="detail-title">Nombre corto</div><div className="detail-value">-</div></div>
+                      <div className="detail-row"><div className="detail-title">Número de ID</div><div className="detail-value">-</div></div>
+                      <div className="detail-row"><div className="detail-title">Categoría</div><div className="detail-value">-</div></div>
+                      <div className="detail-row"><div className="detail-title">Agrupamientos</div><div className="detail-value">-</div></div>
+                      <div className="detail-row"><div className="detail-title">Grupos</div><div className="detail-value">-</div></div>
+                      <div className="detail-row"><div className="detail-title">Asignaciones de roles</div><div className="detail-value">-</div></div>
+                      <div className="detail-row"><div className="detail-title">Métodos de matriculación</div><div className="detail-value">-</div></div>
+                      <div className="detail-row"><div className="detail-title">Formato</div><div className="detail-value">-</div></div>
+                      <div className="detail-row"><div className="detail-title">Secciones</div><div className="detail-value">-</div></div>
+                      <div className="detail-row"><div className="detail-title">Módulos utilizados</div><div className="detail-value">-</div></div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

@@ -1274,22 +1274,51 @@ html,body,#root {
 .expanded-details {
   width: 100%;
   display: flex;
-  justify-content: flex-start; /* align to left edge of panel */
+  flex-direction: column;
+  gap: 8px;
   margin-top: 28px; /* two lines below the action row - increased spacing */
   padding-left: 18px; /* small left padding so text aligns visually with panel content */
   box-sizing: border-box;
 }
-.expanded-details-left {
+
+/* Each row contains the title and the corresponding value on the same line */
+.detail-row {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
   align-items: flex-start;
+  gap: 12px;
 }
-.expanded-details-left .detail-title {
-  font-weight: 700 !important; /* bold titles */
+.detail-row .detail-title {
+  min-width: 220px; /* fixed column width for titles */
+  font-weight: 700 !important;
   font-size: 13px !important;
   color: #333;
 }
+.detail-row .detail-value {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 400;
+  font-size: 13px;
+  color: #333;
+}
+
+.detail-subitem {
+  display: block;
+  padding-left: 2px;
+}
+
+/* Category link style in course details: Zajuna green and clickable */
+.detail-category-link {
+  background: none;
+  border: none;
+  color: var(--moodle-green);
+  cursor: pointer;
+  padding: 0;
+  font-weight: 600;
+  text-align: left;
+}
+.detail-category-link:hover { text-decoration: underline; }
 
 /* Ensure there is comfortable spacing at the bottom of the expanded course panel
    so the last line of content never sits flush against the panel's edge. */

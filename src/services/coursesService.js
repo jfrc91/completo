@@ -1,5 +1,36 @@
 import apiClientCourses from "../api/apiClientCourses";
 
+// Helper: try to extract a course-detail object from various possible wrappers
+const extractDetail = (data) => {
+  if (!data) return null;
+  // If it's an array, try to find the first item that looks like a course
+  if (Array.isArray(data)) {
+    for (const it of data) {
+      if (it && (it.id || it.fullname || it.shortname)) return it;
+    }
+    return data[0] || null;
+  }
+
+  // Known wrapper keys that may contain the actual object
+  const wrapperKeys = ['course', 'item', 'data', 'result', 'payload', 'body'];
+  for (const k of wrapperKeys) {
+    if (data[k]) {
+      const found = extractDetail(data[k]);
+      if (found) return found;
+    }
+  }
+
+  // Arrays under common properties
+  if (Array.isArray(data.courses) && data.courses.length) return extractDetail(data.courses);
+  if (Array.isArray(data.items) && data.items.length) return extractDetail(data.items);
+
+  // If the object itself looks like a course, return it
+  if (data.id || data.fullname || data.shortname) return data;
+
+  // Otherwise return the original payload as fallback
+  return data;
+};
+
 export const coursesService = {
   getAll: async () => {
     const res = await apiClientCourses.get("/api/core_course_get_courses");
@@ -31,6 +62,36 @@ export const coursesService = {
       params: { field, value },
     });
     return res.data;
+  },
+  // Fetch detailed course information from backend
+  getCourseDetail: async (courseId) => {
+    // Accept either a plain id or an object (course) and extract a sensible id.
+    const resolveId = (arg) => {
+      if (arg === null || arg === undefined) return null;
+      if (typeof arg === 'object') {
+        return arg.courseid ?? arg.courseId ?? arg.id ?? arg.cid ?? null;
+      }
+      return arg;
+    };
+    const cid = resolveId(courseId);
+    if (!cid) {
+      throw new Error('courseid requerido');
+    }
+    // Try common query param names (courseid, id) to be resilient to backend variants.
+    try {
+      const res = await apiClientCourses.get("/api/course/detail", { params: { courseid: cid } });
+      // Normalize and return a sensible object (or the raw payload as fallback)
+      return extractDetail(res.data) || res.data;
+    } catch (err) {
+      // If the first attempt failed, try with 'id' param as some backends expect that.
+      try {
+        const res2 = await apiClientCourses.get("/api/course/detail", { params: { id: cid } });
+        return extractDetail(res2.data) || res2.data;
+      } catch (err2) {
+        // Re-throw the last error to be handled by caller
+        throw err2 || err;
+      }
+    }
   },
   // Try a server-side search endpoint first; if unavailable, fall back to fetching all and filtering client-side
   search: async (q) => {
