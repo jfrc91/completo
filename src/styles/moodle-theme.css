@@ -402,12 +402,18 @@ html,body,#root {
   background: #fff;
   box-sizing: border-box;
   transition: border-color 0.2s, box-shadow 0.2s;
+  /* Keep internal padding small; the input width is reduced so the button
+     sits at the very right end of the field. */
+  padding-right: 12px !important;
 }
 .moodle-search-input:focus {
   border-color: var(--moodle-green) !important;
   border-width: 2px !important;
   box-shadow: 0 0 0 2px rgba(57, 169, 0, 0.18) !important;
-  padding: 5px 11px !important; /* keep total size when border grows */
+  /* Use border-box so border is included in the element width. Keep padding
+     consistent with the normal state so focus doesn't change layout. */
+  box-sizing: border-box !important;
+  padding: 5px 12px 5px 11px !important; /* preserve right padding for button */
 }
 
 /* Select with same visual style/effect as search input */
@@ -449,12 +455,47 @@ html,body,#root {
   position: relative;
   display: inline-block;
 }
+.courses-manage-top .search-wrapper {
+  /* Ensure the wrapper matches the fixed width we give the top search input
+     so absolutely-positioned buttons are positioned relative to the visible field. */
+  /* Reduced width so the search bar is less long per design request (slightly increased to allow the magnifier inside) */
+  width: 240px !important;
+  /* Make the wrapper itself look like the input field: this lets the button sit
+     visually "inside" the field by removing the input's own border. */
+  background: #fff;
+  border: 1px solid #bdbdbd;
+  border-radius: 6px;
+  padding-right: 4px; /* small padding to keep button breathing room */
+  box-sizing: border-box;
+  position: relative; /* ensure absolutely-positioned buttons align */
+}
+
+/* When an element inside the wrapper has focus, highlight the wrapper */
+.courses-manage-top .search-wrapper:focus-within {
+  border-color: var(--moodle-green);
+  box-shadow: 0 0 0 3px rgba(57,169,0,0.08);
+}
+.courses-manage-top .search-wrapper .moodle-search-input {
+  /* Leave room for the search button so the input ends where the button sits.
+     The wrapper renders the visible border; remove the input border so the
+     button appears inside the same rounded box. */
+  width: calc(100% - 34px) !important;
+  max-width: calc(100% - 34px) !important;
+  border: none !important;
+  background: transparent !important;
+  padding-left: 10px !important;
+  padding-right: 6px !important;
+  height: 34px !important;
+  outline: none !important;
+}
 .moodle-search-btn {
   position: absolute;
-  right: 6px; /* keep a small inset from the edge */
+  /* flush the button to the right edge of the wrapper so it appears at the
+     very end of the search bar */
+  right: 4px; /* small inset from the wrapper edge so the button looks inside */
   top: 50%;
   transform: translateY(-50%);
-  height: 28px;
+  height: 30px;
   width: 34px;
   border-radius: 6px;
   background: var(--moodle-green);
@@ -465,10 +506,10 @@ html,body,#root {
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  z-index: 3;
+  z-index: 12; /* ensure button is above the input to receive clicks */
 }
 .moodle-search-input {
-  padding-right: 84px !important; /* room for the search button + clear button inside the same area */
+  padding-right: 12px !important; /* room for the search button + clear button inside the same area */
 }
 .moodle-search-btn svg { width: 14px; height: 14px; }
 
@@ -492,7 +533,7 @@ html,body,#root {
   cursor: pointer;
   font-size: 16px;
   line-height: 1;
-  z-index: 2;
+  z-index: 11;
 }
 .moodle-search-clear:hover { background: rgba(0,0,0,0.06); }
 
@@ -1487,14 +1528,24 @@ html,body,#root {
 
 /* Ensure the left side items (drag handle, checkbox, title block) are centered so
    the course title (first line) sits on the same horizontal line as the checkbox. */
-.courses-list .courses-row .row-left,
-.search-results-list .courses-row .row-left {
-  /* Use a fixed three-column grid: drag handle | checkbox | title block
-     This guarantees the checkbox sits at the same x position across all rows. */
+.courses-list .courses-row .row-left {
+  /* Use a fixed three-column grid for regular course rows: drag handle | checkbox | title block
+     This guarantees the checkbox sits at the same x position across standard rows. */
   display: grid;
   grid-template-columns: 36px 28px 1fr; /* drag-handle, checkbox, content */
   align-items: center;
   column-gap: 12px;
+}
+
+/* Search results use a different compact layout: keep them as a simple flex row so
+   the checkbox and title stay inside the white results casilla and don't overflow.
+   This prevents the title/category from shifting left over the checkbox. */
+.search-results-list .courses-row .row-left,
+.search-results-plain .search-result-row .row-left {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: none !important;
 }
 
 /* Make the course-main a vertical stack for normal course lists so the title
