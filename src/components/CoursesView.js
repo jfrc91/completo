@@ -173,6 +173,10 @@ export default function CoursesView() {
   };
   const [coursesInCategory, setCoursesInCategory] = useState([]);
   const [loadingCategoryCourses, setLoadingCategoryCourses] = useState(false);
+  const [moveTargetCategory, setMoveTargetCategory] = useState("");
+  // Track selected course ids (for enabling the move filter when at least one is selected)
+  const [selectedCourseIds, setSelectedCourseIds] = useState(new Set());
+  
 
   useEffect(() => {
     const loadAll = async () => {
@@ -295,6 +299,23 @@ export default function CoursesView() {
       }
     }
     return 0;
+  };
+
+  const handleMoveSelectedCourses = () => {
+    // Placeholder: implement actual move logic later. For now log the chosen category and selected ids.
+    const ids = Array.from(selectedCourseIds);
+    console.log('Mover cursos seleccionados a', moveTargetCategory, 'ids:', ids);
+    // TODO: collect selected course ids and call backend endpoint to move them.
+  };
+
+  const toggleCourseSelected = (courseId) => {
+    setSelectedCourseIds((prev) => {
+      const copy = new Set(prev);
+      const id = String(courseId);
+      if (copy.has(id)) copy.delete(id);
+      else copy.add(id);
+      return copy;
+    });
   };
 
   // Determine a human-friendly category name for a given course. The backend
@@ -483,7 +504,6 @@ export default function CoursesView() {
             <option value="courses">Cursos</option>
           </select>
         )}
-
         <div className="search-wrapper">
           <input
             className="moodle-search-input"
@@ -534,10 +554,15 @@ export default function CoursesView() {
                 ) : (
                   // Wrap rows in a table-like container so rows share borders like a table
                   <div className="courses-list search-results-list">
-                    {searchResultsArray.map((course) => (
+                          {searchResultsArray.map((course) => (
                       <div className={`courses-row course-row ${String(course.id) === String(selectedCourseId) ? 'selected' : ''}`} key={course.id}>
                         <div className="row-left">
-                          <input type="checkbox" style={{ marginLeft: 0 }} onClick={(e) => e.stopPropagation()} />
+                          <input
+                            type="checkbox"
+                            style={{ marginLeft: 0 }}
+                            checked={selectedCourseIds.has(String(course.id))}
+                            onChange={(e) => { e.stopPropagation(); toggleCourseSelected(course.id); }}
+                          />
                           <div className="course-main search-inline" style={{ marginLeft: 12 }}>
                             <a
                               className="course-link"
@@ -655,6 +680,7 @@ export default function CoursesView() {
                             // Selected category but empty: show small message inside panel-body (no inner white box)
                             <div className="empty-category-message">No hay cursos en esta categoría</div>
                           ) : (
+                            <>
                             <div className="courses-list">
                                 {displayedCourses.map((course, idx) => (
                                   <div className={`courses-row course-row ${String(course.id) === String(selectedCourseId) ? 'selected' : ''}`} key={course.id}>
@@ -672,7 +698,12 @@ export default function CoursesView() {
                                           <path d="M21 12 L17 8.5 L17 15.5 Z" fill="#000" />
                                         </svg>
                                       </button>
-                                      <input type="checkbox" onClick={(e) => e.stopPropagation()} style={{ marginLeft: 8 }} />
+                                      <input
+                                        type="checkbox"
+                                        checked={selectedCourseIds.has(String(course.id))}
+                                        onChange={(e) => { e.stopPropagation(); toggleCourseSelected(course.id); }}
+                                        style={{ marginLeft: 8 }}
+                                      />
                                       <div className="course-main" style={{ marginLeft: 12 }}>
                                         <a
                                           className="course-link"
@@ -705,6 +736,34 @@ export default function CoursesView() {
                                   </div>
                                 ))}
                             </div>
+                            {/* Show total count for the selected category below the white courses-list, centered */}
+                            {selectedCategory && (
+                              <div style={{ textAlign: 'center', marginTop: 12, color: '#777', fontWeight: 400 }}>
+                                {`Mostrando todos ${getCategoryCount(categories.find(c => String(c.id) === String(selectedCategory)))} cursos`}
+                              </div>
+                            )}
+                            {/* Move control row: left title, centered select + button */}
+                            <div className="courses-move-area">
+                              <div className="move-top">
+                                <div className="move-first">Mover los cursos seleccionados a...</div>
+                                <div className="move-controls">
+                                    <select
+                                    className="move-select"
+                                    value={moveTargetCategory}
+                                    onChange={(e) => setMoveTargetCategory(String(e.target.value))}
+                                    disabled={selectedCourseIds.size === 0}
+                                    title={selectedCourseIds.size === 0 ? 'Selecciona al menos un curso para activar este filtro' : 'Selecciona la categoría de destino'}
+                                  >
+                                    <option value="">Elegir...</option>
+                                    {(categories || []).map((c) => (
+                                      <option key={c.id} value={String(c.id)}>{c.name || c.fullname || c.text}</option>
+                                    ))}
+                                  </select>
+                                  <button type="button" className="move-btn" onClick={handleMoveSelectedCourses}>Mover</button>
+                                </div>
+                              </div>
+                            </div>
+                            </>
                           )}
                         </div>
                       </div>

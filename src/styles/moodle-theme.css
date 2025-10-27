@@ -1429,6 +1429,170 @@ html,body,#root {
   box-shadow: 0 0 0 1px rgba(0,0,0,0.02) inset;
 }
 
+/* Move controls below the courses list: left title, centered select and move button */
+.courses-move-area {
+  display: block;
+  margin-top: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden; /* prevent internal grid from causing panel horizontal scroll */
+}
+.move-top {
+  display: grid;
+  /* use symmetric layout so center column auto will be centered in the panel
+     left and right take remaining space; this keeps controls centered visually */
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: auto; /* single row layout by default */
+  align-items: center;
+  width: 100%;
+  gap: 28px; /* increase space between title and controls */
+}
+.move-first {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #000 !important; /* user asked the title be black and bold */
+  line-height: 1.05 !important;
+  justify-self: start;
+  white-space: normal; /* allow wrapping so it fits panel width without causing scroll */
+  word-break: break-word;
+  margin-right: 8px; /* small extra breathing room before the filter */
+}
+.move-spacer {
+  /* keep an optional spacer if markup includes it */
+  justify-self: end;
+}
+.move-rest {
+  grid-column: 1; /* keep the stacked words inside the left column */
+  grid-row: 2; /* place them on the second row under the first line */
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #000 !important; /* ensure black color */
+  align-items: flex-start; /* ensure the stacked words start at the left edge */
+  width: 100%;
+}
+
+.move-rest > div {
+  width: 100%;
+  text-align: left; /* each line aligned left under the left column */
+}
+.courses-move-area .move-controls {
+  grid-column: 2; /* center column */
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  justify-self: center; /* center the whole controls group inside the grid cell */
+  width: auto; /* let content determine width while respecting max-width */
+  max-width: 520px; /* reduce max width so controls don't overflow small panels */
+}
+.courses-move-area .move-controls .move-select {
+  margin: 0 auto; /* ensure the select is centered inside the center column */
+}
+.courses-move-area .move-btn {
+  grid-column: 3; /* keep the button in the small right column */
+  grid-row: 1;
+}
+
+/* Make the select shrink and be responsive inside the center column */
+.move-select {
+  width: 280px !important; /* slightly narrower so it fits better in small panels */
+  max-width: 100% !important;
+  min-width: 120px;
+  display: block;
+  margin: 0 auto; /* ensure it's centered inside move-controls */
+}
+
+/* Responsive: on narrow screens stack title and controls vertically to avoid scroll */
+@media (max-width: 760px) {
+  .move-top {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .move-first { text-align: left; }
+  .courses-move-area .move-controls { justify-content: center; max-width: 100%; }
+  .courses-move-area .move-btn { justify-self: end; }
+  .courses-move-area .move-controls { margin-top: 8px; }
+}
+
+/* Stronger specificity to override the global .panel-body * rules that force normal weight/size */
+.right-panel .panel-body .courses-move-area .move-first,
+.panel-body .courses-move-area .move-first {
+  color: #000 !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+}
+.right-panel .panel-body .courses-move-area .move-rest,
+.panel-body .courses-move-area .move-rest {
+  color: #000 !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+}
+.right-panel .panel-body .courses-move-area .move-rest > div,
+.panel-body .courses-move-area .move-rest > div {
+  color: #000 !important;
+  font-weight: 700 !important;
+}
+
+/* On narrow screens, stack title and controls vertically to avoid overlap */
+@media (max-width: 760px) {
+  .courses-move-area { display: block; }
+  .move-top { display: flex; flex-direction: row; gap: 8px; align-items: center; }
+  .move-first { flex: 0 0 auto; }
+  .courses-move-area .move-controls { position: static; transform: none; max-width: 100%; justify-content: center; }
+  .move-rest { margin-top: 8px; }
+}
+.move-select {
+  width: 280px !important;
+  max-width: 60%;
+  height: 34px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #bdbdbd;
+  background: #fff;
+  font-size: 13px;
+}
+.move-btn {
+  margin-left: 6px;
+  background: #e3e3e3;
+  color: #333;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.move-btn:hover { background: #d0d0d0; }
+
+/* Disabled appearance for the move controls: light-gray rounded "pill" background
+   shown when no courses are selected. Use high contrast subdued text and
+   a pill-shaped radius to match the requested 'dondo gris claro' look. */
+.move-select:disabled,
+.move-btn:disabled {
+  background: #efefef !important; /* light gray */
+  color: #8a8a8a !important; /* subdued text */
+  border-color: #e6e6e6 !important;
+  cursor: not-allowed !important;
+  border-radius: 999px !important; /* pill / round effect */
+  box-shadow: none !important;
+}
+
+.move-select:disabled {
+  /* keep height/padding consistent but make the disabled select visually pill-shaped */
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
 /* Make the white inner container of the right (courses) panel slightly narrower
    so it doesn't touch the panel edges and appears visually smaller than the
    full panel width. This only affects the courses panel to keep categories unchanged. */
