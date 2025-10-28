@@ -414,6 +414,35 @@ html,body,#root {
      consistent with the normal state so focus doesn't change layout. */
   box-sizing: border-box !important;
   padding: 5px 12px 5px 11px !important; /* preserve right padding for button */
+
+/* Make the ordering controls (selects and button) show the same disabled appearance
+   as the move controls so users see a consistent disabled state. */
+.categories-ordering .ordering-select:disabled,
+.categories-ordering .ordering-select[disabled] {
+  background: #efefef !important;
+  color: #8a8a8a !important;
+  border-color: #e6e6e6 !important;
+  cursor: not-allowed !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  opacity: 0.65 !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+.categories-ordering .ordering-action-btn:disabled,
+.categories-ordering .ordering-action-btn[disabled] {
+  background: #efefef !important;
+  color: #8a8a8a !important;
+  border-color: #e6e6e6 !important;
+  cursor: not-allowed !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  opacity: 0.65 !important;
+}
+/* Extra: make the caret icon (if any) less visible when disabled */
+.categories-ordering .ordering-select:disabled::-ms-expand { display: none; }
 }
 
 /* Select with same visual style/effect as search input */
@@ -1932,6 +1961,70 @@ html,body,#root {
   background: #fafafa;
 }
 
+.categories-ordering {
+  /* Use the same 3-column grid used by the move controls so the center column
+     (where the select filters and Ordenar button live) lines up perfectly
+     with the .courses-move-area .move-controls center column. This keeps the
+     selects exactly where they are visually while aligning titles and actions. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 18px;
+  /* Use panel-consistent left padding so titles inside different sibling blocks
+    align to the same left edge. Panel inner padding is 12px, so use that here. */
+  padding: 8px 16px 12px 12px;
+  box-sizing: border-box;
+  border-top: none;
+  margin-top: 0;
+}
+.categories-ordering .ordering-title {
+  grid-column: 1;
+  justify-self: start;
+  /* keep previous visual weight and sizing */
+  /* Match the move-block title styles: size, weight, color and line-height
+     so both titles are visually identical (user requirement). */
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #000 !important;
+  line-height: 1.05 !important;
+  padding-top: 6px;
+  margin: 0; /* keep small left nudge separately if needed */
+  margin-left: -8px;
+  min-width: 0;
+}
+.categories-ordering .ordering-controls {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* keep the selects left-aligned inside the center column */
+  justify-self: center; /* center the whole controls group in the middle column */
+  margin-left: 0; /* remove negative margin - grid centers the column */
+}
+.categories-ordering .ordering-select {
+  min-width: 320px;
+  max-width: 420px;
+  margin-top: 8px;
+}
+.ordering-action-btn {
+  background: #e3e3e3;
+  color: #333;
+  border-radius: 8px;
+  padding: 8px 18px;
+  border: none;
+  transition: background 0.15s ease, transform 0.06s ease;
+}
+.ordering-action-btn:hover { background: #bdbdbd; transform: translateY(-1px); }
+
+/* When create-category-btn is used inside the ordering block, cancel its absolute positioning
+   (the normal .create-category-btn is positioned absolutely in .categories-panel). */
+.categories-ordering .create-category-btn {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+}
+
 /* Increase spacing between the checkbox and the category title to match visual spec */
 .categories-list .courses-row .row-left {
   display: flex;
@@ -2115,6 +2208,11 @@ html,body,#root {
   .manage-two-col {
     flex-direction: column;
     gap: 12px;
+
+  /* Reset shift on small screens so layout doesn't overflow */
+  .categories-ordering .ordering-controls {
+    margin-left: 0;
+  }
   }
   .left-panel, .right-panel {
     flex: 1 1 100% !important;
