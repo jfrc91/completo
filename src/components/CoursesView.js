@@ -592,6 +592,33 @@ export default function CoursesView() {
                   <div className="search-results-meta">{`Mostrando todos ${metaCount} cursos`}</div>
                 ) : null;
               })()}
+
+              {/* Move controls for search results: same layout as in the courses panel */}
+              {(() => {
+                const metaCount = Number.isFinite(Number(searchMeta.count)) ? Number(searchMeta.count) : (Array.isArray(searchResultsArray) ? searchResultsArray.length : 0);
+                return metaCount > 0 ? (
+                  <div className="courses-move-area search-move-area">
+                    <div className="move-top">
+                      <div className="move-first">Mover los cursos seleccionados a...</div>
+                      <div className="move-controls">
+                        <select
+                          className="move-select"
+                          value={moveTargetCategory}
+                          onChange={(e) => setMoveTargetCategory(String(e.target.value))}
+                          disabled={selectedCourseIds.size === 0}
+                          title={selectedCourseIds.size === 0 ? 'Selecciona al menos un curso para activar este filtro' : 'Selecciona la categoría de destino'}
+                        >
+                          <option value="">Elegir...</option>
+                          {(categories || []).map((c) => (
+                            <option key={c.id} value={String(c.id)}>{c.name || c.fullname || c.text}</option>
+                          ))}
+                        </select>
+                        <button type="button" className="move-btn" onClick={handleMoveSelectedCourses}>Mover</button>
+                      </div>
+                    </div>
+                  </div>
+                ) : null;
+              })()}
             </div>
           ) : (
             (() => {
@@ -821,7 +848,15 @@ export default function CoursesView() {
                                 <button
                                   type="button"
                                   className="detail-category-link"
-                                  onClick={() => { setSelectedCategory(String(cat.id)); setExpandedCourse(null); setSelectedCourseId(null); }}
+                                  onClick={() => {
+                                    setTopFilter('');
+                                    setSearchResults(null);
+                                    setSearchValue('');
+                                    setSearchMeta({ count: 0, raw: null });
+                                    setSelectedCategory(String(cat.id));
+                                    setExpandedCourse(null);
+                                    setSelectedCourseId(null);
+                                  }}
                                 >
                                   {cat.name || cat.fullname}
                                 </button>
@@ -831,7 +866,19 @@ export default function CoursesView() {
                             if (courseDetail.category !== undefined && courseDetail.category !== null) {
                               const raw = String(courseDetail.category);
                               return (
-                                <button type="button" className="detail-category-link" onClick={() => { setSelectedCategory(raw); setExpandedCourse(null); setSelectedCourseId(null); }}>
+                                <button
+                                  type="button"
+                                  className="detail-category-link"
+                                  onClick={() => {
+                                    setTopFilter('');
+                                    setSearchResults(null);
+                                    setSearchValue('');
+                                    setSearchMeta({ count: 0, raw: null });
+                                    setSelectedCategory(raw);
+                                    setExpandedCourse(null);
+                                    setSelectedCourseId(null);
+                                  }}
+                                >
                                   {raw}
                                 </button>
                               );
