@@ -225,28 +225,31 @@ export default function UsersTableView() {
       return pages;
     };
 
+    // Do not render pager if there are no pages
+    if (totalPages < 1) return null;
+
     return (
       <div className="moodle-pager">
         {currentPage > 1 && (
-          <button onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}>
+          <button aria-label="Página anterior" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}>
             «
           </button>
         )}
-        {getPageNumbers().map((page, idx) => (
+        {getPageNumbers().map((page) => (
           <button
             key={page}
             onClick={() => setCurrentPage(page)}
             className={currentPage === page ? "active" : ""}
+            aria-current={currentPage === page ? 'page' : undefined}
           >
             {page}
           </button>
         ))}
-        <button
-          onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-          disabled={currentPage === totalPages}
-        >
-          »
-        </button>
+        {currentPage < totalPages && (
+          <button aria-label="Página siguiente" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}>
+            »
+          </button>
+        )}
       </div>
     );
   };
@@ -512,7 +515,7 @@ export default function UsersTableView() {
             <tr>
               <th style={{ borderBottom: '2px solid #bbb', width: '26%' }}>Nombre / Apellido(s)</th>
               <th style={{ borderBottom: '2px solid #bbb', width: '23%' }}>Dirección de correo</th>
-              <th style={{ borderBottom: '2px solid #bbb', width: '13%' }}>Ciudad/Pueblo</th>
+              <th style={{ borderBottom: '2px solid #bbb', width: '13%' }}>Ciudad</th>
               <th style={{ borderBottom: '2px solid #bbb', width: '11%' }}>País</th>
               <th style={{ borderBottom: '2px solid #bbb', width: '14%' }}>Último acceso</th>
               <th className="table-icons" style={{ borderBottom: '2px solid #bbb', width: '13%' }}>Editar</th>

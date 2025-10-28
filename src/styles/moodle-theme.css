@@ -1420,6 +1420,118 @@ html,body,#root {
   position: relative;
 }
 
+/* Controls that sit above the white .courses-list box without shifting layout */
+.courses-panel .create-controls {
+  position: absolute;
+  top: 12px;
+  left: 0; /* align to panel edges and center via flex */
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center; /* center only within the panel width */
+  gap: 6px; /* tighter gap so controls are contiguous */
+  flex-wrap: nowrap; /* keep controls on a single line */
+  white-space: nowrap; /* prevent inline wrapping */
+  z-index: 60;
+  pointer-events: auto;
+}
+.courses-panel .create-controls > * {
+  /* Prevent children from growing or using auto margins that push siblings apart */
+  flex: 0 0 auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.courses-panel .create-controls .create-course-btn,
+.courses-panel .create-controls .create-category-btn {
+  display: inline-block;
+  background: #e3e3e3;
+  color: #333;
+  border-radius: 8px;
+  padding: 8px 18px;
+  border: none;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.06s ease;
+}
+.courses-panel .create-controls .create-course-btn:hover,
+.courses-panel .create-controls .create-category-btn:hover {
+  background: #bdbdbd;
+  transform: translateY(-1px);
+}
+
+/* Make the order toggles plain green text (not pills) and inline next to the create button */
+.courses-panel .orders-toggle {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0 4px;
+  color: var(--moodle-green);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+}
+.courses-panel .orders-toggle:hover { text-decoration: underline; }
+.courses-panel .orders-toggle .caret { margin-left: 6px; color: var(--moodle-green); font-size: 12px; }
+
+/* Green text toggles with dropdown menus */
+.courses-panel .courses-order { position: relative; display: inline-flex; align-items: center; flex: 0 0 auto; }
+.courses-panel .create-controls .courses-order:first-of-type { margin-left: 6px; }
+.courses-panel .orders-toggle {
+  background: none;
+  border: none;
+  color: var(--moodle-green);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 8px;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+}
+.courses-panel .orders-toggle .caret-icon {
+  display: inline-block;
+  width: 8px; /* smaller width */
+  height: 6px; /* smaller height */
+  margin-left: 4px; /* slightly tighter spacing */
+  vertical-align: -0.06em; /* fine-tune vertical centering */
+  color: var(--moodle-green); /* SVG uses currentColor for stroke */
+}
+.courses-panel .orders-toggle .caret-icon path {
+  stroke: currentColor; /* ensure stroke uses the moodle green variable */
+  fill: none !important; /* override global svg fill rules so the shape is not painted */
+  stroke-width: 1.1; /* thinner stroke for smaller caret */
+  vector-effect: non-scaling-stroke;
+}
+.courses-panel .courses-order-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 6px;
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 6px;
+  padding: 6px 0;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  min-width: 160px;
+  max-height: 360px; /* keep long lists usable */
+  overflow-y: auto;
+  z-index: 120;
+}
+.courses-panel .courses-order.open .courses-order-menu { display: block; }
+.courses-panel .order-item {
+  background: none;
+  border: none;
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.courses-panel .order-item:hover { background: #f5f5f5; }
+
+/* Give the courses-list a top margin so it doesn't overlap the absolute controls */
+.courses-list { margin-top: 36px; }
+
 .courses-list {
   background: #fff;
   border-radius: 6px;
@@ -1428,6 +1540,15 @@ html,body,#root {
   margin: 0; /* no centering, span the available space */
   box-shadow: 0 0 0 1px rgba(0,0,0,0.02) inset;
 }
+
+/* Inline pager centered between the create-controls and the white courses-list */
+.courses-panel .inline-pager {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+.courses-panel .inline-pager .moodle-pager { margin: 0; }
 
 /* Move controls below the courses list: left title, centered select and move button */
 .courses-move-area {

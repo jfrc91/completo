@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { CircularProgress, Alert, Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { FaEye, FaCog, FaSearch, FaArrowUp, FaArrowDown, FaTrash, FaCopy } from "react-icons/fa";
 import { coursesService } from "../services/coursesService";
@@ -176,6 +176,11 @@ export default function CoursesView() {
   const [moveTargetCategory, setMoveTargetCategory] = useState("");
   // Track selected course ids (for enabling the move filter when at least one is selected)
   const [selectedCourseIds, setSelectedCourseIds] = useState(new Set());
+  // Track which floating menu is open in the create-controls area: 'order' | 'perpage' | null
+  const [openMenu, setOpenMenu] = useState(null);
+  const createControlsRef = useRef(null);
+  const [perPage, setPerPage] = useState(0); // 0 = Todos
+  const [currentPage, setCurrentPage] = useState(1);
   
 
   useEffect(() => {
@@ -270,6 +275,27 @@ export default function CoursesView() {
     const t = setTimeout(() => setDebouncedSearch(searchValue), 250);
     return () => clearTimeout(t);
   }, [searchValue]);
+
+  // Close dropdowns when clicking outside the create-controls area
+  useEffect(() => {
+    const onDocClick = (ev) => {
+      if (!createControlsRef.current) return;
+      if (!createControlsRef.current.contains(ev.target)) {
+        setOpenMenu(null);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  // Close dropdowns on Escape key
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' || e.key === 'Esc') setOpenMenu(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   const handleShowEnrolled = async (course) => {
     try {
@@ -490,6 +516,27 @@ export default function CoursesView() {
     return name.includes(debouncedSearch.toLowerCase());
   });
 
+  // Reset pagination when the data or filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchResults, topFilter, selectedCategory, debouncedSearch]);
+
+  // Compute paginated slice
+  const totalItems = displayedCourses.length;
+  const pageSize = Number(perPage) > 0 ? Number(perPage) : totalItems || 0;
+  const totalPages = pageSize > 0 ? Math.max(1, Math.ceil(totalItems / pageSize)) : 1;
+  const startIndex = pageSize > 0 ? (currentPage - 1) * pageSize : 0;
+  const endIndex = pageSize > 0 ? startIndex + pageSize : totalItems;
+  const visibleCourses = (Number(perPage) > 0) ? displayedCourses.slice(startIndex, Math.min(endIndex, totalItems)) : displayedCourses;
+
+  // Pagination for search results (rendered separately)
+  const searchTotalItems = Array.isArray(searchResultsArray) ? searchResultsArray.length : 0;
+  const searchPageSize = Number(perPage) > 0 ? Number(perPage) : searchTotalItems || 0;
+  const searchTotalPages = searchPageSize > 0 ? Math.max(1, Math.ceil(searchTotalItems / searchPageSize)) : 1;
+  const searchStart = searchPageSize > 0 ? (currentPage - 1) * searchPageSize : 0;
+  const searchEnd = searchPageSize > 0 ? searchStart + searchPageSize : searchTotalItems;
+  const visibleSearchResults = (Number(perPage) > 0) ? searchResultsArray.slice(searchStart, Math.min(searchEnd, searchTotalItems)) : searchResultsArray;
+
   return (
     <div className="courses-page-root courses-page-left" style={{ paddingTop: 0 }}>
   <div className="courses-manage-top">
@@ -554,7 +601,7 @@ export default function CoursesView() {
                 ) : (
                   // Wrap rows in a table-like container so rows share borders like a table
                   <div className="courses-list search-results-list">
-                          {searchResultsArray.map((course) => (
+              {visibleSearchResults.map((course) => (
                       <div className={`courses-row course-row ${String(course.id) === String(selectedCourseId) ? 'selected' : ''}`} key={course.id}>
                         <div className="row-left">
                           <input
@@ -588,9 +635,35 @@ export default function CoursesView() {
               {/* Search meta shown below the results casillas. Only render when we have a valid positive count */}
               {(() => {
                 const metaCount = Number.isFinite(Number(searchMeta.count)) ? Number(searchMeta.count) : (Array.isArray(searchResultsArray) ? searchResultsArray.length : 0);
-                return metaCount > 0 ? (
-                  <div className="search-results-meta">{`Mostrando todos ${metaCount} cursos`}</div>
-                ) : null;
+                if (!(metaCount > 0)) return null;
+                // compute range display for search results when paginated
+                const isSearchPaginated = Number(perPage) > 0 && searchTotalItems > searchPageSize;
+                const startDisplaySearch = isSearchPaginated ? (searchStart + 1) : 0;
+                const endDisplaySearch = isSearchPaginated ? Math.min(searchEnd, searchTotalItems) : searchTotalItems;
+                return (
+                  <>
+                    <div className="search-results-meta">{isSearchPaginated ? `Mostrando cursos ${startDisplaySearch} a ${endDisplaySearch} de ${searchTotalItems} cursos` : `Mostrando todos ${metaCount} cursos`}</div>
+                    {/* show paginator for search results when perPage active and items exceed page size */}
+                    {(Number(perPage) > 0 && searchTotalItems > searchPageSize) && (
+                      <div className="inline-pager" aria-hidden={searchTotalPages <= 1}>
+                        <div className="moodle-pager" role="navigation" aria-label="Paginador de resultados">
+                          {currentPage > 1 && (
+                            <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} aria-label="Página anterior">«</button>
+                          )}
+                          {Array.from({ length: searchTotalPages }).map((_, i) => {
+                            const p = i + 1;
+                            return (
+                              <button key={`sp-${p}`} className={p === currentPage ? 'active' : ''} onClick={() => setCurrentPage(p)} aria-current={p === currentPage}>{p}</button>
+                            );
+                          })}
+                          {currentPage < searchTotalPages && (
+                            <button onClick={() => setCurrentPage(p => Math.min(searchTotalPages, p + 1))} aria-label="Página siguiente">»</button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
               })()}
 
               {/* Move controls for search results: same layout as in the courses panel */}
@@ -708,8 +781,79 @@ export default function CoursesView() {
                             <div className="empty-category-message">No hay cursos en esta categoría</div>
                           ) : (
                             <>
+                            <div className="create-controls" role="toolbar" aria-label="Crear cursos" ref={createControlsRef}>
+                              <button type="button" className="create-category-btn create-course-btn">Crear nuevo curso</button>
+
+                              <div className={`courses-order ${openMenu === 'order' ? 'open' : ''}`} style={{ position: 'relative' }}>
+                                <button
+                                  type="button"
+                                  className="orders-toggle"
+                                  aria-expanded={openMenu === 'order'}
+                                  aria-haspopup="true"
+                                  onClick={(e) => { e.stopPropagation(); setOpenMenu(prev => prev === 'order' ? null : 'order'); }}
+                                >
+                                  Ordenar cursos
+                                  <svg className="caret-icon" width="12" height="8" viewBox="0 0 12 8" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M1 1 L6 6 L11 1" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                </button>
+                                <div
+                                  className="courses-order-menu"
+                                  role="menu"
+                                  aria-hidden={openMenu !== 'order'}
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <button className="order-item" type="button" onClick={() => setOpenMenu(null)}>Ordenar por Nombre completo del curso ascendente</button>
+                                  <button className="order-item" type="button" onClick={() => setOpenMenu(null)}>Ordenar por Nombre completo del curso descendente</button>
+                                  <button className="order-item" type="button" onClick={() => setOpenMenu(null)}>Ordenar por Nombre corto del curso ascendente</button>
+                                  <button className="order-item" type="button" onClick={() => setOpenMenu(null)}>Ordenar por Nombre corto del curso descendente</button>
+                                  <button className="order-item" type="button" onClick={() => setOpenMenu(null)}>Ordenar por Número ID del curso ascendente</button>
+                                  <button className="order-item" type="button" onClick={() => setOpenMenu(null)}>Ordenar por Número ID del curso descendente</button>
+                                  <button className="order-item" type="button" onClick={() => setOpenMenu(null)}>Ordenar por Hora de creación del curso ascendente</button>
+                                  <button className="order-item" type="button" onClick={() => setOpenMenu(null)}>Ordenar por Hora de creación del curso descendente</button>
+                                </div>
+                              </div>
+
+                              <div className={`courses-order ${openMenu === 'perpage' ? 'open' : ''}`} style={{ position: 'relative' }}>
+                                <button
+                                  type="button"
+                                  className="orders-toggle"
+                                  aria-expanded={openMenu === 'perpage'}
+                                  aria-haspopup="true"
+                                  onClick={(e) => { e.stopPropagation(); setOpenMenu(prev => prev === 'perpage' ? null : 'perpage'); }}
+                                >
+                                  Por página: {perPage > 0 ? perPage : 'Todos'}
+                                  <svg className="caret-icon" width="12" height="8" viewBox="0 0 12 8" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M1 1 L6 6 L11 1" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                </button>
+                                <div className="courses-order-menu" role="menu" aria-hidden={openMenu !== 'perpage'} onClick={(e) => e.stopPropagation()}>
+                                  <button className="order-item" type="button" onClick={() => { setPerPage(5); setOpenMenu(null); }}>5</button>
+                                  <button className="order-item" type="button" onClick={() => { setPerPage(10); setOpenMenu(null); }}>10</button>
+                                  <button className="order-item" type="button" onClick={() => { setPerPage(20); setOpenMenu(null); }}>20</button>
+                                  <button className="order-item" type="button" onClick={() => { setPerPage(50); setOpenMenu(null); }}>50</button>
+                                  <button className="order-item" type="button" onClick={() => { setPerPage(100); setOpenMenu(null); }}>100</button>
+                                  <button className="order-item" type="button" onClick={() => { setPerPage(0); setOpenMenu(null); }}>Todos</button>
+                                </div>
+                              </div>
+                            </div>
+                            {/* Pagination control centered between the create-controls and the white courses-list */}
+                            {(Number(perPage) > 0 && totalItems > pageSize) && (
+                              <div className="inline-pager" aria-hidden={totalPages <= 1}>
+                                <div className="moodle-pager" role="navigation" aria-label="Paginador de cursos">
+                                  {currentPage > 1 && (
+                                    <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} aria-label="Página anterior">«</button>
+                                  )}
+                                  {Array.from({ length: totalPages }).map((_, i) => {
+                                    const p = i + 1;
+                                    return (
+                                      <button key={`p-${p}`} className={p === currentPage ? 'active' : ''} onClick={() => setCurrentPage(p)} aria-current={p === currentPage}>{p}</button>
+                                    );
+                                  })}
+                                  {currentPage < totalPages && (
+                                    <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} aria-label="Página siguiente">»</button>
+                                  )}
+                                </div>
+                              </div>
+                            )}
                             <div className="courses-list">
-                                {displayedCourses.map((course, idx) => (
+                {visibleCourses.map((course, idx) => (
                                   <div className={`courses-row course-row ${String(course.id) === String(selectedCourseId) ? 'selected' : ''}`} key={course.id}>
                                     <div className="row-left">
                                       <button className="drag-handle custom-black" title="Mover" onClick={(e) => e.stopPropagation()}>
@@ -765,8 +909,35 @@ export default function CoursesView() {
                             </div>
                             {/* Show total count for the selected category below the white courses-list, centered */}
                             {selectedCategory && (
-                              <div style={{ textAlign: 'center', marginTop: 12, color: '#777', fontWeight: 400 }}>
-                                {`Mostrando todos ${getCategoryCount(categories.find(c => String(c.id) === String(selectedCategory)))} cursos`}
+                              (() => {
+                                const catTotal = Number.isFinite(Number(getCategoryCount(categories.find(c => String(c.id) === String(selectedCategory))))) ? Number(getCategoryCount(categories.find(c => String(c.id) === String(selectedCategory)))) : totalItems;
+                                const isCatPaginated = Number(perPage) > 0 && catTotal > pageSize;
+                                const startDisplay = isCatPaginated ? (startIndex + 1) : 0;
+                                const endDisplay = isCatPaginated ? Math.min(endIndex, catTotal) : catTotal;
+                                return (
+                                  <div style={{ textAlign: 'center', marginTop: 12, color: '#777', fontWeight: 400 }}>
+                                    {isCatPaginated ? `Mostrando cursos ${startDisplay} a ${endDisplay} de ${catTotal} cursos` : `Mostrando todos ${catTotal} cursos`}
+                                  </div>
+                                );
+                              })()
+                            )}
+                            {/* Paginador para la vista de categoría: centrado entre el texto de "Mostrando..." y los filtros */}
+                            {(Number(perPage) > 0 && totalItems > pageSize) && (
+                              <div className="inline-pager" aria-hidden={totalPages <= 1}>
+                                <div className="moodle-pager" role="navigation" aria-label="Paginador de cursos">
+                                  {currentPage > 1 && (
+                                    <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} aria-label="Página anterior">«</button>
+                                  )}
+                                  {Array.from({ length: totalPages }).map((_, i) => {
+                                    const p = i + 1;
+                                    return (
+                                      <button key={`cp-${p}`} className={p === currentPage ? 'active' : ''} onClick={() => setCurrentPage(p)} aria-current={p === currentPage}>{p}</button>
+                                    );
+                                  })}
+                                  {currentPage < totalPages && (
+                                    <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} aria-label="Página siguiente">»</button>
+                                  )}
+                                </div>
                               </div>
                             )}
                             {/* Move control row: left title, centered select + button */}

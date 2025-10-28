@@ -334,7 +334,7 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
 
           {/* Ciudad/Pueblo */}
           <div className="mform-row">
-            <label className="mform-label"><span>Ciudad/Pueblo</span></label>
+            <label className="mform-label"><span>Ciudad</span></label>
             <div className="mform-field">
               <div className="field-with-icons">
                 <span className="field-icons" aria-hidden="true"></span>
