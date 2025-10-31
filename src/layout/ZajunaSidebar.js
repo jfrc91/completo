@@ -134,7 +134,7 @@ function ZajunaSidebar() {
             {expandedItems.adminCourses && (
               <>
                 <SidebarNavItem icon="cog" text="Administrar cursos y categorías" href="/courses/manage" level={2} />
-                <SidebarNavItem icon="cog" text="Agregar una categoría" href="#" level={2} />
+                <SidebarNavItem icon="cog" text="Añadir una categoría" href="/courses/categories/new" level={2} />
                 <SidebarNavItem icon="cog" text="Añade un curso nuevo" href="#" level={2} />
                 <SidebarNavItem icon="cog" text="Restaurar curso" href="#" level={2} />
                 <SidebarNavItem icon="cog" text="Descargar contenido del curso" href="#" level={2} />

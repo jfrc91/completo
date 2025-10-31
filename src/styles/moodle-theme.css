@@ -590,6 +590,43 @@ html,body,#root {
   box-shadow: 0 0 0 2px rgba(57, 169, 0, 0.18) !important;
 }
 
+/* Custom lightweight wrapper to ensure a visible dropdown arrow while keeping native behavior
+   The pseudo-element draws a small triangle on the right; the select itself keeps appearance:none
+   so we can control padding and the visible placeholder color. */
+.select-wrapper {
+  position: relative;
+  display: inline-block;
+}
+.select-wrapper select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding-right: 34px; /* room for the arrow */
+}
+.select-wrapper::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid #111; /* dark arrow like screenshot (smaller) */
+  pointer-events: none;
+}
+
+/* Reduce arrow contrast in disabled/readonly states */
+.select-wrapper::after { z-index: 2; }
+.select-wrapper select { z-index: 1; }
+.select-wrapper select:disabled + .select-wrapper::after {
+  border-top-color: #999;
+}
+
+/* Ensure the select keeps a white background and native border so the arrow sits visually inside */
+.select-wrapper select { background: #fff; }
+
 /* Align the actions (Add filter) with the select/input column */
 .moodle-filter .filter-actions {
   display: flex;

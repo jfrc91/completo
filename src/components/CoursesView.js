@@ -507,10 +507,15 @@ export default function CoursesView() {
   const filteredCategories = categories;
 
   // Decide source of courses depending on topFilter and selectedCategory
-  // If a category is selected, prefer coursesInCategory. If topFilter === 'courses' but no category selected, show allCourses.
-  const coursesSource = (selectedCategory && coursesInCategory && coursesInCategory.length >= 0)
-    ? coursesInCategory
-    : (topFilter === 'courses' ? allCourses : coursesInCategory);
+  // If a category is selected, prefer coursesInCategory. If no category selected and topFilter === 'courses' show allCourses.
+  let coursesSource;
+  if (selectedCategory) {
+    coursesSource = coursesInCategory;
+  } else if (topFilter === 'courses') {
+    coursesSource = allCourses;
+  } else {
+    coursesSource = coursesInCategory;
+  }
 
   // Ensure coursesSource is an array (API may return an object with items/courses)
   const asArray = (v) => {
@@ -571,11 +576,29 @@ export default function CoursesView() {
             value={topFilter}
             onChange={(e) => setTopFilter(String(e.target.value))}
           >
-            <option value="">Categoría de curso y cursos</option>
-            <option value="categories">Categorías de curso</option>
+            <option value="">Categorías de cursos y cursos</option>
+            <option value="categories">Categorías</option>
             <option value="courses">Cursos</option>
           </select>
         )}
+
+        {/* When user selects 'Cursos' show a category selector between the top filter and the search box.
+            It uses the existing `categories` state and binds to `selectedCategory`. */}
+        {searchResults === null && topFilter === 'courses' && (
+          <select
+            className="moodle-select courses-category-select"
+            value={selectedCategory || ''}
+            onChange={(e) => setSelectedCategory(String(e.target.value))}
+            title="Filtrar cursos por categoría"
+          >
+            {/* Informational placeholder: not selectable */}
+            <option value="" disabled>Elegir...</option>
+            {(categories || []).map((c) => (
+              <option key={`catsel-${c.id}`} value={String(c.id)}>{c.name || c.fullname || c.text}</option>
+            ))}
+          </select>
+        )}
+
         <div className="search-wrapper">
           <input
             className="moodle-search-input"
@@ -612,7 +635,9 @@ export default function CoursesView() {
       {!loading && !error && (
         <>
           {searchResults === null && (
-            <div className="manage-header">Administrar categorías de cursos y cursos</div>
+            <div className="manage-header">{
+              topFilter === 'courses' ? 'Gestionar cursos' : (topFilter === 'categories' ? 'Administrar categorías de cursos' : 'Administrar categorías de cursos y cursos')
+            }</div>
           )}
           {searchResults !== null ? (
             <div className="search-results-plain">
@@ -722,13 +747,15 @@ export default function CoursesView() {
             (() => {
               const onlyCategories = topFilter === 'categories';
               const onlyCourses = topFilter === 'courses';
-              const isLoadingCourses = topFilter === 'courses' ? loadingAllCourses : loadingCategoryCourses;
+              // When a category is selected we should reflect the category-loading flag; otherwise
+              // use the global all-courses loading state when in the 'courses' topFilter.
+              const isLoadingCourses = selectedCategory ? loadingCategoryCourses : (topFilter === 'courses' ? loadingAllCourses : loadingCategoryCourses);
               return (
                 <div className={`manage-two-col ${onlyCategories || onlyCourses ? 'single' : ''}`}>
                   {onlyCourses ? null : (
                     <div className={`left-panel ${onlyCategories ? 'full-width' : ''}`}>
                       <div className="panel">
-                        <div className="panel-title">Categorías de curso</div>
+                        <div className="panel-title">Categorías</div>
                         <div className="panel-body categories-panel">
                           <div style={{ textAlign: 'center' }}>
                             <button className="create-category-btn">Crear nueva categoría</button>
@@ -741,7 +768,7 @@ export default function CoursesView() {
                                 <div
                                   className={`courses-row category-row ${String(cat.id) === String(selectedCategory) ? 'selected' : ''}`}
                                   key={cat.id}
-                                  onClick={() => { setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
+                                  onClick={() => { if (topFilter === 'categories') setTopFilter(''); setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
                                   role="button"
                                   tabIndex={0}
                                 >
@@ -755,8 +782,8 @@ export default function CoursesView() {
                                     <a
                                       className="course-link"
                                       href="#"
-                                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
-                                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedCategory(String(cat.id)); setExpandedCourse(null); } }}
+                                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (topFilter === 'categories') setTopFilter(''); setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
+                                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (topFilter === 'categories') setTopFilter(''); setSelectedCategory(String(cat.id)); setExpandedCourse(null); } }}
                                       role="button"
                                       tabIndex={0}
                                     >
@@ -884,9 +911,12 @@ export default function CoursesView() {
                         <div className="panel-body courses-panel">
                           {isLoadingCourses ? (
                             <div>Loading...</div>
-                          ) : coursesSourceArray.length === 0 ? (
+                          ) : (selectedCategory && coursesSourceArray.length === 0) ? (
                             // Selected category but empty: show small message inside panel-body (no inner white box)
                             <div className="empty-category-message">No hay cursos en esta categoría</div>
+                          ) : coursesSourceArray.length === 0 ? (
+                            // Generic empty state when no category is selected (e.g. global courses list empty)
+                            <div className="empty-category-message">No hay cursos</div>
                           ) : (
                             <>
                             <div className="create-controls" role="toolbar" aria-label="Crear cursos" ref={createControlsRef}>
@@ -1025,6 +1055,21 @@ export default function CoursesView() {
                                 return (
                                   <div style={{ textAlign: 'center', marginTop: 12, color: '#777', fontWeight: 400 }}>
                                     {isCatPaginated ? `Mostrando cursos ${startDisplay} a ${endDisplay} de ${catTotal} cursos` : `Mostrando todos ${catTotal} cursos`}
+                                  </div>
+                                );
+                              })()
+                            )}
+                            {/* When viewing global courses (topFilter === 'courses' and no selectedCategory), show global totals */}
+                            {topFilter === 'courses' && !selectedCategory && (
+                              (() => {
+                                const globalArr = Array.isArray(allCourses) ? allCourses : asArray(allCourses);
+                                const globalTotal = Array.isArray(globalArr) ? globalArr.length : 0;
+                                const isGlobalPaginated = Number(perPage) > 0 && globalTotal > pageSize;
+                                const startDisplayGlobal = isGlobalPaginated ? (startIndex + 1) : 0;
+                                const endDisplayGlobal = isGlobalPaginated ? Math.min(endIndex, globalTotal) : globalTotal;
+                                return (
+                                  <div style={{ textAlign: 'center', marginTop: 12, color: '#777', fontWeight: 400 }}>
+                                    {isGlobalPaginated ? `Mostrando cursos ${startDisplayGlobal} a ${endDisplayGlobal} de ${globalTotal} cursos` : `Mostrando todos ${globalTotal} cursos`}
                                   </div>
                                 );
                               })()

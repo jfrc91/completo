@@ -33,6 +33,34 @@ const extractDetail = (data) => {
 
 export const coursesService = {
   getAll: async () => {
+    // Try a few common variants to request the full course list from backends
+    // that paginate by default. Many Moodle-like APIs support a 'perpage' or
+    // similar param (0 = all) or an 'includehidden' flag. Try them in order
+    // and fall back to the simplest call.
+    const attempts = [
+      { params: { perpage: 0 } },
+      { params: { limit: 0 } },
+      { params: { includehidden: true, perpage: 0 } },
+      { params: { includehidden: true } },
+      {},
+    ];
+    for (const opt of attempts) {
+      try {
+        const res = await apiClientCourses.get("/api/core_course_get_courses", opt);
+        if (!res || !res.data) continue;
+        const data = res.data;
+        // If server returned an array or an object with items/courses, accept it
+        const arr = Array.isArray(data) ? data : (data.items || data.courses || data || []);
+        // If we got more than a small page (e.g. > 50) or any non-empty result,
+        // accept it as the full list. Otherwise continue trying other params.
+        if (Array.isArray(arr) && arr.length > 0) return data;
+        // If it's an object but has items/courses property as empty, still accept
+        if (data && (data.items || data.courses)) return data;
+      } catch (err) {
+        // ignore and try next
+      }
+    }
+    // As a last resort, do the plain call (shouldn't normally reach here)
     const res = await apiClientCourses.get("/api/core_course_get_courses");
     return res.data;
   },
