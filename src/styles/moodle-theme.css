@@ -1253,6 +1253,62 @@ html,body,#root {
 .btn-primary:hover { background: #2f8a00; }
 .btn-secondary { background: #6c757d; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
 
+/* Page-scoped fine tuning: ensure icons in the CategoryCreatePage sit immediately
+   to the right of the label text (≈2px) and are vertically aligned with the input.
+   Scope to .users-category-page so other forms across the app aren't affected. */
+.users-category-page .mform-label {
+  gap: 2px !important; /* small gap so icon sits 2px from label text */
+  align-items: center !important; /* vertically center label contents */
+}
+.users-category-page .mform-label { position: relative !important; }
+.users-category-page .mform-row {
+  gap: 32px !important; /* bring inputs closer to labels for this page */
+}
+.users-category-page .req-icon,
+.users-category-page .help-icon {
+  margin-left: 2px !important; /* explicit 2px spacing requested */
+  display: inline-flex !important;
+  align-items: center !important;
+  vertical-align: middle !important;
+  /* move to the right edge of the label column so the icon appears next to the input */
+  position: absolute !important;
+  right: -8px !important; /* negative offset into the gap - tweak if you want it closer/farther */
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+.users-category-page .req-icon svg,
+.users-category-page .help-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+  display: block;
+}
+
+/* If a field uses .field-with-icons stacked column (category select), ensure
+   the icon remains visually aligned with the label and the control. */
+.users-category-page .field-with-icons { align-items: flex-start !important; }
+.users-category-page .field-with-icons > .field-icons { margin-top: 0 !important; }
+
+/* Prevent the page-level title/icon cluster from inheriting the small label rules */
+.users-category-page .mform-user-title .req-icon,
+.users-category-page .mform-user-title .help-icon {
+  margin-left: 8px !important; /* keep title-level icons spaced normally */
+}
+
+/* Ensure the small legend/hint at the bottom ("Requerido") shows the icon
+   at the start of the text. This overrides the absolute positioning used for
+   label icons on this page but only for .mform-hint so other labels keep their
+   positioned icons next to inputs. */
+.users-category-page .mform-hint .req-icon {
+  position: static !important;
+  right: auto !important;
+  top: auto !important;
+  transform: none !important;
+  margin-left: 0 !important;
+  margin-right: 6px !important; /* small breathing room between icon and text */
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
 /* ==========================
    USERS CATEGORY PAGE
    ========================== */
