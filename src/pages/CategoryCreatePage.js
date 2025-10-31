@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import AttoToolbar from '../components/AttoToolbar/AttoToolbar';
 import '../styles/moodle-theme.css';
 import { coursesService } from '../services/coursesService';
 
@@ -144,15 +145,8 @@ export default function CategoryCreatePage() {
               <div className="mform-row">
                 <div className="mform-label"><span>Descripción</span></div>
                 <div className="mform-field">
-                  {/* Simple toolbar mock to resemble the screenshot */}
-                  <div style={{ border: '1px solid #d6d6d6', borderRadius: 4, background: '#fff' }}>
-                    <div style={{ padding: 6, borderBottom: '1px solid #e6e6e6', display: 'flex', gap: 6, alignItems: 'center' }}>
-                      {['A','B','I','•','1.','↵','🔗','🔒','😊','🖼️','📎','🎤','🎥'].map((b, i) => (
-                        <button key={i} type="button" className="icon-btn" style={{ width: 34, height: 28, borderRadius: 6, background: '#fff', border: '1px solid #eee' }}>{b}</button>
-                      ))}
-                    </div>
-                    <textarea className="mform-input" value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '100%', minHeight: 320, border: 'none', padding: 12, resize: 'vertical' }} />
-                  </div>
+                  {/* Atto-like editor toolbar (visual replica) */}
+                  <AttoToolbar value={description} onChange={(html) => setDescription(html)} placeholder="Introduce la descripción..." />
 
                   <div style={{ marginTop: 16 }} className="mform-actions">
                     <button type="submit" className="btn-primary">Crear categoría</button>
