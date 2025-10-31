@@ -89,28 +89,30 @@ export default function CategoryCreatePage() {
                           <div style={{ color: '#666', marginTop: 6, fontSize: '12px' }}>No hay selección</div>
                         </div>
                       ) : null}
-                      <select
-                        className="mform-select"
-                        value={selectValue}
-                        onChange={(e) => {
-                          const v = String(e.target.value);
-                          // set parent to chosen value ('' clears selection)
-                          setParent(v);
-                          // reset the visible select to show the placeholder 'Buscar'
-                          setSelectValue('');
-                          if (v) setParentError('');
-                        }}
-                        style={{ width: 220, color: '#777' }}
-                      >
-                        {/* Placeholder shown in control but hidden from the dropdown */}
+                      <div className="select-wrapper">
+                        <select
+                          className="mform-select"
+                          value={selectValue}
+                          onChange={(e) => {
+                            const v = String(e.target.value);
+                            // set parent to chosen value ('' clears selection)
+                            setParent(v);
+                            // reset the visible select to show the placeholder 'Buscar'
+                            setSelectValue('');
+                            if (v) setParentError('');
+                          }}
+                          style={{ width: 220, color: '#777' }}
+                        >
+                          {/* Placeholder shown in control but hidden from the dropdown */}
                           <option value="" hidden>Buscar</option>
-                        {/* show Superior only if it's not currently selected */}
-                        {String(parent) !== '0' && <option value="0" style={{ color: '#000' }}>Superior</option>}
-                        {/* list categories except the currently selected one */}
-                        {(categories || []).filter((c) => String(c.id) !== String(parent)).map((c) => (
-                          <option key={c.id} value={String(c.id)} style={{ color: '#000' }}>{c.name || c.fullname || c.text}</option>
-                        ))}
-                      </select>
+                          {/* show Superior only if it's not currently selected */}
+                          {String(parent) !== '0' && <option value="0" style={{ color: '#000' }}>Superior</option>}
+                          {/* list categories except the currently selected one */}
+                          {(categories || []).filter((c) => String(c.id) !== String(parent)).map((c) => (
+                            <option key={c.id} value={String(c.id)} style={{ color: '#000' }}>{c.name || c.fullname || c.text}</option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                 </div>
               </div>
