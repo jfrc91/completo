@@ -95,7 +95,7 @@ export default function CategoryCreatePage() {
                           value={selectValue}
                           onChange={(e) => {
                             const v = String(e.target.value);
-                            // set parent to chosen value ('' clears selection)
+                            // set parent to chosen value ('') clears selection
                             setParent(v);
                             // reset the visible select to show the placeholder 'Buscar'
                             setSelectValue('');
