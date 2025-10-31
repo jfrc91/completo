@@ -114,3 +114,18 @@ return nombre2;
 let inicio = fechaHoy.getFullYear(p);
 let avion = [];
 let libro = {};
+let ciudad = "Barcelona";
+
+let edades = [12, 25, 18, 30, 15];
+let mayoresDeEdad = edades.filter(e => e >= 18);
+console.log("Edades:", edades);
+console.log("Mayores de edad:", mayoresDeEdad);
+console.log("Filtrado completado.");
+return mayoresDeEdad;
+
+let persona100 = { nombre: "Clara", edad: 28, ciudad: "Valencia" };
+let { nombre100, edad100, ciudad100 } = persona;
+console.log(`Nombre: ${nombre}`);
+console.log(`Edad: ${edad}`);
+console.log(`Ciudad: ${ciudad}`);
+return ciudad100;

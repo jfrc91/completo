@@ -65,10 +65,10 @@ export default function CategoryCreatePage() {
               <div className="moodle-container" style={{ position: 'relative' }}>
             <form className="moodle-userform" onSubmit={handleCreate}>
               <div className="mform-row">
-                <div className="mform-label">
+                <div className="mform-label" style={{ gap: 2 }}>
                   <span>Categoría padre</span>
-                  <span className="req-icon" title="Requerido" style={{ marginLeft: 8 }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#e74c3c"/><text x="12" y="16" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">!</text></svg>
+                  <span className="req-icon" title="Requerido" style={{ marginLeft: 2, display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#c62828"/><text x="12" y="14" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">!</text></svg>
                   </span>
                 </div>
                 <div className="mform-field">
@@ -118,10 +118,10 @@ export default function CategoryCreatePage() {
               </div>
 
               <div className="mform-row">
-                <div className="mform-label">
+                <div className="mform-label" style={{ gap: 2 }}>
                   <span>Nombre de la categoría</span>
-                  <span className="req-icon" title="Requerido" style={{ marginLeft: 8 }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#e74c3c"/><text x="12" y="16" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">!</text></svg>
+                  <span className="req-icon" title="Requerido" style={{ marginLeft: 2, display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#c62828"/><text x="12" y="14" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">!</text></svg>
                   </span>
                 </div>
                 <div className="mform-field">
@@ -132,8 +132,8 @@ export default function CategoryCreatePage() {
               <div className="mform-row">
                 <div className="mform-label">
                   <span>Número ID de la categoría</span>
-                  <span className="help-icon" title="Ayuda" style={{ marginLeft: 8 }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#17a2b8"/><text x="12" y="15" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">?</text></svg>
+                  <span className="help-icon" title="Ayuda" style={{ marginLeft: 8, display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#17a2b8"/><text x="12" y="14" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">?</text></svg>
                   </span>
                 </div>
                 <div className="mform-field">
@@ -162,8 +162,8 @@ export default function CategoryCreatePage() {
               </div>
 
               <div className="mform-hint" style={{ marginTop: 18 }}>
-                <span className="req-icon" style={{ marginRight: 8 }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#e74c3c"/><text x="12" y="16" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">!</text></svg>
+                <span className="req-icon" style={{ marginRight: 2, display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#c62828"/><text x="12" y="14" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">!</text></svg>
                 </span>
                 Requerido
               </div>
