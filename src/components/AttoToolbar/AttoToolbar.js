@@ -1,22 +1,20 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import AttoButton from './AttoButton';
 import { uploadFile } from '../../services/uploadAdapter';
-import { ReactComponent as BoldIcon } from '../../assets/atto-icons/bold.svg';
-import { ReactComponent as ItalicIcon } from '../../assets/atto-icons/italic.svg';
+// Use text letters for bold/italic to match Moodle Atto (B and italic I)
 import { ReactComponent as UnorderedListIcon } from '../../assets/atto-icons/unordered-list.svg';
 import { ReactComponent as OrderedListIcon } from '../../assets/atto-icons/ordered-list.svg';
 import { ReactComponent as IndentIcon } from '../../assets/atto-icons/indent.svg';
 import { ReactComponent as OutdentIcon } from '../../assets/atto-icons/outdent.svg';
-import { ReactComponent as LinkIcon } from '../../assets/atto-icons/link.svg';
-import { ReactComponent as UnlinkIcon } from '../../assets/atto-icons/unlink.svg';
-import { ReactComponent as ImageIcon } from '../../assets/atto-icons/image.svg';
-import { ReactComponent as AttachIcon } from '../../assets/atto-icons/attachment.svg';
-import { ReactComponent as EmojiIcon } from '../../assets/atto-icons/emoji.svg';
-import { ReactComponent as RecordIcon } from '../../assets/atto-icons/record.svg';
-import { ReactComponent as VideoIcon } from '../../assets/atto-icons/video.svg';
+// Use Font Awesome icon glyphs (rendered as <i>) for a closer match to Moodle
+// Image icon will use Font Awesome glyph to match Moodle
+// attachment icon replaced by Font Awesome glyph; removed local SVG import
+// Emoji will use Font Awesome glyph to match Moodle
+// Emoji and record will use Font Awesome glyphs where appropriate
+// Video actions will use Font Awesome glyphs for visual parity
 import { ReactComponent as H5PIcon } from '../../assets/atto-icons/h5p.svg';
-import { ReactComponent as AccessibilityIcon } from '../../assets/atto-icons/accessibility.svg';
-import { ReactComponent as MoreIcon } from '../../assets/atto-icons/more.svg';
+// Accessibility icon will use Font Awesome glyph for visual parity
+// Expand icon will use Font Awesome glyph for visual parity with Moodle
 
 // Minimal Atto-like toolbar component. Uses a contentEditable editor and
 // document.execCommand for commands (sufficient for a quick port). The file
@@ -191,32 +189,101 @@ export default function AttoToolbar({ value, onChange, placeholder }) {
   return (
     <div className="atto-toolbar" style={{ marginBottom: 8 }}>
       <div className="atto-toolbar-row" role="toolbar" aria-label="Atto toolbar">
-        <AttoButton title="Formato" onClick={() => { /* placeholder for dropdown */ }} ariaLabel="format" className="atto-format-btn">
-          <span className="atto-icon">A</span>
-          <span className="caret">▾</span>
+        {/* 1. Mostrar más (Expandir) - use Font Awesome level-down glyph to match Moodle */}
+        <AttoButton title="Mostrar más" onClick={() => alert('Más opciones')} ariaLabel="more" className="atto-more-btn">
+          <i className="icon fa fa-level-down fa-fw" aria-hidden="true" />
         </AttoButton>
-        <AttoButton title="Negrita" onClick={() => exec('bold')} ariaLabel="bold" active={activeStates.bold}><BoldIcon className="atto-icon" /></AttoButton>
-        <AttoButton title="Cursiva" onClick={() => exec('italic')} ariaLabel="italic" active={activeStates.italic}><ItalicIcon className="atto-icon" /></AttoButton>
-        <AttoButton title="Viñetas" onClick={() => exec('insertUnorderedList')} ariaLabel="unordered-list" active={activeStates.unordered}><UnorderedListIcon className="atto-icon" /></AttoButton>
-        <AttoButton title="Lista numerada" onClick={() => exec('insertOrderedList')} ariaLabel="ordered-list" active={activeStates.ordered}><OrderedListIcon className="atto-icon" /></AttoButton>
-        <AttoButton title="Aumentar sangría" onClick={() => exec('indent')} ariaLabel="indent" active={activeStates.indent}><IndentIcon className="atto-icon" /></AttoButton>
-        <AttoButton title="Disminuir sangría" onClick={() => exec('outdent')} ariaLabel="outdent" active={activeStates.outdent}><OutdentIcon className="atto-icon" /></AttoButton>
+
+        {/* 2-4. Agrupar: Formato / Negrita / Cursiva */}
+        <div className="atto-format-group" role="group" aria-label="format controls">
+          <AttoButton title="Formato" onClick={() => { /* placeholder for dropdown */ }} ariaLabel="format" className="atto-format-btn">
+            <span className="atto-icon">A</span>
+            <span className="caret">▾</span>
+          </AttoButton>
+
+          {/* Negrita */}
+          <AttoButton title="Negrita" onClick={() => exec('bold')} ariaLabel="bold" active={activeStates.bold}>
+            <span className="atto-icon atto-letter atto-bold">B</span>
+          </AttoButton>
+
+          {/* Cursiva */}
+          <AttoButton title="Cursiva" onClick={() => exec('italic')} ariaLabel="italic" active={activeStates.italic}>
+            <span className="atto-icon atto-letter atto-italic">I</span>
+          </AttoButton>
+        </div>
+
+        {/* 6-9. Agrupar: Viñetas / Lista numerada / Sangría inversa / Sangría */}
+        <div className="atto-list-group" role="group" aria-label="list controls">
+          {/* Lista desordenada (viñetas) */}
+          <AttoButton title="Viñetas" onClick={() => exec('insertUnorderedList')} ariaLabel="unordered-list" active={activeStates.unordered}><UnorderedListIcon className="atto-icon" /></AttoButton>
+
+          {/* Lista ordenada (numerada) */}
+          <AttoButton title="Lista numerada" onClick={() => exec('insertOrderedList')} ariaLabel="ordered-list" active={activeStates.ordered}><OrderedListIcon className="atto-icon" /></AttoButton>
+
+          {/* Sangría inversa (outdent) */}
+          <AttoButton title="Sangría inversa" onClick={() => exec('outdent')} ariaLabel="outdent" active={activeStates.outdent}><OutdentIcon className="atto-icon" /></AttoButton>
+
+          {/* Sangría (indent) */}
+          <AttoButton title="Sangría" onClick={() => exec('indent')} ariaLabel="indent" active={activeStates.indent}><IndentIcon className="atto-icon" /></AttoButton>
+        </div>
+
         <div className="atto-sep" aria-hidden />
-  <AttoButton title="Enlace" onClick={handleLink} ariaLabel="link" active={activeStates.link}><LinkIcon className="atto-icon" /></AttoButton>
-  <AttoButton title="Quitar enlace" onClick={handleUnlink} ariaLabel="unlink"><UnlinkIcon className="atto-icon" /></AttoButton>
-        <AttoButton title="Emoticonos" onClick={() => { const emoji = window.prompt('Inserta emoji'); if (emoji) { document.execCommand('insertText', false, emoji); syncValue(); } }}><EmojiIcon className="atto-icon" /></AttoButton>
-        <AttoButton title="Imagen" onClick={() => fileInputRef.current && fileInputRef.current.click()} ariaLabel="image"><ImageIcon className="atto-icon" />
-          <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => handleFileSelect(e, 'image')} />
-        </AttoButton>
-        <AttoButton title="Adjuntar" onClick={() => attachInputRef.current && attachInputRef.current.click()} ariaLabel="attachment"><AttachIcon className="atto-icon" />
-          <input ref={attachInputRef} type="file" style={{ display: 'none' }} onChange={(e) => handleFileSelect(e, 'attachment')} />
-        </AttoButton>
-        <AttoButton title="Grabar audio" onClick={() => alert('Se abriría el grabador (stub)')} ariaLabel="record"><RecordIcon className="atto-icon" /></AttoButton>
-        <AttoButton title="Vídeo" onClick={() => alert('Insertar vídeo (stub)')} ariaLabel="video"><VideoIcon className="atto-icon" /></AttoButton>
+
+        {/* 10-11. Agrupar: Enlace / Quitar enlace */}
+        <div className="atto-link-group" role="group" aria-label="link controls">
+          <AttoButton title="Enlace" onClick={handleLink} ariaLabel="link" active={activeStates.link}>
+            <i className="icon fa fa-link fa-fw" aria-hidden="true" />
+          </AttoButton>
+          <AttoButton title="Quitar enlace" onClick={handleUnlink} ariaLabel="unlink">
+            <i className="icon fa fa-unlink fa-fw" aria-hidden="true" />
+          </AttoButton>
+        </div>
+
+  {/* 12. Selector de emojis */}
+        {/* 12-18. Agrupar controles de medios: Emoticonos, Imagen, Media, Grabar audio/video, Adjuntar, H5P */}
+        <div className="atto-media-group" role="group" aria-label="media controls">
+          {/* Emoticonos */}
+          <AttoButton title="Emoticonos" onClick={() => { const emoji = window.prompt('Inserta emoji'); if (emoji) { document.execCommand('insertText', false, emoji); syncValue(); } }} ariaLabel="emoji"><i className="icon fa fa-smile-o fa-fw" aria-hidden="true" /></AttoButton>
+
+          {/* Imagen */}
+          <AttoButton title="Imagen" onClick={() => fileInputRef.current && fileInputRef.current.click()} ariaLabel="image">
+            <i className="icon fa fa-picture-o fa-fw" aria-hidden="true" />
+            <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => handleFileSelect(e, 'image')} />
+          </AttoButton>
+
+          {/* Insertar/editar fichero audio/video */}
+          <AttoButton title="Insertar audio/video" onClick={() => alert('Insertar/editar audio/video (stub)')} ariaLabel="media">
+            <i className="icon fa fa-file-video-o fa-fw" aria-hidden="true" />
+          </AttoButton>
+
+          {/* Grabar audio */}
+          <AttoButton title="Grabar audio" onClick={() => alert('Se abriría el grabador (stub)')} ariaLabel="record-audio"><i className="icon fa fa-microphone fa-fw" aria-hidden="true" /></AttoButton>
+
+          {/* Grabar vídeo */}
+          <AttoButton title="Grabar vídeo" onClick={() => alert('Grabar vídeo (stub)')} ariaLabel="record-video"><i className="icon fa fa-video-camera fa-fw" aria-hidden="true" /></AttoButton>
+
+          {/* Gestionar ficheros (adjuntar) */}
+          <AttoButton title="Gestionar ficheros" onClick={() => attachInputRef.current && attachInputRef.current.click()} ariaLabel="manage-files">
+            <i className="icon fa fa-files-o fa-fw" aria-hidden="true" />
+            <input ref={attachInputRef} type="file" style={{ display: 'none' }} onChange={(e) => handleFileSelect(e, 'attachment')} />
+          </AttoButton>
+
+            {/* H5P */}
+            <AttoButton title="H5P" onClick={handleH5P} ariaLabel="h5p"><H5PIcon className="atto-icon atto-h5p-icon" /></AttoButton>
+        </div>
+
         <div className="atto-spacer" style={{ flex: 1 }} />
-        <AttoButton title="H5P" onClick={handleH5P} ariaLabel="h5p"><H5PIcon className="atto-icon" /></AttoButton>
-        <AttoButton title="Accesibilidad" onClick={() => alert('Accesibility options')} ariaLabel="accessibility"><AccessibilityIcon className="atto-icon" /></AttoButton>
-        <AttoButton title="Mostrar más" onClick={() => alert('Más opciones')} ariaLabel="more" className="atto-icon-btn"><MoreIcon className="atto-icon" /></AttoButton>
+
+        {/* 19-20. Agrupar: Comprobaciones de accesibilidad / Ayudante lector de pantalla */}
+        <div className="atto-access-group" role="group" aria-label="accessibility controls">
+          <AttoButton title="Comprobaciones de accesibilidad" onClick={() => alert('Comprobaciones de accesibilidad (stub)')} ariaLabel="accessibility">
+            <i className="icon fa fa-universal-access fa-fw" aria-hidden="true" />
+          </AttoButton>
+
+          <AttoButton title="Ayudante lector de pantalla" onClick={() => alert('Ayudante de lector de pantalla (stub)')} ariaLabel="screen-reader">
+            <i className="icon fa fa-braille fa-fw" aria-hidden="true" />
+          </AttoButton>
+        </div>
       </div>
       <div
         ref={editorRef}

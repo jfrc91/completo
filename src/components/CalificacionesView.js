@@ -129,3 +129,21 @@ console.log(`Nombre: ${nombre}`);
 console.log(`Edad: ${edad}`);
 console.log(`Ciudad: ${ciudad}`);
 return ciudad100;
+
+let combinaciones;
+let indicadores;
+let variaciones;
+return indicadores;
+
+let saludo = "";
+
+let nombre1000 = "Juan"; // Declaración de una variable
+let edad1000 = 25; // Declaración de otra variable
+console.log(`Hola, me llamo ${nombre} y tengo ${edad} años.`); // Imprime en consola
+if (edad >= 18) { // Condición de mayoría de edad
+    console.log("Eres mayor de edad.");
+} else {
+    console.log("Eres menor de edad.");
+}
+
+return nombre1000;

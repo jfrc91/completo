@@ -2332,19 +2332,38 @@ html,body,#root {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 38px; /* increased size for clearer, larger icons */
+  height: 38px;
   padding: 0;
   border-radius: 6px;
   background: #ffffff;
   border: 1px solid #e8e8e8;
   color: #333;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); /* subtle bevel */
 }
-.atto-btn .atto-icon { display: inline-block; width: 16px; height: 16px; }
-.atto-btn svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+.atto-btn .atto-icon { display: inline-block; width: 20px; height: 20px; }
+.atto-btn svg { display: block; width: 20px; height: 20px; fill: currentColor; }
+
+/* Use letter-based icons for Bold/Italic to match Moodle Atto appearance */
+.atto-btn .atto-letter {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  color: inherit;
+}
+.atto-btn .atto-letter.atto-bold {
+  font-weight: 700;
+}
+.atto-btn .atto-letter.atto-italic {
+  font-style: italic;
+  font-weight: 500;
+}
 .atto-btn:hover {
   background: #f4f4f4;
   border-color: #dddddd;
@@ -2386,9 +2405,182 @@ html,body,#root {
 }
 
 /* small helper: compact format button (A ▾) */
-.atto-format-btn { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; min-width: 50px; border-radius: 6px; height: 32px; background:#fff; border:1px solid #e6e6e6; }
-.atto-format-btn .atto-icon { font-weight: 700; font-size: 13px; }
-.atto-format-btn .caret { width: 10px; height: 8px; display: inline-block; color: #666; }
+.atto-format-btn { display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; min-width: 60px; border-radius: 6px; height: 38px; background:#fff; border:1px solid #e6e6e6; }
+.atto-format-btn .atto-icon { font-weight: 700; font-size: 14px; line-height:1; }
+.atto-format-btn .caret { width: 12px; height: 10px; display: inline-block; color: #666; }
+
+/* Group format/bold/italic so they appear visually connected like Moodle */
+.atto-format-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0; /* no gap so borders join */
+  vertical-align: middle;
+  border-radius: 6px;
+  overflow: hidden; /* ensure shared rounded corners */
+}
+.atto-format-group .atto-btn {
+  border-radius: 0; /* remove individual rounding when grouped */
+  height: 38px;
+}
+.atto-format-group .atto-btn:not(:last-child) {
+  border-right: none; /* avoid double border between buttons */
+}
+.atto-format-group .atto-btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.atto-format-group .atto-btn:last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Group list/bulleted/numbered/indent buttons similarly */
+.atto-list-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  vertical-align: middle;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.atto-list-group .atto-btn {
+  border-radius: 0;
+  height: 38px;
+}
+.atto-list-group .atto-btn:not(:last-child) {
+  border-right: none;
+}
+.atto-list-group .atto-btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.atto-list-group .atto-btn:last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Group accessibility buttons (accessibility checks + screen reader helper) */
+.atto-access-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  vertical-align: middle;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.atto-access-group .atto-btn {
+  border-radius: 0;
+  height: 38px;
+}
+.atto-access-group .atto-btn:not(:last-child) {
+  border-right: none;
+}
+.atto-access-group .atto-btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.atto-access-group .atto-btn:last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Media group: emoticons, image, media, record, attach, H5P */
+.atto-media-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  vertical-align: middle;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.atto-media-group .atto-btn {
+  border-radius: 0;
+  height: 38px;
+}
+.atto-media-group .atto-btn:not(:last-child) {
+  border-right: none;
+}
+.atto-media-group .atto-btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.atto-media-group .atto-btn:last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.atto-media-group .atto-btn .icon.fa {
+  font-size: 16px;
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* Group link/unlink with clearer stroke icons like Moodle */
+.atto-link-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  vertical-align: middle;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.atto-link-group .atto-btn {
+  border-radius: 0;
+  height: 38px;
+  color: #333; /* ensure dark icon by default */
+}
+.atto-link-group .atto-btn:not(:last-child) {
+  border-right: none;
+}
+.atto-link-group .atto-btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.atto-link-group .atto-btn:last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Make link/unlink SVGs crisper: use stroke, larger size, and prevent fills from hiding strokes */
+.atto-link-group .atto-btn .atto-icon,
+.atto-link-group .atto-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+.atto-link-group .atto-btn svg path,
+.atto-link-group .atto-btn svg g,
+.atto-link-group .atto-btn svg {
+  stroke: currentColor !important;
+  fill: none !important;
+  stroke-width: 1.6 !important;
+  vector-effect: non-scaling-stroke;
+}
+.atto-link-group .atto-btn.atto-active {
+  background: linear-gradient(#1b6f00,#2f8a00);
+  color: #fff !important;
+}
+.atto-link-group .atto-btn:hover { color: var(--moodle-green); }
+
+/* Font Awesome glyph sizing for toolbar icons to match surrounding SVGs */
+.icon.fa {
+  /* match Moodle's .icon font appearance used with Font Awesome */
+  font-size: 16px; /* tuned to match surrounding SVG icons */
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  line-height: 20px;
+  text-align: center;
+}
+.atto-link-group .atto-btn { color: #333; }
+
+/* Slightly larger H5P icon to match user's request */
+.atto-h5p-icon {
+  width: 24px !important;
+  height: 24px !important;
+}
 
 /* tooltip baseline for buttons */
 .atto-btn[title] { position: relative; }
@@ -2410,6 +2602,7 @@ html,body,#root {
 /* small-screen adjustments */
 @media (max-width: 640px) {
   .atto-toolbar-row { gap: 3px; padding: 3px; }
-  .atto-btn { width: 26px; height: 26px; }
-  .atto-format-btn { min-width: 42px; }
+  .atto-btn { width: 30px; height: 30px; }
+  .atto-btn .atto-icon, .atto-btn svg { width: 16px; height: 16px; }
+  .atto-format-btn { min-width: 48px; height: 34px; }
 }
