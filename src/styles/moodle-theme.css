@@ -1248,7 +1248,49 @@ html,body,#root {
 .mform-row-sub { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
 .mform-sub-label { width: 240px; min-width: 240px; color: #222; font-size: 14px; }
 .mform-sub-field { flex: 1; }
-.mform-actions { display: flex; justify-content: flex-start; gap: 10px; padding-top: 10px; border-top: 1px solid #d6d6d6; margin-top: 8px; padding-left: calc(240px + 64px + 48px); margin-left: 0; }
+.mform-actions {
+  display: flex;
+  justify-content: flex-start; /* keep buttons aligned to the left */
+  align-items: center;
+  gap: 10px; /* equal spacing between buttons */
+  padding-top: 10px;
+  border-top: none;
+  margin-top: 8px;
+  /* Align start of buttons with form inputs: shift the whole actions block right by the label width */
+  margin-left: calc(240px + 64px);
+  padding-left: 0;
+  width: auto;
+}
+
+/* Stronger page-scoped rule to ensure left alignment inside the Category page */
+.users-category-page .mform-actions {
+  justify-content: flex-start;
+  margin-left: calc(240px + 64px);
+}
+
+/* Stronger override: some component styles (MUI) may center actions; use higher
+   specificity and !important to ensure left alignment and correct offset. */
+.users-category-page .moodle-userform .mform-actions,
+.users-category-page .mform-body .mform-actions {
+  justify-content: flex-start !important;
+  margin-left: calc(240px + 64px) !important;
+  padding-left: 0 !important;
+}
+
+/* Strongest override: render actions as a block and align text left so inline
+   buttons are positioned at the left edge of the actions block regardless of
+   parent flex centering. */
+.users-category-page .mform-actions {
+  /* Use flex so buttons keep consistent gap while remaining left-aligned */
+  display: flex !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding-left: 0 !important;
+  width: auto !important;
+}
+
+/* (removed per-row grid override to restore original label/layout behavior) */
 .btn-primary { background: var(--moodle-green); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
 .btn-primary:hover { background: #2f8a00; }
 .btn-secondary { background: #6c757d; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
