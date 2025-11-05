@@ -2,16 +2,17 @@ import React, { useRef, useEffect, useState, useCallback } from 'react';
 import AttoButton from './AttoButton';
 import { uploadFile } from '../../services/uploadAdapter';
 // Use text letters for bold/italic to match Moodle Atto (B and italic I)
-import { ReactComponent as UnorderedListIcon } from '../../assets/atto-icons/unordered-list.svg';
-import { ReactComponent as OrderedListIcon } from '../../assets/atto-icons/ordered-list.svg';
-import { ReactComponent as IndentIcon } from '../../assets/atto-icons/indent.svg';
-import { ReactComponent as OutdentIcon } from '../../assets/atto-icons/outdent.svg';
+// Indent icon will use Font Awesome glyph to match Moodle (removed local SVG import)
 // Use Font Awesome icon glyphs (rendered as <i>) for a closer match to Moodle
 // Image icon will use Font Awesome glyph to match Moodle
 // attachment icon replaced by Font Awesome glyph; removed local SVG import
 // Emoji will use Font Awesome glyph to match Moodle
 // Emoji and record will use Font Awesome glyphs where appropriate
 // Video actions will use Font Awesome glyphs for visual parity
+import { ReactComponent as UnorderedListIcon } from '../../assets/atto-icons/unordered-list.svg';
+import { ReactComponent as OrderedListIcon } from '../../assets/atto-icons/ordered-list.svg';
+import { ReactComponent as OutdentIcon } from '../../assets/atto-icons/outdent.svg';
+import { ReactComponent as IndentIcon } from '../../assets/atto-icons/indent.svg';
 import { ReactComponent as H5PIcon } from '../../assets/atto-icons/h5p.svg';
 // Accessibility icon will use Font Awesome glyph for visual parity
 // Expand icon will use Font Awesome glyph for visual parity with Moodle
@@ -214,22 +215,31 @@ export default function AttoToolbar({ value, onChange, placeholder }) {
 
         {/* 6-9. Agrupar: Viñetas / Lista numerada / Sangría inversa / Sangría */}
         <div className="atto-list-group" role="group" aria-label="list controls">
+
           {/* Lista desordenada (viñetas) */}
-          <AttoButton title="Viñetas" onClick={() => exec('insertUnorderedList')} ariaLabel="unordered-list" active={activeStates.unordered}><UnorderedListIcon className="atto-icon" /></AttoButton>
+          <AttoButton title="Viñetas" onClick={() => exec('insertUnorderedList')} ariaLabel="unordered-list" active={activeStates.unordered}>
+            <UnorderedListIcon className="atto-icon" />
+          </AttoButton>
 
           {/* Lista ordenada (numerada) */}
-          <AttoButton title="Lista numerada" onClick={() => exec('insertOrderedList')} ariaLabel="ordered-list" active={activeStates.ordered}><OrderedListIcon className="atto-icon" /></AttoButton>
+          <AttoButton title="Lista numerada" onClick={() => exec('insertOrderedList')} ariaLabel="ordered-list" active={activeStates.ordered}>
+            <OrderedListIcon className="atto-icon" />
+          </AttoButton>
 
           {/* Sangría inversa (outdent) */}
-          <AttoButton title="Sangría inversa" onClick={() => exec('outdent')} ariaLabel="outdent" active={activeStates.outdent}><OutdentIcon className="atto-icon" /></AttoButton>
+          <AttoButton title="Sangría inversa" onClick={() => exec('outdent')} ariaLabel="outdent" active={activeStates.outdent}>
+            <OutdentIcon className="atto-icon" />
+          </AttoButton>
 
           {/* Sangría (indent) */}
-          <AttoButton title="Sangría" onClick={() => exec('indent')} ariaLabel="indent" active={activeStates.indent}><IndentIcon className="atto-icon" /></AttoButton>
-        </div>
+          <AttoButton title="Sangría" onClick={() => exec('indent')} ariaLabel="indent" active={activeStates.indent}>
+            <IndentIcon className="atto-icon" />
+          </AttoButton>
+  </div>
 
-        <div className="atto-sep" aria-hidden />
+  {/* separador eliminado entre Sangría y Enlace para quitar la línea visual */}
 
-        {/* 10-11. Agrupar: Enlace / Quitar enlace */}
+  {/* 10-11. Agrupar: Enlace / Quitar enlace */}
         <div className="atto-link-group" role="group" aria-label="link controls">
           <AttoButton title="Enlace" onClick={handleLink} ariaLabel="link" active={activeStates.link}>
             <i className="icon fa fa-link fa-fw" aria-hidden="true" />
@@ -270,11 +280,9 @@ export default function AttoToolbar({ value, onChange, placeholder }) {
 
             {/* H5P */}
             <AttoButton title="H5P" onClick={handleH5P} ariaLabel="h5p"><H5PIcon className="atto-icon atto-h5p-icon" /></AttoButton>
-        </div>
+  </div>
 
-        <div className="atto-spacer" style={{ flex: 1 }} />
-
-        {/* 19-20. Agrupar: Comprobaciones de accesibilidad / Ayudante lector de pantalla */}
+  {/* 19-20. Agrupar: Comprobaciones de accesibilidad / Ayudante lector de pantalla */}
         <div className="atto-access-group" role="group" aria-label="accessibility controls">
           <AttoButton title="Comprobaciones de accesibilidad" onClick={() => alert('Comprobaciones de accesibilidad (stub)')} ariaLabel="accessibility">
             <i className="icon fa fa-universal-access fa-fw" aria-hidden="true" />
