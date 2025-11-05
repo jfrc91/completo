@@ -21,6 +21,9 @@
   --sidebar-item-hover: #d8d8d8;
   /* Table spacing control */
   --table-from-second-left-padding: 44px; /* total left padding from column 2 onwards */
+  /* Form layout variables: label width and gap between label and field */
+  --mform-label-width: 240px;
+  --mform-row-gap: 64px;
 }
 
 /* ==========================
@@ -127,14 +130,18 @@
   flex-shrink: 0;
 }
 
-.nav-item-text {
+.nav-item-text,
+.nav-item-text a {
   flex: 1;
   color: #222222;
   cursor: pointer;
+  text-decoration: none; /* ensure no underline on links */
 }
 
 .nav-item-text:hover {
-  text-decoration: underline;
+  /* Do not show underline; use a color change for hover affordance to match previous style */
+  color: var(--moodle-green);
+  text-decoration: none;
 }
 
 /* Sidebar Search */
@@ -1181,8 +1188,8 @@ html,body,#root {
 }
 .mform-topbar .link-btn { background: none; border: none; color: var(--moodle-green); cursor: pointer; font-size: 13px; }
 .mform-body { padding: 16px 18px; }
-.mform-row { display: flex; align-items: center; gap: 64px; padding: 8px 0; }
-.mform-label { width: 240px; min-width: 240px; color: #222; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; align-self: flex-start; padding-top: 6px; }
+.mform-row { display: flex; align-items: center; gap: var(--mform-row-gap); padding: 8px 0; }
+.mform-label { width: var(--mform-label-width); min-width: var(--mform-label-width); color: #222; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; align-self: flex-start; padding-top: 6px; }
 .mform-field { flex: 1; position: relative; }
 .mform-input, .mform-select {
   width: 420px;
@@ -1249,6 +1256,7 @@ html,body,#root {
 .mform-sub-label { width: 240px; min-width: 240px; color: #222; font-size: 14px; }
 .mform-sub-field { flex: 1; }
 .mform-actions {
+  /* Default actions layout: align start of buttons with the form fields column. */
   display: flex;
   justify-content: flex-start; /* keep buttons aligned to the left */
   align-items: center;
@@ -1256,11 +1264,31 @@ html,body,#root {
   padding-top: 10px;
   border-top: none;
   margin-top: 8px;
-  /* Align start of buttons with form inputs: shift the whole actions block right by the label width */
-  margin-left: calc(240px + 64px);
+  /* Align start of buttons with form inputs: shift the whole actions block right by the label width + gap */
+  margin-left: calc(var(--mform-label-width) + var(--mform-row-gap));
   padding-left: 0;
   width: auto;
+  align-self: flex-start; /* ensure actions don't get centered by parent flex containers */
 }
+
+/* If actions are placed inside the .mform-field (inline with the field), they should not be additionally offset. */
+.mform-field > .mform-actions {
+  margin-left: 0 !important;
+  align-self: flex-start !important;
+}
+
+/* For the user add/edit form, inputs include left-side helper icons; ensure
+   the actions inside the field align with the visual start of the input by
+   adding the same left gutter used by field icons. Scoped to the .user-form
+   class so other pages aren't affected. */
+.moodle-userform.user-form .mform-field > .mform-actions {
+  padding-left: var(--field-icon-gutter);
+}
+
+/* When a form of actions is rendered as a direct child of the overall form container
+   (for example in UserForm where actions are in a separate <form> at the end), make
+   that form a 2-col grid so .mform-actions can be placed in the second column. */
+
 
 /* Stronger page-scoped rule to ensure left alignment inside the Category page */
 .users-category-page .mform-actions {
@@ -1288,6 +1316,28 @@ html,body,#root {
   gap: 10px !important;
   padding-left: 0 !important;
   width: auto !important;
+}
+
+/* Ensure when actions live inside the .mform-field on the category page they are
+   not shifted by the page-wide margin rule above (this fixes buttons aligning
+   to icons instead of inputs). */
+.users-category-page .mform-field > .mform-actions {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+/* Adjust vertical spacing on the category page so the gap between rows is
+   approximately 16px (8px top + 8px bottom). Keep actions in normal flow
+   (no negative margins) so spacing is consistent with other pages. */
+.users-category-page .mform-row + .mform-row .mform-actions {
+  margin-top: 0 !important;
+}
+.users-category-page .mform-row {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+.users-category-page .mform-actions {
+  padding-top: 0 !important;
 }
 
 /* (removed per-row grid override to restore original label/layout behavior) */

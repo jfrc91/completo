@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { CircularProgress, Alert, Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { FaEye, FaCog, FaSearch, FaArrowUp, FaArrowDown, FaTrash, FaCopy } from "react-icons/fa";
 import { coursesService } from "../services/coursesService";
@@ -189,6 +190,7 @@ export default function CoursesView() {
   const createControlsRef = useRef(null);
   const [perPage, setPerPage] = useState(0); // 0 = Todos
   const [currentPage, setCurrentPage] = useState(1);
+  const navigate = useNavigate();
   
 
   useEffect(() => {
@@ -758,7 +760,13 @@ export default function CoursesView() {
                         <div className="panel-title">Categorías</div>
                         <div className="panel-body categories-panel">
                           <div style={{ textAlign: 'center' }}>
-                            <button className="create-category-btn">Crear nueva categoría</button>
+                            <button
+                              type="button"
+                              className="create-category-btn"
+                              onClick={() => navigate('/courses/categories/new', { state: { parentId: selectedCategory } })}
+                            >
+                              Crear nueva categoría
+                            </button>
                           </div>
                           <div className="categories-list">
                             {filteredCategories.length === 0 ? (

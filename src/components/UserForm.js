@@ -107,7 +107,7 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
   };
 
   return (
-    <div className="moodle-userform">
+    <div className="moodle-userform user-form">
       {isEdit && (
         <div className="mform-user-title">
           <h2>{formData.firstname} {formData.lastname}</h2>
@@ -367,16 +367,18 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
           {success && (
             <div className="mform-alert success">{success}</div>
           )}
+          {/* Actions - Always visible */}
+          <div className="mform-row">
+            <div className="mform-label" />
+            <div className="mform-field">
+              <div className="mform-actions">
+                <button type="submit" className="btn-primary">{isEdit ? "Actualizar usuario" : "Crear usuario"}</button>
+                <button type="button" className="btn-secondary" onClick={onCancel}>Cancelar</button>
+              </div>
+            </div>
+          </div>
         </form>
       )}
-
-      {/* Actions - Always visible */}
-      <form onSubmit={handleSubmit}>
-        <div className="mform-actions">
-          <button type="submit" className="btn-primary">{isEdit ? "Actualizar usuario" : "Crear usuario"}</button>
-          <button type="button" className="btn-secondary" onClick={onCancel}>Cancelar</button>
-        </div>
-      </form>
     </div>
   );
 }

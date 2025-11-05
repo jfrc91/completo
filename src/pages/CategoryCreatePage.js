@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import AttoToolbar from '../components/AttoToolbar/AttoToolbar';
 import '../styles/moodle-theme.css';
 import { coursesService } from '../services/coursesService';
@@ -12,6 +13,8 @@ export default function CategoryCreatePage() {
   const [loading, setLoading] = useState(true);
   const [parentError, setParentError] = useState('');
   const [selectValue, setSelectValue] = useState('');
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     let mounted = true;
@@ -21,8 +24,14 @@ export default function CategoryCreatePage() {
         const cats = Array.isArray(res) ? res : (res.items || res.categories || res || []);
         if (!mounted) return;
         setCategories(cats);
-        // default new category to be a top-level ('Superior') category
-        setParent('0');
+        // If navigation state provided a parentId (user came from Categories panel), prefer it.
+        const incomingParent = location && location.state && location.state.parentId ? String(location.state.parentId) : null;
+        if (incomingParent) {
+          setParent(incomingParent);
+        } else {
+          // default new category to be a top-level ('Superior') category
+          setParent('0');
+        }
       } catch (e) {
         setCategories([]);
       } finally {
@@ -147,10 +156,25 @@ export default function CategoryCreatePage() {
                 <div className="mform-field">
                   {/* Atto-like editor toolbar (visual replica) */}
                   <AttoToolbar value={description} onChange={(html) => setDescription(html)} placeholder="Introduce la descripción..." />
+                </div>
+              </div>
 
-                  <div style={{ marginTop: 16 }} className="mform-actions">
+              {/* Actions row moved out so buttons align with inputs */}
+              <div className="mform-row">
+                <div className="mform-label" />
+                <div className="mform-field">
+                  <div className="mform-actions">
                     <button type="submit" className="btn-primary">Crear categoría</button>
-                    <button type="button" className="btn-secondary" onClick={() => { setName(''); setIdNumber(''); setDescription(''); }}>Cancelar</button>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => {
+                        // Navigate back to the admin/manage view for courses and categories
+                        navigate('/courses/manage');
+                      }}
+                    >
+                      Cancelar
+                    </button>
                   </div>
                 </div>
               </div>

@@ -17,8 +17,11 @@ function CoursesPage() {
         </div>
         
         <div className="category-section">
-          <h3 className="category-section-title" onClick={() => navigate('#')}>
-            Agregar una categoría
+          <h3
+            className="category-section-title"
+            onClick={() => navigate('/courses/categories/new')}
+          >
+            Añadir una categoría
           </h3>
         </div>
         

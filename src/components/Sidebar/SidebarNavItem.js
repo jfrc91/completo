@@ -99,7 +99,12 @@ export default function SidebarNavItem({
             <IconComponent size={14} />
           </span>
         )}
-        <span className="nav-item-text" onClick={handleTextClick}>{text}</span>
+        {/* Render as a real link so hash navigation and "open in new tab" work reliably. */}
+        {href && href !== "#" ? (
+          <a className="nav-item-text" href={`#${href}`} onClick={handleTextClick}>{text}</a>
+        ) : (
+          <span className="nav-item-text" onClick={handleTextClick}>{text}</span>
+        )}
       </div>
     </div>
   );
