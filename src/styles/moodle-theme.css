@@ -2316,17 +2316,24 @@ html,body,#root {
 /* Atto editor toolbar styles (page-scoped where needed) */
 /* Atto toolbar: tuned for pixel-closer match to Moodle Zajuna screenshot */
 .atto-toolbar {
-  border: 1px solid #e6e6e6;
-  border-radius: 8px;
-  background: #f7f7f7; /* lighter neutral background like the reference */
-  overflow: hidden;
-  padding: 6px; /* slightly larger inner padding to match spacing */
+  /* Make the editor container show a thin outer border like Moodle and remove
+     any surrounding panel shadow so the editor reads as a distinct box. */
+  border: 1px solid #d6d6d6;
+  border-radius: 6px;
+  background: #ffffff; /* white background for the whole editor box */
+  overflow: visible;
+  padding: 0; /* toolbar row will provide its own padding and background */
+  box-shadow: none !important; /* remove any inherited shadow from parent panels */
 }
 .atto-toolbar-row {
   display: flex;
   align-items: center;
-  gap: 10px; /* slightly increased spacing to mirror Moodle (now 10px to match 'Mostrar más' gap) */
+  gap: 10px; /* spacing between toolbar buttons */
   padding: 6px 8px;
+  background: #efefef; /* slightly darker grey for the toolbar strip */
+  border-bottom: 1px solid #e6e6e6; /* separates toolbar from editor area */
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
 }
 .atto-btn {
   display: inline-flex;
@@ -2387,13 +2394,36 @@ html,body,#root {
 }
 .atto-textarea {
   width: 100%;
-  min-height: 220px;
+  /* increased min-height to give a taller editing area by default */
+  min-height: 320px;
   resize: vertical;
   padding: 12px;
   border: none;
   outline: none;
-  background: #fff;
+  background: #ffffff; /* ensure editor area is white */
   box-sizing: border-box;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+.atto-textarea * { /* ensure internal nodes don't inherit unexpected transforms */
+  transform: none !important;
+  -webkit-transform: none !important;
+  -moz-transform: none !important;
+  -ms-transform: none !important;
+}
+/* DEBUG: temporary diagnostic override to help find 'reversed text when typing'.
+   This forces the Atto toolbar/editor and all descendants to use normal
+   left-to-right rendering and removes any transforms that may mirror content.
+   Remove this block after diagnosing/fixing the root cause. */
+.atto-toolbar, .atto-toolbar * , .atto-textarea, .atto-textarea * {
+  transform: none !important;
+  -webkit-transform: none !important;
+  -moz-transform: none !important;
+  -ms-transform: none !important;
+  transform-origin: 0 0 !important;
+  direction: ltr !important;
+  writing-mode: horizontal-tb !important;
+  unicode-bidi: normal !important;
 }
 .atto-h5p .h5p-badge {
   display: inline-block;
@@ -2444,26 +2474,8 @@ html,body,#root {
   border-radius: 6px;
   overflow: hidden;
 }
-.atto-list-group .atto-btn {
-  border-radius: 0;
-  height: 38px;
-}
-.atto-list-group .atto-btn:not(:last-child) {
-  border-right: none;
-}
-.atto-list-group .atto-btn:first-child {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-.atto-list-group .atto-btn:last-child {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-
-/* Make list-related Font Awesome icons slightly larger and less visually heavy
-   so they don't appear 'bold' or too dark compared with Moodle's Atto toolbar. */
 .atto-list-group .icon.fa {
-  font-size: 17px; /* tuned size */
+  font-size: 18px; /* slightly reduced for subtler look */
   width: 22px;
   height: 22px;
   line-height: 22px;
@@ -2471,11 +2483,11 @@ html,body,#root {
   text-align: center;
   color: rgba(0,0,0,0.65) !important; /* softer gray for subtler look */
   font-weight: 400 !important; /* normal weight */
-  opacity: 0.82; /* reduce visual weight */
+  opacity: 0.86; /* slightly stronger but still soft */
   -webkit-font-smoothing: antialiased; /* improve rendering */
   -moz-osx-font-smoothing: grayscale;
-  text-shadow: none; /* remove halo to keep shapes crisp but light */
-  transform: translateZ(0) scale(0.985); /* tiny scale to make strokes appear thinner */
+  text-shadow: none; /* keep shapes crisp */
+  transform: translateZ(0) scale(0.995); /* tiny scale tweak */
   transition: color 120ms ease, opacity 120ms ease, transform 120ms ease;
 }
 
@@ -2515,8 +2527,8 @@ html,body,#root {
 
 /* Styling for the custom 1/2 ordered-list marker used instead of the Font Awesome glyph */
 .atto-list-group .atto-icon-svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   display: inline-block;
   vertical-align: middle;
 }
@@ -2537,6 +2549,13 @@ html,body,#root {
   vector-effect: non-scaling-stroke;
 }
 .atto-list-group .atto-icon-svg svg circle { fill: currentColor; opacity: 0.75; }
+
+/* Increase the size of the inline SVG/ReactComponent icons inside the list group */
+.atto-list-group .atto-btn .atto-icon,
+.atto-list-group .atto-btn svg {
+  width: 22px;
+  height: 22px;
+}
 
 
 /* Group accessibility buttons (accessibility checks + screen reader helper) */

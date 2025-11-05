@@ -72,8 +72,29 @@ export default function AttoToolbar({ value, onChange, placeholder }) {
   useEffect(() => {
     // initialize editor content
     if (editorRef.current && value !== undefined) {
-      // set as HTML
-      editorRef.current.innerHTML = value || '';
+      // Only set innerHTML when necessary to avoid resetting caret while typing.
+      const el = editorRef.current;
+      const newHtml = value || '';
+      try {
+        const isFocused = (document.activeElement === el);
+        // If the content is already the same, do nothing.
+        if (el.innerHTML !== newHtml) {
+          if (isFocused) {
+            // If the editor is focused, avoid replacing innerHTML because
+            // that resets the selection/caret. Instead, skip updating here
+            // and let the user continue typing. External updates while the
+            // editor is focused are rare; consider implementing a smarter
+            // diff/merge if needed later.
+            // (We still schedule active-state update below.)
+          } else {
+            // Safe to replace content when editor is not focused.
+            el.innerHTML = newHtml;
+          }
+        }
+      } catch (e) {
+        // fallback: on error, set innerHTML conservatively
+        try { editorRef.current.innerHTML = newHtml; } catch (e2) { /* ignore */ }
+      }
       // update button states after initializing content
       setTimeout(() => updateActiveStates(), 0);
     }
@@ -187,6 +208,7 @@ export default function AttoToolbar({ value, onChange, placeholder }) {
     };
   }, [updateActiveStates]);
 
+
   return (
     <div className="atto-toolbar" style={{ marginBottom: 8 }}>
       <div className="atto-toolbar-row" role="toolbar" aria-label="Atto toolbar">
@@ -292,6 +314,7 @@ export default function AttoToolbar({ value, onChange, placeholder }) {
             <i className="icon fa fa-braille fa-fw" aria-hidden="true" />
           </AttoButton>
         </div>
+        
       </div>
       <div
         ref={editorRef}

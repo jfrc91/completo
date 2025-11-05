@@ -484,3 +484,5 @@ console.log(numeros2.every((num) => num % 2 === 0)); // true
 return personaClonada;
 
 let fechasHoy = new Date();
+
+let opcioness = {};
