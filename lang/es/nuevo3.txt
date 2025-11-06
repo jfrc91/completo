@@ -1,0 +1,22 @@
+Acceso Territorio SENA
+Documento: TI
+Usuario: 1089379340
+Clave: daniel_12345.
+
+Comparación en funcionalidades
+
+1. Ambos sistemas permiten visualizar cursos matriculados e incluyen buscador de cursos.
+
+2. La visualización de participantes de moodle permite ver la información de manera más organizada 
+   Permite aplicar filtros por inicial de nombres y apellidos.
+ 
+3. En el sistema Territorio SENA, es posible acceder a la opción de visualización de contenido de curso por medio de sección herramientas
+   Opción Contenido. Al hacer clic se abre una nueva pestaña donde se aprecia barra lateral izquierda que permite navegar por las secciones del curso.
+   En sistema Moodle con almondb, se muestra en la misma página contenido general del curso divido por secciones y el contenido de cada una.
+   
+5. El sistema Territorio SENA permite acceder a una sección de evaluaciones mostrando aquellas que están disponibles. 
+   La estructura del curso de moodle dividio por secciones permite acceder a recursos y/o actividades propuestas para la semana, entre estas, las evaluaciones.
+   
+   
+   00324D
+   3A454b

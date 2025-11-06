@@ -73,9 +73,10 @@ export default function CoursesView() {
       let label = '';
       if (typeof x === 'string' || typeof x === 'number') label = String(x).trim();
       else {
-        const keysToTry = [];
-        if (key) keysToTry.push(key);
-        keysToTry.push('name', 'enrol', 'method', 'method_name', 'shortname', 'username', 'roleshort', 'rolename', 'id');
+  const keysToTry = [];
+  if (key) keysToTry.push(key);
+  // Prefer idnumber when present, then fall back to shortname and other common fields
+  keysToTry.push('name', 'enrol', 'method', 'method_name', 'idnumber', 'shortname', 'username', 'roleshort', 'rolename', 'id');
         for (const k of keysToTry) {
           if (x[k] !== undefined && x[k] !== null && String(x[k]).trim() !== '') {
             label = String(x[k]).trim();
@@ -544,7 +545,8 @@ export default function CoursesView() {
   const displayedCourses = coursesSourceArray.filter((course) => {
     if (!shouldFilterLive) return true; // don't filter while typing in category view
     if (!debouncedSearch) return true;
-    const name = (course.fullname || course.displayname || course.shortname || "").toLowerCase();
+  // Include idnumber in the searchable name so users can filter by course ID number
+  const name = (course.fullname || course.displayname || course.idnumber || course.shortname || "").toLowerCase();
     return name.includes(debouncedSearch.toLowerCase());
   });
 
@@ -666,11 +668,12 @@ export default function CoursesView() {
                             <a
                               className="course-link"
                               href={`#/course/${course.id}`}
+                              style={{ color: (course.visible === false || String(course.visible) === '0') ? '#777' : undefined }}
                               onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleCourseDetails(course); setSelectedCourseId(String(course.id)); }}
                             >
-                              {course.fullname || course.displayname || course.shortname}
+                              {course.fullname || course.displayname || course.idnumber || course.shortname}
                             </a>
-                            <span className="course-meta">{getCourseCategoryName(course) || course.shortname || ''}</span>
+                            <span className="course-meta">{course.idnumber || ''}</span>
                           </div>
                         </div>
                         <div className="row-right">
@@ -1025,11 +1028,12 @@ export default function CoursesView() {
                                         <a
                                           className="course-link"
                                           href={`#/course/${course.id}`}
+                                          style={{ color: (course.visible === false || String(course.visible) === '0') ? '#777' : undefined }}
                                           onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleCourseDetails(course); setSelectedCourseId(String(course.id)); }}
                                         >
-                                          {course.fullname || course.displayname || course.shortname}
+                                          {course.fullname || course.displayname || course.idnumber || course.shortname}
                                         </a>
-                                        <div className="course-subtitle" style={{ color: '#777', fontSize: 12 }}>{course.shortname || getCourseCategoryName(course) || ''}</div>
+                                        <div className="course-subtitle" style={{ color: '#777', fontSize: 12 }}>{course.idnumber || ''}</div>
                                       </div>
                                     </div>
                                     <div className="row-right">
@@ -1168,7 +1172,7 @@ export default function CoursesView() {
                       </div>
                       <div className="detail-row">
                         <div className="detail-title">Número de ID</div>
-                        <div className="detail-value">{courseDetail.id ?? '-'}</div>
+                        <div className="detail-value">{courseDetail.idnumber ?? '-'}</div>
                       </div>
                       <div className="detail-row">
                         <div className="detail-title">Categoría</div>

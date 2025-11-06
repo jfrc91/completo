@@ -144,16 +144,16 @@ export default function CoursesView() {
                   <div>Loading...</div>
                 ) : coursesInCategory.length === 0 ? (
                   <div className="courses-empty">No hay cursos en esta categoría</div>
-                ) : (
+                  ) : (
                   coursesInCategory.map((course) => (
                     <div className="courses-row course-row" key={course.id}>
                       <div className="row-left">
                         <button className="drag-handle" title="Mover"><FaGripLines /></button>
                         <input type="checkbox" />
-                        <a className="course-link" href={`#/course/${course.id}`}>{course.fullname || course.displayname || course.shortname}</a>
+                        <a className="course-link" href={`#/course/${course.id}`}>{course.fullname || course.displayname || course.idnumber || course.shortname}</a>
                       </div>
                       <div className="row-right">
-                        <div className="course-shortname">{course.shortname || ''}</div>
+                        <div className="course-shortname">{course.idnumber || ''}</div>
                         <button className="icon-btn" title="Editar"><FaCog /></button>
                         <button className="icon-btn" title="Ver" onClick={(e) => { e.stopPropagation(); handleShowEnrolled(course); }}><FaEye /></button>
                       </div>
