@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { CircularProgress, Alert, Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { CircularProgress, Alert } from "@mui/material";
 import { FaEye, FaCog, FaSearch, FaArrowUp, FaArrowDown, FaTrash, FaCopy } from "react-icons/fa";
 import { coursesService } from "../services/coursesService";
+import EnrolledUsersView from './EnrolledUsersView';
 
 export default function CoursesView() {
   const [loading, setLoading] = useState(true);
@@ -1146,7 +1147,7 @@ export default function CoursesView() {
                   <div className="expanded-actions" role="toolbar" aria-label="Acciones de curso">
                     <button type="button" className="action-pill" title="Vista">Vista</button>
                     <button type="button" className="action-pill" title="Editar">Editar</button>
-                    <button type="button" className="action-pill" title="Usuarios matriculados">Usuarios matriculados</button>
+                    <button type="button" className="action-pill" title="Usuarios matriculados" onClick={() => navigate(`/courses/${expandedCourse.id}/enrolled`)}>Usuarios matriculados</button>
                     <button type="button" className="action-pill" title="Borrar">Borrar</button>
                     <button type="button" className="action-pill" title="Ocultar">Ocultar</button>
                     <button type="button" className="action-pill" title="Copia de seguridad">Copia de seguridad</button>
@@ -1274,22 +1275,7 @@ export default function CoursesView() {
         </>
       )}
 
-      <Dialog open={!!selectedCourse} onClose={() => setSelectedCourse(null)}>
-        <DialogTitle>
-          Usuarios matriculados en: {selectedCourse?.fullname}
-        </DialogTitle>
-        <DialogContent>
-          {enrolledUsers.length === 0 ? (
-            <div style={{ padding: 8 }}>No hay usuarios matriculados</div>
-          ) : (
-            <ul>
-              {enrolledUsers.map((u) => (
-                <li key={u.id}>{u.firstname} {u.lastname} — {u.email}</li>
-              ))}
-            </ul>
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* Modal removed: enrolled users are shown in their own route /courses/:id/enrolled */}
     </div>
   );
 }

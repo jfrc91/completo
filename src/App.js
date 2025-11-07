@@ -9,6 +9,7 @@ import AccountsPage from "./pages/AccountsPage";
 import CoursesPage from "./pages/CoursesPage";
 import CoursesManagePage from "./pages/CoursesManagePage";
 import CategoryCreatePage from "./pages/CategoryCreatePage";
+import EnrolledUsersPage from "./pages/EnrolledUsersPage";
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
         <Route path="/courses" element={<CoursesPage />} />
   <Route path="/courses/manage" element={<CoursesManagePage />} />
     <Route path="/courses/categories/new" element={<CategoryCreatePage />} />
+        <Route path="/courses/:id/enrolled" element={<EnrolledUsersPage />} />
       </Routes>
     </ZajunaLayout>
   );
