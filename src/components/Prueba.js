@@ -60,3 +60,8 @@ let activo;
 let matriculado;
 let completado;
 let estadoCurso;
+let progreso;
+let inicio_grupo;
+let fin_grupo;
+let calificacion;
+let comentarios;

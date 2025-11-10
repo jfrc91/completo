@@ -115,23 +115,21 @@ export default function EnrolledUsersView({ course, onClose }) {
 
   return (
     <div style={{ width: '100%', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }} className="users-enrolled-panel">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#111', fontWeight: 700, fontSize: 20 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 40, marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#111', fontWeight: 700, fontSize: 20 }}>
               <span style={{ color: 'inherit' }}>Usuarios matriculados</span>
-              <svg width="14" height="10" viewBox="0 0 14 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style={{ display: 'inline-block', verticalAlign: 'middle' }}>
-                <path d="M1 1l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              <svg width="10" height="7" viewBox="0 0 14 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style={{ display: 'inline-block', verticalAlign: 'middle', alignSelf: 'center' }}>
+                <path d="M1 1l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <div>
-              <button
-                type="button"
-                className="btn-moodle btn-primary"
-                onClick={() => { /* TODO: abrir modal/flujo de matriculación */ }}
-                style={{ background: 'var(--moodle-green)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 6, fontWeight: 700 }}
-              >
-                Matricular usuarios
-              </button>
-            </div>
+            <button
+              type="button"
+              className="btn-moodle btn-primary"
+              onClick={() => { /* TODO: abrir modal/flujo de matriculación */ }}
+              style={{ background: 'var(--moodle-green)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 6, fontWeight: 700 }}
+            >
+              Matricular usuarios
+            </button>
           </div>
 
       <div className="moodle-filter" style={{ marginBottom: 8 }}>
