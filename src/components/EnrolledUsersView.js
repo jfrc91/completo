@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { CircularProgress } from '@mui/material';
 import { coursesService } from '../services/coursesService';
+import FiltersPanel from './FiltersPanel';
 
 // Render enrolled users for a given course in a Moodle-like table
 export default function EnrolledUsersView({ course, onClose }) {
@@ -9,6 +10,9 @@ export default function EnrolledUsersView({ course, onClose }) {
   const [users, setUsers] = useState([]);
   const [query, setQuery] = useState('');
   const [letterFilter, setLetterFilter] = useState('');
+  const [filters, setFilters] = useState([]);
+  const [appliedFilters, setAppliedFilters] = useState([]);
+  const [joinType, setJoinType] = useState('any');
 
   useEffect(() => {
     let mounted = true;
@@ -46,20 +50,145 @@ export default function EnrolledUsersView({ course, onClose }) {
 
   const letters = useMemo(() => ['Todos', 'A','B','C','D','E','F','G','H','I','J','K','L','M','N','Ñ','O','P','Q','R','S','T','U','V','W','X','Y','Z'], []);
 
-  const filtered = users.filter((u) => {
-    if (letterFilter && letterFilter !== 'Todos') {
-      const name = `${u.firstname || ''} ${u.lastname || ''}`.trim();
-      if (!name) return false;
-      const first = name.charAt(0).toUpperCase();
-      if (letterFilter === 'Ñ') {
-        if (first !== 'Ñ') return false;
-      } else if (first !== letterFilter) return false;
-    }
-    if (!query) return true;
-    const q = query.toLowerCase();
-    const hay = ((u.firstname || '') + ' ' + (u.lastname || '') + ' ' + (u.email || '') + ' ' + (u.username || '')).toLowerCase();
-    return hay.includes(q);
-  });
+  // Filter types data adapted from the Moodle HTML snippet
+  const filterTypes = [
+    { name: 'keywords', title: 'Palabra clave', allowCustom: true, allowMultiple: true, values: [] },
+    { name: 'status', title: 'Estatus', allowCustom: false, allowMultiple: true, values: [ { value: '0', title: 'Activo' }, { value: '1', title: 'Inactivo' } ] },
+    { name: 'roles', title: 'Roles', allowCustom: false, allowMultiple: true, values: [ { value: '-1', title: 'No hay roles' }, { value: '1', title: 'Gestor' }, { value: '2', title: 'Creador de curso' }, { value: '3', title: 'Instructor' }, { value: '4', title: 'Instructor sin permiso de edición' }, { value: '5', title: 'Aprendiz' }, { value: '6', title: 'Invitado' }, { value: '7', title: 'Usuario identificado' }, { value: '8', title: 'Usuario identificado en la página principal del sitio' }, { value: '9', title: 'Soporte técnico' } ] },
+    { name: 'enrolments', title: 'Métodos de matriculación', allowCustom: false, allowMultiple: true, values: [ { value: '12', title: 'Matriculación manual' } ] },
+    { name: 'accesssince', title: 'Mostrar usuarios que han estado inactivos durante más de', allowCustom: false, allowMultiple: false, values: [
+      { value: '1762750800', title: '1 día' },{ value: '1762664400', title: '2 días' },{ value: '1762578000', title: '3 días' },{ value: '1762491600', title: '4 días' },{ value: '1762405200', title: '5 días' },{ value: '1762318800', title: '6 días' },{ value: '1762232400', title: '1 semana' },{ value: '1761627600', title: '2 semanas' },{ value: '1761022800', title: '3 semanas' },{ value: '1760418000', title: '4 semanas' },{ value: '1759813200', title: '5 semanas' },{ value: '1759208400', title: '6 semanas' },{ value: '1758603600', title: '7 semanas' },{ value: '1757998800', title: '8 semanas' },{ value: '1757394000', title: '9 semanas' },{ value: '1756789200', title: '10 semanas' },{ value: '1760158800', title: '1 mes' },{ value: '1757566800', title: '2 meses' },{ value: '1754888400', title: '3 meses' },{ value: '1752210000', title: '4 meses' },{ value: '1749618000', title: '5 meses' },{ value: '1746939600', title: '6 meses' },{ value: '1744347600', title: '7 meses' },{ value: '1741669200', title: '8 meses' },{ value: '1739250000', title: '9 meses' },{ value: '1736571600', title: '10 meses' },{ value: '1733893200', title: '11 meses' },{ value: '1731301200', title: '1 año' },{ value: '-1', title: 'Nunca' }
+    ] }
+  ];
+
+  // Build dynamic filterTypes based on loaded users (roles, groups, enrolments, keywords suggestions)
+  const dynamicFilterTypes = useMemo(() => {
+    const rolesSet = new Set();
+    const groupsSet = new Set();
+    const enrolmentsSet = new Set();
+    const keywordsSet = new Set();
+
+    (users || []).forEach((u) => {
+      const fullname = `${u.firstname || ''} ${u.lastname || ''}`.trim();
+      if (fullname) keywordsSet.add(fullname);
+      if (u.email) keywordsSet.add(u.email);
+      if (u.username) keywordsSet.add(u.username);
+
+      // collect roles from multiple possible shapes
+      const pushRole = (r) => {
+        if (!r) return;
+        if (typeof r === 'string') rolesSet.add(r);
+        else if (typeof r === 'object') {
+          if (r.name) rolesSet.add(r.name);
+          else if (r.shortname) rolesSet.add(r.shortname);
+          else if (r.rolename) rolesSet.add(r.rolename);
+        }
+      };
+      if (Array.isArray(u.roles)) u.roles.forEach(pushRole);
+      if (Array.isArray(u.Role)) u.Role.forEach(pushRole);
+      if (Array.isArray(u.role)) u.role.forEach(pushRole);
+
+      // groups
+      if (Array.isArray(u.groups)) {
+        u.groups.forEach((g) => {
+          if (!g) return;
+          if (typeof g === 'string') groupsSet.add(g);
+          else if (g.name) groupsSet.add(g.name);
+          else groupsSet.add(String(g.id || JSON.stringify(g)));
+        });
+      }
+
+      // enrolments (some backends include an 'enrolments' array)
+      if (Array.isArray(u.enrolments)) {
+        u.enrolments.forEach((e) => {
+          if (!e) return;
+          if (e.type) enrolmentsSet.add(e.type);
+          else if (e.name) enrolmentsSet.add(e.name);
+          else if (e.plugin) enrolmentsSet.add(e.plugin);
+        });
+      }
+    });
+
+    // Map sets into the {value,title} shape expected by FiltersPanel
+    const map = (s) => Array.from(s).map(v => ({ value: String(v), title: String(v) }));
+
+    return filterTypes.map((ft) => {
+      if (ft.name === 'roles') return { ...ft, values: map(rolesSet), allowMultiple: true };
+      if (ft.name === 'enrolments') return { ...ft, values: map(enrolmentsSet), allowMultiple: true };
+      // KEEP keywords without dynamic values so the UI shows a free text input (no suggestions)
+      if (ft.name === 'keywords') return { ...ft, values: [], allowMultiple: true };
+      if (ft.name === 'groups') return { ...ft, values: map(groupsSet), allowMultiple: true };
+      return ft;
+    });
+  }, [users, filterTypes]);
+
+  const filtered = useMemo(() => {
+    // Apply base filters (letter + quick query)
+    const base = users.filter((u) => {
+      if (letterFilter && letterFilter !== 'Todos') {
+        const name = `${u.firstname || ''} ${u.lastname || ''}`.trim();
+        if (!name) return false;
+        const first = name.charAt(0).toUpperCase();
+        if (letterFilter === 'Ñ') {
+          if (first !== 'Ñ') return false;
+        } else if (first !== letterFilter) return false;
+      }
+      if (!query) return true;
+      const q = query.toLowerCase();
+      const hay = ((u.firstname || '') + ' ' + (u.lastname || '') + ' ' + (u.email || '') + ' ' + (u.username || '')).toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!appliedFilters || appliedFilters.length === 0) return base;
+
+    const matchCondition = (user, cond) => {
+      if (!cond.field) return true;
+      // normalize values to array of strings (lowercased)
+      const raw = cond.value ?? '';
+      const vals = Array.isArray(raw) ? raw.map(v => String(v).toLowerCase()) : String(raw).split(',').map(s => s.trim()).filter(Boolean).map(s => s.toLowerCase());
+
+      const check = (target) => {
+        const t = String(target || '').toLowerCase();
+        if (cond.operator === 'contains') return vals.some(v => t.includes(v));
+        if (cond.operator === 'equals') return vals.some(v => t === v);
+        if (cond.operator === 'startsWith') return vals.some(v => t.startsWith(v));
+        return false;
+      };
+
+      if (cond.field === 'name') {
+        const name = `${user.firstname || ''} ${user.lastname || ''}`;
+        return check(name);
+      }
+      if (cond.field === 'email') {
+        return check(user.email || '');
+      }
+      if (cond.field === 'roles') {
+        const r = (extractRoles(user) || '').toString();
+        return check(r);
+      }
+      if (cond.field === 'groups') {
+        const groups = Array.isArray(user.groups) ? user.groups.map(g => (g.name || g).toString()).join('||') : '';
+        return check(groups);
+      }
+      if (cond.field === 'status') {
+        const active = isActive(user);
+        // interpret vals
+        if (vals.length === 0) return false;
+        return vals.some(v => (v === 'activo' || v === 'true' || v === '1') ? active : (v === 'inactivo' || v === 'false' || v === '0') ? !active : false);
+      }
+      if (cond.field === 'keywords') {
+        const hay = ((user.firstname || '') + ' ' + (user.lastname || '') + ' ' + (user.email || '') + ' ' + (user.username || '')).toLowerCase();
+        return vals.some(v => hay.includes(v));
+      }
+      return true;
+    };
+
+    return base.filter((u) => {
+      const results = appliedFilters.map(f => matchCondition(u, f));
+      if (joinType === 'all') return results.every(Boolean);
+      return results.some(Boolean);
+    });
+  }, [users, query, letterFilter, appliedFilters, joinType]);
 
   const formatLastAccess = (u) => {
     if (!u) return '-';
@@ -113,9 +242,37 @@ export default function EnrolledUsersView({ course, onClose }) {
     return labels.length ? labels.join(', ') : '-';
   };
 
+  // Filter handlers for FiltersPanel
+  const addCondition = () => {
+    const id = String(Date.now()) + Math.floor(Math.random() * 1000);
+    setFilters((s) => [...s, { id, field: '', operator: 'contains', value: '' }]);
+  };
+
+  const updateCondition = (id, changed) => {
+    setFilters((s) => s.map(f => (f.id === id ? changed : f)));
+  };
+
+  const removeCondition = (id) => {
+    setFilters((s) => s.filter(f => f.id !== id));
+  };
+
+  const applyFiltersHandler = () => {
+    // copy current filters into appliedFilters (we'll use these in the memo)
+    setAppliedFilters(filters.filter(f => f.field));
+  };
+
+  const clearFiltersHandler = () => {
+    setFilters([]);
+    setAppliedFilters([]);
+  };
+
+  const onJoinChange = (type) => {
+    setJoinType(type);
+  };
+
   return (
     <div style={{ width: '100%', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }} className="users-enrolled-panel">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 40, marginBottom: 10 }}>
+  <div style={{ display: 'flex', alignItems: 'center', gap: 40, marginBottom: 10, paddingLeft: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#111', fontWeight: 700, fontSize: 20 }}>
               <span style={{ color: 'inherit' }}>Usuarios matriculados</span>
               <svg width="10" height="7" viewBox="0 0 14 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style={{ display: 'inline-block', verticalAlign: 'middle', alignSelf: 'center' }}>
@@ -132,29 +289,19 @@ export default function EnrolledUsersView({ course, onClose }) {
             </button>
           </div>
 
-      <div className="moodle-filter" style={{ marginBottom: 8 }}>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <div style={{ display: 'flex', gap: 6 }}>
-            {letters.map((L) => (
-              <button
-                key={L}
-                className={`action-pill ${letterFilter === L ? 'active' : ''}`}
-                onClick={() => setLetterFilter(L)}
-                style={{ padding: '6px 8px', fontSize: 12 }}
-              >
-                {L}
-              </button>
-            ))}
-          </div>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
-            <input className="moodle-search-input" placeholder="Buscar usuarios" value={query} onChange={(e) => setQuery(e.target.value)} />
-            <button className="btn-moodle" onClick={() => setQuery('')}>Limpiar</button>
-            {/* Botón 'Volver/Cerrar' eliminado para seguir el flujo de Moodle/Zajuna (vista propia de página) */}
-          </div>
-        </div>
-      </div>
+  <FiltersPanel
+        filters={filters}
+        onAdd={addCondition}
+        onChange={(id, changed) => updateCondition(id, changed)}
+        onRemove={removeCondition}
+        onApply={applyFiltersHandler}
+        onClear={clearFiltersHandler}
+        joinType={joinType}
+        onJoinChange={onJoinChange}
+    filterTypes={dynamicFilterTypes}
+      />
 
-  <div style={{ background: '#fff', borderRadius: 6, padding: 12, flex: 1, overflow: 'auto' }}>
+  <div style={{ background: '#fff', borderRadius: 6, flex: 1, overflow: 'auto' }}>
         {loading ? (
           <div style={{ padding: 18, textAlign: 'center' }}><CircularProgress /></div>
         ) : error ? (

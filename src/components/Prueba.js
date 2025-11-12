@@ -65,3 +65,26 @@ let inicio_grupo;
 let fin_grupo;
 let calificacion;
 let comentarios;
+
+
+let actividadesCompletadas;let tiempoInvertido;
+let fechaUltimaActividad; let proximoVencimiento;
+let recursosDescargados; let interaccionesForo;
+let certificadosObtenidos; let feedbackInstructor;
+let historialAcceso; let logrosDesbloqueados;
+let nivelParticipacion; let contribucionesComunidad;
+let proyectosRealizados; let evaluacionesPendientes;
+let sesionesEnVivo; let materialesAdicionales; let tutoriasSolicitadas;
+let actividadesCompletadas2; let tiempoInvertido2;
+let fechaUltimaActividad2; let proximoVencimiento2;
+let recursosDescargados2; let interaccionesForo2;
+let certificadosObtenidos2; let feedbackInstructor2;
+let historialAcceso2; let logrosDesbloqueados2;
+let nivelParticipacion2; let contribucionesComunidad2; let proyectosRealizados2; let evaluacionesPendientes2; let sesionesEnVivo2;
+let materialesAdicionales2; let tutoriasSolicitadas2; let actividadesCompletadas3; let tiempoInvertido3; 
+let novedades; let anuncios; let eventosProximos; let tareasPendientes;
+let mensajes; let recordatorios; let recursosRecomendados; let encuestas;
+let actividadesCompletadas4; let tiempoInvertido4; let fechaUltimaActividad4; let proximoVencimiento4;
+let recursosDescargados4; let interaccionesForo4; let certificadosObtenidos4; let feedbackInstructor4; let historialAcceso4;
+let logrosDesbloqueados4; let nivelParticipacion4; let contribucionesComunidad4; let proyectosRealizados4;
+let evaluacionesPendientes4; let sesionesEnVivo4; let materialesAdicionales4; let tutoriasSolicitadas4;
