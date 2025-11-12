@@ -88,3 +88,12 @@ let actividadesCompletadas4; let tiempoInvertido4; let fechaUltimaActividad4; le
 let recursosDescargados4; let interaccionesForo4; let certificadosObtenidos4; let feedbackInstructor4; let historialAcceso4;
 let logrosDesbloqueados4; let nivelParticipacion4; let contribucionesComunidad4; let proyectosRealizados4;
 let evaluacionesPendientes4; let sesionesEnVivo4; let materialesAdicionales4; let tutoriasSolicitadas4;
+let actividadesCompletadas5; let tiempoInvertido5; let fechaUltimaActividad5; let proximoVencimiento5;
+let recursosDescargados5; let interaccionesForo5; let certificadosObtenidos5; let feedbackInstructor5;
+let historialAcceso5; let logrosDesbloqueados5; let nivelParticipacion5; let contribucionesComunidad5;
+let proyectosRealizados5; let evaluacionesPendientes5; let sesionesEnVivo5; let materialesAdicionales5;
+let proyectosRealizados6; let evaluacionesPendientes6; let sesionesEnVivo6; let materialesAdicionales6; let tutoriasSolicitadas6;
+let actividadesCompletadas6; let tiempoInvertido6; let fechaUltimaActividad6; let proximoVencimiento6;
+let recursosDescargados6; let interaccionesForo6; let certificadosObtenidos6; let feedbackInstructor6;
+let historialAcceso6; let logrosDesbloqueados6; let nivelParticipacion6; let contribucionesComunidad6;
+let proyectosRealizados7; let evaluacionesPendientes7; let sesionesEnVivo7;

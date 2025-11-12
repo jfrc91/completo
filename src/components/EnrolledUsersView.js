@@ -122,6 +122,16 @@ export default function EnrolledUsersView({ course, onClose }) {
     });
   }, [users, filterTypes]);
 
+  // Ensure there is one editable filter row when the view opens so the user
+  // can immediately select a type. Add only if there are no filters yet.
+  useEffect(() => {
+    if ((!filters || filters.length === 0) && dynamicFilterTypes && dynamicFilterTypes.length) {
+      const id = `f-${Date.now()}`;
+      setFilters([{ id, field: '', operator: 'contains', value: '' }]);
+    }
+    // only run when dynamicFilterTypes becomes available or filters change
+  }, [dynamicFilterTypes]);
+
   const filtered = useMemo(() => {
     // Apply base filters (letter + quick query)
     const base = users.filter((u) => {

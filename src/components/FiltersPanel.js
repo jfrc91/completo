@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
 // Small, self-contained FiltersPanel component for EnrolledUsersView.
 // Props:
@@ -14,6 +14,212 @@ import React from 'react';
 export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApply, onClear, joinType, onJoinChange, filterTypes = [] }) {
   // helper to find filterType metadata
   const findType = (name) => filterTypes.find(t => t.name === name) || null;
+
+  // Small combobox component: controlled input with dropdown suggestions.
+  function Combobox({ id, value, onChange, options = [], placeholder }) {
+    const [query, setQuery] = useState('');
+    const [open, setOpen] = useState(false);
+    const [highlight, setHighlight] = useState(0);
+    const wrapperRef = useRef(null);
+
+    // Keep query in sync with external value (show title when value set)
+    useEffect(() => {
+      const selected = options.find(o => o.value === value);
+      setQuery(selected ? selected.title : '');
+    }, [value, options]);
+
+    // Close on outside click
+    useEffect(() => {
+      function onDocClick(e) {
+        if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+          setOpen(false);
+        }
+      }
+      document.addEventListener('click', onDocClick);
+      return () => document.removeEventListener('click', onDocClick);
+    }, []);
+
+    const filtered = options.filter(o => {
+      if (!query) return true;
+      return (o.title || '').toLowerCase().includes(query.toLowerCase()) || (o.value || '').toLowerCase().includes(query.toLowerCase());
+    });
+
+    function selectOption(opt) {
+      onChange(opt.value);
+      setQuery(opt.title);
+      setOpen(false);
+    }
+
+    function onInputKeyDown(e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setOpen(true);
+        setHighlight(h => Math.min(h + 1, Math.max(0, filtered.length - 1)));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setOpen(true);
+        setHighlight(h => Math.max(h - 1, 0));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (open && filtered[highlight]) {
+          selectOption(filtered[highlight]);
+        }
+      } else if (e.key === 'Escape') {
+        setOpen(false);
+      }
+    }
+
+    return (
+      <div className="combobox" ref={wrapperRef} style={{ position: 'relative' }}>
+        <input
+          id={id}
+          className="moodle-input combobox-input"
+          value={query}
+          placeholder={placeholder}
+          onChange={(e) => { setQuery(e.target.value); setOpen(true); setHighlight(0); }}
+          onKeyDown={onInputKeyDown}
+          onFocus={() => setOpen(true)}
+          autoComplete="off"
+          aria-expanded={open}
+          aria-haspopup="listbox"
+        />
+        {open && (
+          <ul role="listbox" className="combobox-list" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {filtered && filtered.length ? (
+              filtered.map((opt, idx) => (
+                <li
+                  role="option"
+                  aria-selected={value === opt.value}
+                  key={opt.value}
+                  className={`combobox-item ${idx === highlight ? 'highlight' : ''}`}
+                  onMouseEnter={() => setHighlight(idx)}
+                  onMouseDown={(e) => { e.preventDefault(); selectOption(opt); }}
+                  style={{ padding: '8px 12px', cursor: 'pointer' }}
+                >
+                  {opt.title}
+                </li>
+              ))
+            ) : (
+              <li className="combobox-noresults" style={{ padding: '8px 12px', color: '#666' }}>No hay sugerencias</li>
+            )}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
+  // Multi-select combobox: allows typing to filter, selecting items adds them to the array
+  function MultiCombobox({ id, value = [], onChange, options = [], placeholder }) {
+    const [query, setQuery] = useState('');
+    const [open, setOpen] = useState(false);
+    const [highlight, setHighlight] = useState(0);
+    const wrapperRef = useRef(null);
+
+    useEffect(() => {
+      // clear query when value changes externally
+      setQuery('');
+    }, [value]);
+
+    useEffect(() => {
+      function onDocClick(e) {
+        if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+          setOpen(false);
+        }
+      }
+      document.addEventListener('click', onDocClick);
+      return () => document.removeEventListener('click', onDocClick);
+    }, []);
+
+    const filtered = options.filter(o => {
+      // exclude already selected
+      if (Array.isArray(value) && value.indexOf(o.value) !== -1) return false;
+      if (!query) return true;
+      return (o.title || '').toLowerCase().includes(query.toLowerCase()) || (o.value || '').toLowerCase().includes(query.toLowerCase());
+    });
+
+    function addOption(opt) {
+      const next = Array.isArray(value) ? [...value, opt.value] : [opt.value];
+      onChange(next);
+      setQuery('');
+      setOpen(false);
+    }
+
+    function removeOption(val) {
+      const next = (Array.isArray(value) ? value : []).filter(x => x !== val);
+      onChange(next);
+    }
+
+    function onInputKeyDown(e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setOpen(true);
+        setHighlight(h => Math.min(h + 1, Math.max(0, filtered.length - 1)));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setOpen(true);
+        setHighlight(h => Math.max(h - 1, 0));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (open && filtered[highlight]) {
+          addOption(filtered[highlight]);
+        }
+      } else if (e.key === 'Escape') {
+        setOpen(false);
+      }
+    }
+
+    return (
+      <div className="combobox multi" ref={wrapperRef} style={{ position: 'relative' }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          {(Array.isArray(value) ? value : []).map((val) => {
+            const title = (options.find(o => o.value === val) || {}).title || val;
+            return (
+              <div key={val} className="chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 8, background: '#fff', border: '1px solid #e6e6e6' }}>
+                <span style={{ fontSize: 13 }}>{title}</span>
+                <button type="button" className="chip-close" onClick={() => removeOption(val)} aria-label={`Quitar ${title}`} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}>×</button>
+              </div>
+            );
+          })}
+
+          <input
+            id={id}
+            className="moodle-input combobox-input"
+            value={query}
+            placeholder={placeholder}
+            onChange={(e) => { setQuery(e.target.value); setOpen(true); setHighlight(0); }}
+            onKeyDown={onInputKeyDown}
+            onFocus={() => setOpen(true)}
+            autoComplete="off"
+            aria-expanded={open}
+            aria-haspopup="listbox"
+            style={{ minWidth: 120, flex: '1 1 auto' }}
+          />
+        </div>
+
+        {open && (
+          <ul role="listbox" className="combobox-list" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {filtered && filtered.length ? (
+              filtered.map((opt, idx) => (
+                <li
+                  role="option"
+                  aria-selected={false}
+                  key={opt.value}
+                  className={`combobox-item ${idx === highlight ? 'highlight' : ''}`}
+                  onMouseEnter={() => setHighlight(idx)}
+                  onMouseDown={(e) => { e.preventDefault(); addOption(opt); }}
+                  style={{ padding: '8px 12px', cursor: 'pointer' }}
+                >
+                  {opt.title}
+                </li>
+              ))
+            ) : (
+              <li className="combobox-noresults" style={{ padding: '8px 12px', color: '#666' }}>No hay sugerencias</li>
+            )}
+          </ul>
+        )}
+      </div>
+    );
+  }
   
   // compute which filter types are already used (selected) in other rows
   const usedTypes = (filters || []).map(f => f.field).filter(Boolean);
@@ -21,28 +227,7 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
 
   return (
     <div id="core-filter" className="filter-group my-2 p-2 bg-light border-radius border filters-panel" data-filterverb={joinType === 'all' ? 2 : 1} style={{ position: 'relative' }}>
-      <div className="filter-controls" style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <label htmlFor="core-filter-jointype" className="my-0" aria-hidden="true">Coincidir</label>
-          <div className="select-wrapper">
-            <select className="moodle-select" data-filterfield="join" id="core-filter-jointype" aria-label="Cómo se deben combinar varios filtros" value={joinType === 'all' ? '2' : '1'} onChange={(e) => onJoinChange && onJoinChange(e.target.value === '2' ? 'all' : 'any')}>
-              <option value="0">Ninguno</option>
-              <option value="1">Cualquiera</option>
-              <option value="2">Todos</option>
-            </select>
-          </div>
-
-          <div className="select-wrapper">
-            <select className="moodle-select" defaultValue="" aria-label="Seleccionar tipo de filtro">
-              <option value="">Seleccionar</option>
-            </select>
-          </div>
-        </div>
-
-        <button className="filter-close" aria-label="Cerrar filtros" type="button" onClick={() => { /* noop: visual only here */ }} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>
-          <span style={{ display: 'inline-flex', width: 28, height: 28, borderRadius: 999, background: '#111', color: '#fff', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>✕</span>
-        </button>
-      </div>
+      {/* Header removed: only functional filter rows are shown below */}
 
       <div data-filterregion="filters" style={{ marginTop: 10 }}>
   {filters && filters.length ? filters.map((f, idx) => (
@@ -74,7 +259,7 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
                       onChange={(e) => onChange(f.id, { ...f, field: e.target.value })}
                       disabled={!!f.field}
                     >
-                      <option value="">Palabra clave</option>
+                      <option value="">Seleccionar</option>
                       {filterTypes
                         .filter(ft => ft.name === f.field || !usedTypes.includes(ft.name))
                         .map(ft => (<option key={ft.name} value={ft.name}>{ft.title}</option>))}
@@ -85,48 +270,54 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
                 <div className="filter-control input" style={{ flex: 1 }}>
                   {(() => {
                     const meta = findType(f.field);
+                    // Do not show any input when no type is selected
                     if (!meta) {
-                      // fallback: simple input
-                      return <input className="moodle-input" value={f.value || ''} onChange={(e) => onChange(f.id, { ...f, value: e.target.value })} placeholder="Escriba..." />;
+                      return null;
                     }
 
-                    if (meta.allowMultiple) {
-                      // show native multiple select (fallback) and chips view
+                    // Determine placeholder: 'Escriba...' for keywords, otherwise
+                    // 'Escriba o seleccione...' as requested.
+                    const placeholder = (meta && meta.name === 'keywords') ? 'Escriba...' : 'Escriba o seleccione...';
+
+                    // If the type allows free text (custom) or has no predefined values
+                    // (e.g. 'keywords' / Palabra clave) show a text input.
+                    if (meta.allowCustom || !(meta.values && meta.values.length)) {
+                      return <input className="moodle-input" value={f.value || ''} onChange={(e) => onChange(f.id, { ...f, value: e.target.value })} placeholder={placeholder} />;
+                    }
+
+                    // Multiple-choice lists (with values) should render a multi-select + chips
+                    if (meta.allowMultiple && meta.values && meta.values.length) {
+                      // Use the MultiCombobox so users can type to filter and add multiple values (chips)
+                      const optsMulti = meta.values.map(v => ({ value: v.value, title: v.title }));
                       return (
-                        <>
-                          <select multiple className="moodle-select" value={Array.isArray(f.value) ? f.value : []} onChange={(e) => {
-                            const vals = Array.from(e.target.selectedOptions).map(o => o.value);
-                            onChange(f.id, { ...f, value: vals });
-                          }}>
-                            {meta.values.map(v => <option key={v.value} value={v.value}>{v.title}</option>)}
-                          </select>
-                          <div className="chips" aria-hidden style={{ marginLeft: 8 }}>
-                            {(Array.isArray(f.value) ? f.value : []).map((val) => {
-                              const title = (meta.values.find(v => v.value === val) || {}).title || val;
-                              return (
-                                <div key={val} className="chip">{title} <button type="button" className="chip-close" onClick={() => {
-                                  const vals = (Array.isArray(f.value) ? f.value : []).filter(x => x !== val);
-                                  onChange(f.id, { ...f, value: vals });
-                                }} aria-label={`Quitar ${title}`}>&times;</button></div>
-                              );
-                            })}
-                          </div>
-                        </>
+                        <MultiCombobox
+                          id={`core-filter_row-value-${f.id}`}
+                          value={Array.isArray(f.value) ? f.value : []}
+                          onChange={(vals) => onChange(f.id, { ...f, value: vals })}
+                          options={optsMulti}
+                          placeholder={placeholder}
+                        />
                       );
                     }
 
-                    // single select with provided values
+                    // Single select with provided values
                     if (meta.values && meta.values.length) {
+                      // Render our custom Combobox for single-choice lists so the user
+                      // can type to filter and we can show "No hay sugerencias" when empty.
+                      const opts = meta.values.map(v => ({ value: v.value, title: v.title }));
                       return (
-                        <select className="moodle-select" value={f.value || ''} onChange={(e) => onChange(f.id, { ...f, value: e.target.value })}>
-                          <option value="">Seleccionar</option>
-                          {meta.values.map(v => <option key={v.value} value={v.value}>{v.title}</option>)}
-                        </select>
+                        <Combobox
+                          id={`core-filter_row-value-${f.id}`}
+                          value={f.value || ''}
+                          onChange={(val) => onChange(f.id, { ...f, value: val })}
+                          options={opts}
+                          placeholder={placeholder}
+                        />
                       );
                     }
 
-                    // fallback text input
-                    return <input className="moodle-input" value={f.value || ''} onChange={(e) => onChange(f.id, { ...f, value: e.target.value })} placeholder={meta.title || 'Escriba...'} />;
+                    // Fallback: show a text input
+                    return <input className="moodle-input" value={f.value || ''} onChange={(e) => onChange(f.id, { ...f, value: e.target.value })} placeholder={placeholder} />;
                   })()}
                 </div>
 

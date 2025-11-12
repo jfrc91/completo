@@ -1558,7 +1558,7 @@ html,body,#root {
 
 /* Filters panel visual adjustments to match Moodle reference */
 .filters-panel {
-  background: #fff !important;
+  background: #f6f8f9  !important; /* panel general: gris claro */
   border: 1px solid #e6e6e6 !important;
   border-radius: 8px !important;
   padding: 10px !important;
@@ -1574,13 +1574,15 @@ html,body,#root {
 }
 .filters-panel .select-wrapper { display: inline-block; }
 .filters-panel .moodle-select {
-  border-radius: 18px !important;
+  border-radius: 6px !important; /* ligeramente redondeado (antes pill) */
   padding: 6px 12px !important;
-  min-width: 120px !important;
+  /* Force a constant width by default so option content doesn't expand the control */
+  width: 120px !important;
+  max-width: 120px !important;
   height: 34px !important;
 }
 .filters-panel .filter-close { position: relative; }
-.filters-panel .filter-close span { box-shadow: 0 1px 0 rgba(0,0,0,0.08); }
+.filters-panel .filter-close span { box-shadow: none !important; }
 .filters-panel [data-filterregion="actions"] {
   background: transparent;
   padding: 8px 6px 0 6px;
@@ -1609,50 +1611,177 @@ html,body,#root {
 /* Enhanced filter-row styles to match the Moodle selector in the reference image */
 .filters-panel .filter-row {
   display: flex;
-  align-items: center;
+  align-items: center; /* keep controls vertically centered */
   gap: 12px;
-  padding: 10px 12px;
+  /* increase vertical padding so the row appears taller while keeping control heights fixed */
+  padding: 18px 12px;
   border-radius: 6px;
   background: #fff;
-  border: 1px solid #e9e9e9;
+  /* subtle separating line so the white row reads distinct from the grey panel */
+  border: 1px solid rgba(0,0,0,0.04) !important; /* very subtle, keeps the row looking white */
+  box-shadow: none !important; /* no inner shadow, keep the row visually flat */
+  background-clip: padding-box !important; /* avoid antialiasing artifacts at rounded corners */
+  isolation: isolate !important; /* prevent blending with ancestors */
+  min-height: 64px; /* taller rows while inputs/selects remain 36px */
 }
 .filters-panel .filter-label {
-  font-size: 13px;
-  color: #333;
+  font-size: 16px; /* aumentado para dar más énfasis a la etiqueta 'Coincidir' */
+  color: #000; /* letra negra */
   min-width: 80px;
   margin-right: 6px;
+  font-weight: 400; /* normal, no negrita */
 }
 .filters-panel .filter-control { display: inline-flex; align-items: center; }
 
-.filters-panel .moodle-select.small { min-width: 120px; height: 36px; border-radius: 8px; padding: 6px 34px 6px 12px; }
-.filters-panel .moodle-select.large { min-width: 420px; height: 36px; border-radius: 8px; padding: 6px 34px 6px 12px; }
-.filters-panel .moodle-select { border: 1px solid var(--moodle-border,#cfd8dc); background: #f6f8f9; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); font-size: 14px; }
+/* Make the value column flexible and ensure inputs/selects used for the
+   filter value occupy the same width as the 'Escriba...' input. This will
+   keep visual parity between the free-text input and the selects that show
+   the placeholder 'Escriba o seleccione...'. */
+.filters-panel .filter-control.input {
+  flex: 1 1 auto; /* allow this column to take remaining horizontal space */
+  min-width: 0;   /* allow children to shrink if necessary */
+  /* Prevent controls from growing too wide on large screens */
+  max-width: 210px; /* reduced to half per UX request */
+}
+.filters-panel .filter-control.input .moodle-input,
+.filters-panel .filter-control.input .moodle-search-input,
+.filters-panel .filter-control.input .moodle-select {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+/* Ensure the small/large helpers don't force a different width inside the value column */
+.filters-panel .filter-control.input .moodle-select.small,
+.filters-panel .filter-control.input .moodle-select.large {
+  width: 100% !important;
+}
+
+/* Responsive: on small viewports allow the value column to stretch to fit
+   the container so controls remain usable (stacking behaviour handled by
+   existing responsive rules). */
+@media (max-width: 768px) {
+  .filters-panel .filter-control.input {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+}
+
+.filters-panel .moodle-select.small { width: 120px !important; max-width: 120px !important; height: 36px !important; border-radius: 8px; padding: 6px 34px 6px 12px; box-sizing: border-box; }
+.filters-panel .moodle-select.large { width: 420px !important; max-width: 420px !important; height: 36px !important; border-radius: 8px; padding: 6px 34px 6px 12px; box-sizing: border-box; }
+.filters-panel .moodle-select { 
+  /* base appearance: keep existing size but with a subtle rounded corner */
+  border: 1px solid var(--moodle-border,#cfd8dc) !important; /* neutral thin border */
+  background: #fff !important;
+  box-shadow: none !important;
+  font-size: 14px;
+  background-clip: padding-box !important;
+  border-radius: 8px !important; /* forma ligeramente redondeada */
+}
+
+/* Make the shape of filters-panel selects match the categories select visual style
+   without changing their size: rounded pill corners and a green focus/active state. */
+.filters-panel .moodle-select {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.filters-panel .moodle-select:focus,
+.filters-panel .moodle-select:active {
+  outline: none !important;
+  /* Visual match: keep the control size stable but show a green border & halo similar to categories */
+  border-color: var(--moodle-green) !important;
+  /* outer halo to match the screenshot (subtle, non-shifting) */
+  box-shadow: none !important;
+}
+
+/* For keyboard/hover affordance keep a visible green ring on focus-within of the select wrapper */
+.filters-panel .select-wrapper:focus-within {
+  box-shadow: none !important;
+  border-radius: 16px;
+}
 
 /* select wrap arrow (safe cross-browser) */
 .filters-panel .select-wrap { position: relative; display: inline-block; }
 .filters-panel .select-wrap::after {
   content: '';
   position: absolute;
-  right: 10px;
+  right: 14px; /* ajuste para centrar visualmente respecto al padding */
   top: 50%;
   transform: translateY(-50%);
   width: 0; height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 7px solid #6b6f73;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid #333; /* flecha más fina/oscura como en la imagen */
   pointer-events: none;
 }
 
-.filters-panel .moodle-input { height: 36px; border: 1px solid var(--moodle-border,#cfd8dc); padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+.filters-panel .moodle-input { height: 36px !important; border: 1px solid var(--moodle-border,#cfd8dc); padding: 8px 12px; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+
+/* Inputs inside the filters panel: text and caret should be green on focus
+   so typed text matches the green intensity requested by the design. */
+.filters-panel input:focus,
+.filters-panel textarea:focus,
+.filters-panel .moodle-input:focus,
+.filters-panel .moodle-search-input:focus,
+.filters-panel .moodle-select:focus {
+  /* Match the active/green outline used in the "Crear nueva categoría" view.
+     Keep the typed text/caret dark and only change the outer border/halo. */
+  color: #333333 !important;
+  caret-color: #333333 !important;
+  -webkit-text-fill-color: #333333 !important;
+  outline: none !important;
+  /* Slightly stronger border + outer halo to visually match the category inputs */
+  border: 2px solid var(--moodle-green) !important;
+  box-shadow: none !important;
+}
+
+/* Keep the placeholder color neutral when the input is focused (so "Escriba..."
+   remains gray while typed text becomes green). Browsers show the placeholder
+   even on focus when the field is empty, so we must explicitly override it. */
+.filters-panel input:focus::placeholder,
+.filters-panel textarea:focus::placeholder,
+.filters-panel .moodle-input:focus::placeholder,
+.filters-panel .moodle-search-input:focus::placeholder {
+  color: rgba(0,0,0,0.45) !important; /* subtle gray placeholder on focus */
+  opacity: 1 !important; /* ensure visibility in all browsers */
+}
+
+/* Vendor fallbacks for older browsers */
+.filters-panel input:focus::-webkit-input-placeholder,
+.filters-panel textarea:focus::-webkit-input-placeholder,
+.filters-panel .moodle-input:focus::-webkit-input-placeholder,
+.filters-panel .moodle-search-input:focus::-webkit-input-placeholder {
+  color: rgba(0,0,0,0.45) !important;
+}
+.filters-panel input:focus::-moz-placeholder,
+.filters-panel textarea:focus::-moz-placeholder,
+.filters-panel .moodle-input:focus::-moz-placeholder,
+.filters-panel .moodle-search-input:focus::-moz-placeholder {
+  color: rgba(0,0,0,0.45) !important;
+}
+.filters-panel input:focus:-ms-input-placeholder,
+.filters-panel textarea:focus:-ms-input-placeholder,
+.filters-panel .moodle-input:focus:-ms-input-placeholder,
+.filters-panel .moodle-search-input:focus:-ms-input-placeholder {
+  color: rgba(0,0,0,0.45) !important;
+}
 
 .filters-panel .chips { display:flex; gap:8px; align-items:center; margin-left: 8px; }
 .filters-panel .chip { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:8px; background: #fff; border:2px solid #5bb84a; color: #0c3b0b; font-size:13px; }
 .filters-panel .chip-close { background: transparent; border: none; color: #0c3b0b; font-weight:700; cursor:pointer; padding: 0 4px; }
 
-.filters-panel .filters-remove { margin-left: 8px; width: 28px; height: 28px; border-radius: 50%; background: #111; color: #fff; border: none; display:inline-flex; align-items:center; justify-content:center; cursor: pointer; }
+.filters-panel .filters-remove { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: #111; color: #fff; border: none; display:inline-flex; align-items:center; justify-content:center; cursor: pointer; }
 
 /* action buttons spacing */
 .filters-panel [data-filterregion="actions"] { margin-top: 12px; }
+
+/* Combobox styles for filters-panel: input + dropdown suggestions */
+.filters-panel .combobox { width: 100%; }
+.filters-panel .combobox-input { width: 100%; height: 36px; padding: 8px 12px; border: 1px solid var(--moodle-border,#cfd8dc); border-radius: 6px; font-size: 14px; box-sizing: border-box; background: #fff; }
+.filters-panel .combobox-input:focus { border: 2px solid var(--moodle-green) !important; box-shadow: none !important; outline: none; }
+.filters-panel .combobox-list { position: absolute; left: 0; right: 0; background: #fff; border: 1px solid #e6e6e6; border-radius: 6px; margin-top: 6px; max-height: 220px; overflow: auto; z-index: 240; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+.filters-panel .combobox-item { padding: 8px 12px; cursor: pointer; }
+.filters-panel .combobox-item:hover, .filters-panel .combobox-item.highlight { background: #f5f7f6; }
+.filters-panel .combobox-noresults { padding: 8px 12px; color: #666; }
 
 
 
@@ -2113,8 +2242,10 @@ html,body,#root {
   align-items: center;
   padding: 8px;
   border-radius: 6px;
-  background: #fafafa;
-  border: 1px solid #eee;
+  background: #fff; /* make the row pure white to match page background */
+  border: 1px solid rgba(0,0,0,0.04); /* subtle border to delimit the row */
+  box-shadow: none;
+  background-clip: padding-box;
 }
 .filters-panel .action-pill {
   background: none;
@@ -2125,9 +2256,26 @@ html,body,#root {
 }
 .filters-panel .moodle-select {
   min-width: 160px;
+  /* show select text in a muted gray (like the input before activation) */
+  color: rgba(0,0,0,0.6) !important;
+}
+.filters-panel .moodle-input,
+.filters-panel input,
+.filters-panel textarea {
+  color: #000 !important; /* typed input text remains black */
 }
 .filters-panel .moodle-search-input {
   min-width: 220px;
+}
+
+/* Disabled appearance for selects inside the filters panel to look "blocked" */
+.filters-panel .moodle-select:disabled,
+.filters-panel .moodle-select[disabled] {
+  background: #efefef !important;
+  color: rgba(0,0,0,0.5) !important;
+  border-color: #e6e6e6 !important;
+  cursor: not-allowed !important;
+  opacity: 0.95 !important;
 }
 
 /* Search results boxed list to mimic the courses-list white box */
