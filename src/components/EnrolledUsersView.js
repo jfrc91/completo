@@ -312,16 +312,19 @@ export default function EnrolledUsersView({ course, onClose }) {
       return true;
     };
 
-    // Determine effective join mode. If every applied filter row has the same
-    // per-row join value, use that as the mode. Otherwise fall back to the
-    // global `joinType` (or 'any' by default).
+    // Determine effective join mode.
+    // Prefer the global `joinType` (set by header) so the header controls the
+    // logical combination of the applied filters. Fall back to per-row join
+    // when global joinType is not provided.
     const effectiveJoin = (() => {
       if (!appliedFilters || appliedFilters.length === 0) return 'any';
+      if (joinType) return joinType; // 'all'|'any'|'none'
+      // legacy: derive from per-row join values if global not present
       const first = appliedFilters[0].join ?? '1';
       const allSame = appliedFilters.every(f => (f.join ?? '1') === first);
       const map = (v) => (v === '2' ? 'all' : (v === '0' ? 'none' : 'any'));
       if (allSame) return map(first);
-      return joinType || 'any';
+      return 'any';
     })();
 
     return base.filter((u) => {

@@ -331,15 +331,75 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
   
   // compute which filter types are already used (selected) in other rows
   const usedTypes = (filters || []).map(f => f.field).filter(Boolean);
+  // Map the external joinType prop ('all'|'any'|'none') to the select values used in the UI
+  const headerJoinValue = (joinType === 'all') ? '2' : (joinType === 'any') ? '1' : (joinType === 'none') ? '0' : '2';
+
+  function handleHeaderJoinChange(e) {
+    const v = String(e.target.value);
+    const mapped = v === '2' ? 'all' : (v === '1' ? 'any' : 'none');
+    onJoinChange && onJoinChange(mapped);
+  }
+
+  // Show the header only when the user has clicked "Añadir condición". It will
+  // be hidden again if all filters are removed.
+  const [headerVisible, setHeaderVisible] = useState(false);
+
+  // Keep a local header select value so the connector updates immediately
+  // (stores the select raw value: '2'|'1'|'0'). Initialize from the prop-derived value.
+  const [headerJoinLocal, setHeaderJoinLocal] = useState(headerJoinValue);
+  useEffect(() => { setHeaderJoinLocal(headerJoinValue); }, [headerJoinValue]);
+
+  function handleAddClick(e) {
+    // mark header visible before adding the row so the UI updates immediately
+    // and ensure the header select defaults to 'Todos' when it appears.
+    setHeaderJoinLocal('2');
+    onJoinChange && onJoinChange('all');
+    setHeaderVisible(true);
+    if (onAdd) onAdd(e);
+  }
+
+  function handleHeaderSelectChange(e) {
+    const v = String(e.target.value);
+    setHeaderJoinLocal(v);
+    const mapped = v === '2' ? 'all' : (v === '1' ? 'any' : 'none');
+    onJoinChange && onJoinChange(mapped);
+  }
+
+  // If header is visible but there is only one (or zero) filter row, hide
+  // the header again. The header should only be shown when there are at
+  // least two rows to combine.
+  useEffect(() => {
+    if (headerVisible && (!filters || filters.length <= 1)) {
+      setHeaderVisible(false);
+    }
+  }, [filters, headerVisible]);
   
 
   return (
     <div id="core-filter" className="filter-group my-2 p-2 bg-light border-radius border filters-panel" data-filterverb={joinType === 'all' ? 2 : 1} style={{ position: 'relative' }}>
       {/* Header removed: only functional filter rows are shown below */}
 
-      <div data-filterregion="filters" style={{ marginTop: 10 }}>
+      {/* Header: show global join selector only when at least one condition exists */}
+      {headerVisible ? (
+        <div className="filters-header" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', marginBottom: 8 }}>
+          <div style={{ minWidth: 80, fontSize: 16, color: '#333' }}>Coincidir</div>
+          <div className="filter-control">
+            <div className="select-wrap select-wrapper">
+              <select className="moodle-select small" value={headerJoinLocal} onChange={handleHeaderSelectChange} aria-label="Coincidir">
+                <option value="2">Todos</option>
+                <option value="1">Cualquiera</option>
+                <option value="0">Ninguno</option>
+              </select>
+            </div>
+          </div>
+          <div style={{ marginLeft: 8, fontSize: 16 }}>de los siguientes:</div>
+        </div>
+      ) : null}
+
+    <div data-filterregion="filters" style={{ marginTop: 10 }}>
   {filters && filters.length ? filters.map((f, idx) => (
-          <div data-filterregion="filter" data-filter-type={f.field} key={f.id} style={{ marginBottom: 8 }}>
+          <React.Fragment key={f.id}>
+          <div data-filterregion="filter" data-filter-type={f.field} style={{ marginBottom: 8 }}>
             <fieldset>
               <legend className="sr-only">Filtro {idx + 1}</legend>
               <div className="filter-row" style={{ alignItems: 'center' }}>
@@ -492,11 +552,17 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
 
             </fieldset>
           </div>
+          {headerVisible && (headerJoinLocal ? (headerJoinLocal === '1' ? 'O' : 'Y') : 'Y') && idx < filters.length - 1 ? (
+            <div className="filters-connector" style={{ display: 'flex', justifyContent: 'center', padding: '8px 0' }}>
+              <span className="connector-symbol" style={{ minWidth: 36, height: 28, borderRadius: 6, border: '1px solid #e6e6e6', background: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600 }}>{headerJoinLocal === '1' ? 'O' : 'Y'}</span>
+            </div>
+          ) : null}
+          </React.Fragment>
   )) : null}
       </div>
 
       <div className="d-flex" data-filterregion="actions" style={{ display: 'flex', alignItems: 'center', marginTop: 8 }}>
-        <button type="button" className="btn btn-link text-reset" data-filteraction="add" onClick={onAdd} disabled={(filters || []).length >= 5} title={(filters || []).length >= 5 ? 'Máximo 5 condiciones' : ''} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+  <button type="button" className="btn btn-link text-reset" data-filteraction="add" onClick={handleAddClick} disabled={(filters || []).length >= 5} title={(filters || []).length >= 5 ? 'Máximo 5 condiciones' : ''} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
           <span className="add-plus" style={{ fontSize: 22, lineHeight: 1, fontWeight: 700, display: 'inline-block' }}>+</span>
           <span className="add-text" style={{ fontSize: 13, lineHeight: 1, fontWeight: 400 }}>Añadir condición</span>
         </button>

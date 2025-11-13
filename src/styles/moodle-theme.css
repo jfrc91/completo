@@ -1898,6 +1898,25 @@ html,body,#root {
   font-weight: 600;
 }
 
+/* Connector between filter rows (logical operator) */
+.filters-panel .filters-connector {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+.filters-panel .filters-connector .connector-symbol {
+  min-width: 36px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid #e6e6e6;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: #333;
+}
+
 /* If the combobox is multi and wraps chips, keep the arrow visually aligned to the right
    by applying the same pseudo-element on the wrapper; already targeted by .combobox::after */
 
