@@ -1593,6 +1593,35 @@ html,body,#root {
   border-radius: 6px;
   background: transparent;
 }
+
+/* Make the 'Añadir condición' control look like a plain link and
+   only show underline on hover/focus. Target by data-filteraction to be
+   explicit and avoid affecting other .btn-link usages. */
+.filters-panel [data-filteraction="add"] {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: #333;
+  text-decoration: none; /* no underline by default on the container */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+/* Underline only the textual label on hover/focus; keep the '+' un-underlined */
+.filters-panel [data-filteraction="add"]:hover .add-text,
+.filters-panel [data-filteraction="add"]:focus .add-text {
+  text-decoration: underline;
+}
+.filters-panel [data-filteraction="add"] .add-plus {
+  text-decoration: none; /* ensure plus never underlines */
+}
+.filters-panel [data-filteraction="add"]:disabled .add-text,
+.filters-panel [data-filteraction="add"][disabled] .add-text {
+  text-decoration: none;
+  color: #8a8a8a; /* subdued when disabled */
+}
 .filters-panel .btn-secondary {
   background: #dcdcdc;
   color: #333;

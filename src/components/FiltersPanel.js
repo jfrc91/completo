@@ -497,8 +497,8 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
 
       <div className="d-flex" data-filterregion="actions" style={{ display: 'flex', alignItems: 'center', marginTop: 8 }}>
         <button type="button" className="btn btn-link text-reset" data-filteraction="add" onClick={onAdd} disabled={(filters || []).length >= 5} title={(filters || []).length >= 5 ? 'Máximo 5 condiciones' : ''} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 18, lineHeight: 1, display: 'inline-block' }}>+</span>
-          <span>Añadir condición</span>
+          <span className="add-plus" style={{ fontSize: 22, lineHeight: 1, fontWeight: 700, display: 'inline-block' }}>+</span>
+          <span className="add-text" style={{ fontSize: 13, lineHeight: 1, fontWeight: 400 }}>Añadir condición</span>
         </button>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
           <button data-filteraction="reset" type="button" className="btn btn-secondary" onClick={onClear}>Limpiar filtros</button>
