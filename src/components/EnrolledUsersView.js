@@ -8,6 +8,7 @@ export default function EnrolledUsersView({ course, onClose }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [users, setUsers] = useState([]);
+  const [courseDetail, setCourseDetail] = useState(null);
   const [query, setQuery] = useState('');
   const [letterFilter, setLetterFilter] = useState('');
   const [filters, setFilters] = useState([]);
@@ -36,6 +37,14 @@ export default function EnrolledUsersView({ course, onClose }) {
     console.debug('EnrolledUsersView: failed to serialize sample users', err);
   }
   setUsers(arr);
+      // additionally try to fetch course detail (to obtain enrolment methods etc.)
+      try {
+        const detail = await coursesService.getCourseDetail(course.id);
+        if (detail) setCourseDetail(detail);
+      } catch (err) {
+        // ignore silently, fallback will use enrolments found on users
+        console.debug('EnrolledUsersView: failed to load course detail', err);
+      }
       } catch (e) {
         console.error('Failed to load enrolled users', e);
         setError('No se pudieron cargar los usuarios matriculados');
@@ -107,20 +116,85 @@ export default function EnrolledUsersView({ course, onClose }) {
           else if (e.plugin) enrolmentsSet.add(e.plugin);
         });
       }
+      // new: some backends return aggregated enrol methods as `enrol_methods`
+      if (Array.isArray(u.enrol_methods)) {
+        u.enrol_methods.forEach((m) => {
+          if (!m) return;
+          enrolmentsSet.add(m);
+        });
+      }
     });
 
     // Map sets into the {value,title} shape expected by FiltersPanel
     const map = (s) => Array.from(s).map(v => ({ value: String(v), title: String(v) }));
+  
 
     return filterTypes.map((ft) => {
       if (ft.name === 'roles') return { ...ft, values: map(rolesSet), allowMultiple: true };
-      if (ft.name === 'enrolments') return { ...ft, values: map(enrolmentsSet), allowMultiple: true };
+      if (ft.name === 'enrolments') {
+        // Merge enrolment methods found on users with any declared on the course detail
+        const courseEnrols = (courseDetail && Array.isArray(courseDetail.enrolments)) ?
+          courseDetail.enrolments.map(e => (e.type || e.name || e.plugin || e.id || String(e))).filter(Boolean) : [];
+        courseEnrols.forEach(e => enrolmentsSet.add(e));
+        return { ...ft, values: map(enrolmentsSet), allowMultiple: true };
+      }
       // KEEP keywords without dynamic values so the UI shows a free text input (no suggestions)
       if (ft.name === 'keywords') return { ...ft, values: [], allowMultiple: true };
       if (ft.name === 'groups') return { ...ft, values: map(groupsSet), allowMultiple: true };
       return ft;
     });
-  }, [users, filterTypes]);
+  }, [users, filterTypes, courseDetail]);
+
+  // Helper: determine if user is active in this course. Prefer enrol_statuses (array)
+  // returned from the backend; if not present, fall back to the aggregated `active` boolean.
+  const isActiveInCourse = (u) => {
+    if (!u) return false;
+    // prefer enrol_statuses: if any status === 0 -> active
+    if (Array.isArray(u.enrol_statuses) && u.enrol_statuses.length) {
+      try {
+        return u.enrol_statuses.some(s => Number(s) === 0);
+      } catch (e) {
+        // fallback
+      }
+    }
+    // fallback to active boolean from backend
+    if (typeof u.active === 'boolean') return !!u.active;
+    // last resort: use existing isActive heuristic (suspended/deleted)
+    return isActive(u);
+  };
+
+  // Extract role labels from user object. Declared as a function here so it's
+  // available (hoisted) before any use in memoized matchers.
+  function extractRoles(u) {
+    if (!u) return '-';
+    // Prefer when backend returns an array under 'roles' (lowercase)
+    if (Array.isArray(u.roles) && u.roles.length) return u.roles.join(', ');
+    // If backend provided a simple string
+    if (typeof u.roles === 'string' && u.roles.trim()) return u.roles;
+    // support backend returning Roles as array in different capitalizations (Role, role)
+    if (Array.isArray(u.Role) && u.Role.length) return u.Role.join(', ');
+    if (Array.isArray(u.role) && u.role.length) return u.role.join(', ');
+    if (typeof u.roleshort === 'string' && u.roleshort.trim()) return u.roleshort + (u.rolename ? `, ${u.rolename}` : '');
+    if (typeof u.rolename === 'string' && u.rolename.trim()) return u.rolename;
+
+    // Try multiple possible fields that may contain role arrays
+    const candidates = [u.roles, u.Role, u.role, u.role_assignments, u.roleassignments, u.roleAssignments, u.roles_array];
+    let arr = null;
+    for (const c of candidates) {
+      if (Array.isArray(c) && c.length > 0) { arr = c; break; }
+    }
+
+    if (!arr) return '-';
+
+    const labels = arr.map((r) => {
+      if (!r) return null;
+      if (typeof r === 'string') return r;
+      // try common keys
+      return r.shortname || r.roleshort || r.name || r.rolename || r.role || r.role_short || r.role_shortname || (r.roleid ? String(r.roleid) : null) || null;
+    }).filter(Boolean);
+
+    return labels.length ? labels.join(', ') : '-';
+  }
 
   // Ensure there is one editable filter row when the view opens so the user
   // can immediately select a type. Add only if there are no filters yet.
@@ -181,21 +255,80 @@ export default function EnrolledUsersView({ course, onClose }) {
         return check(groups);
       }
       if (cond.field === 'status') {
-        const active = isActive(user);
-        // interpret vals
+        // Use enrol-status semantics: prefer enrol_statuses (array) -> if any === 0 => active for this course.
+        const active = isActiveInCourse(user);
         if (vals.length === 0) return false;
-        return vals.some(v => (v === 'activo' || v === 'true' || v === '1') ? active : (v === 'inactivo' || v === 'false' || v === '0') ? !active : false);
+        // Accept numeric codes ('0' active, '1' inactive) or textual 'activo'/'inactivo'
+        return vals.some(v => {
+          if (!v) return false;
+          if (v === '0' || v === 'activo' || v === 'activo') return active;
+          if (v === '1' || v === 'inactivo' || v === 'suspendido') return !active;
+          if (v === 'true') return active;
+          if (v === 'false') return !active;
+          // fallback: strict equality
+          return v === String(active);
+        });
       }
       if (cond.field === 'keywords') {
         const hay = ((user.firstname || '') + ' ' + (user.lastname || '') + ' ' + (user.email || '') + ' ' + (user.username || '')).toLowerCase();
         return vals.some(v => hay.includes(v));
       }
+      if (cond.field === 'accesssince') {
+        // values are timestamps (as strings) or '-1' for 'Nunca'
+        if (!vals || vals.length === 0) return false;
+        // consider only the first value (UI provides a single selection)
+        const raw = vals[0];
+        if (!raw) return false;
+        if (raw === '-1') {
+          // 'Nunca' => match users with no last access or lastaccess === 0
+          const v = user.lastaccess ?? user.lastlogin ?? user.lastseen ?? user.lastcourseaccess;
+          return (v === undefined || v === null || v === 0 || v === '0');
+        }
+        const cutoff = Number(raw);
+        if (Number.isNaN(cutoff)) return false;
+        let last = user.lastaccess ?? user.lastlogin ?? user.lastseen ?? user.lastcourseaccess;
+        if (last === undefined || last === null) return false;
+        if (typeof last === 'string') {
+          // try numeric string first
+          const asNum = Number(last);
+          if (!Number.isNaN(asNum)) last = asNum;
+          else {
+            // try parsing an ISO/human date string
+            const parsed = Date.parse(last);
+            if (!Number.isNaN(parsed)) {
+              // Date.parse returns ms since epoch; convert to seconds to match cutoff
+              last = Math.floor(parsed / 1000);
+            } else {
+              return false;
+            }
+          }
+        }
+  // treat 0 as 'Nunca' but include those users when applying a numeric cutoff
+  // (i.e. someone who never accessed should be considered 'inactive' for any positive cutoff)
+  if (last === 0) return true;
+  // match users whose last access is older (<=) than the cutoff
+  return Number(last) <= cutoff;
+      }
       return true;
     };
 
+    // Determine effective join mode. If every applied filter row has the same
+    // per-row join value, use that as the mode. Otherwise fall back to the
+    // global `joinType` (or 'any' by default).
+    const effectiveJoin = (() => {
+      if (!appliedFilters || appliedFilters.length === 0) return 'any';
+      const first = appliedFilters[0].join ?? '1';
+      const allSame = appliedFilters.every(f => (f.join ?? '1') === first);
+      const map = (v) => (v === '2' ? 'all' : (v === '0' ? 'none' : 'any'));
+      if (allSame) return map(first);
+      return joinType || 'any';
+    })();
+
     return base.filter((u) => {
       const results = appliedFilters.map(f => matchCondition(u, f));
-      if (joinType === 'all') return results.every(Boolean);
+      if (effectiveJoin === 'all') return results.every(Boolean);
+      if (effectiveJoin === 'none') return results.every(r => !r);
+      // default 'any'
       return results.some(Boolean);
     });
   }, [users, query, letterFilter, appliedFilters, joinType]);
@@ -204,7 +337,9 @@ export default function EnrolledUsersView({ course, onClose }) {
     if (!u) return '-';
     // backend may provide lastaccess or lastlogin as timestamp or human string
     const v = u.lastaccess ?? u.lastlogin ?? u.lastseen ?? u.lastcourseaccess;
-    if (!v) return '-';
+    if (!v && v !== 0) return 'Nunca';
+    // treat 0 as 'Nunca' as well
+    if (v === 0) return 'Nunca';
     // if it's numeric timestamp in seconds
     if (typeof v === 'number') {
       try {
@@ -221,36 +356,6 @@ export default function EnrolledUsersView({ course, onClose }) {
     return true;
   };
 
-  const extractRoles = (u) => {
-    if (!u) return '-';
-    // Prefer when backend returns an array under 'roles' (lowercase)
-    if (Array.isArray(u.roles) && u.roles.length) return u.roles.join(', ');
-    // If backend provided a simple string
-    if (typeof u.roles === 'string' && u.roles.trim()) return u.roles;
-    // support backend returning Roles as array in different capitalizations (Role, role)
-    if (Array.isArray(u.Role) && u.Role.length) return u.Role.join(', ');
-    if (Array.isArray(u.role) && u.role.length) return u.role.join(', ');
-    if (typeof u.roleshort === 'string' && u.roleshort.trim()) return u.roleshort + (u.rolename ? `, ${u.rolename}` : '');
-    if (typeof u.rolename === 'string' && u.rolename.trim()) return u.rolename;
-
-    // Try multiple possible fields that may contain role arrays
-  const candidates = [u.roles, u.Role, u.role, u.role_assignments, u.roleassignments, u.roleAssignments, u.roles_array];
-    let arr = null;
-    for (const c of candidates) {
-      if (Array.isArray(c) && c.length > 0) { arr = c; break; }
-    }
-
-    if (!arr) return '-';
-
-    const labels = arr.map((r) => {
-      if (!r) return null;
-      if (typeof r === 'string') return r;
-      // try common keys
-      return r.shortname || r.roleshort || r.name || r.rolename || r.role || r.role_short || r.role_shortname || (r.roleid ? String(r.roleid) : null) || null;
-    }).filter(Boolean);
-
-    return labels.length ? labels.join(', ') : '-';
-  };
 
   // Filter handlers for FiltersPanel
   const addCondition = () => {
@@ -350,7 +455,7 @@ export default function EnrolledUsersView({ course, onClose }) {
                       <td>{Array.isArray(u.groups) && u.groups.length ? u.groups.map(g => g.name || g).join(', ') : 'No hay grupos'}</td>
                       <td>{formatLastAccess(u)}</td>
                       <td>
-                        <span style={{ background: isActive(u) ? 'var(--moodle-green)' : '#ddd', color: isActive(u) ? '#fff' : '#666', padding: '6px 8px', borderRadius: 6, fontWeight: 700, fontSize: 12 }}>{isActive(u) ? 'Activo' : 'Inactivo'}</span>
+                        <span style={{ background: isActiveInCourse(u) ? 'var(--moodle-green)' : '#ddd', color: isActiveInCourse(u) ? '#fff' : '#666', padding: '6px 8px', borderRadius: 6, fontWeight: 700, fontSize: 12 }}>{isActiveInCourse(u) ? 'Activo' : 'Suspendido'}</span>
                       </td>
                     </tr>
                   ))

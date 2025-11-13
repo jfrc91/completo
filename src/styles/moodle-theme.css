@@ -1783,6 +1783,28 @@ html,body,#root {
 .filters-panel .combobox-item:hover, .filters-panel .combobox-item.highlight { background: #f5f7f6; }
 .filters-panel .combobox-noresults { padding: 8px 12px; color: #666; }
 
+/* Show a small dropdown arrow on combobox inputs to indicate there are options */
+.filters-panel .combobox { position: relative; }
+.filters-panel .combobox::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid #333;
+  pointer-events: none;
+  opacity: 0.9;
+}
+/* Ensure the input has extra right padding so text doesn't overlap the arrow */
+.filters-panel .combobox-input { padding-right: 36px; }
+
+/* If the combobox is multi and wraps chips, keep the arrow visually aligned to the right
+   by applying the same pseudo-element on the wrapper; already targeted by .combobox::after */
+
 
 
 /* Each row contains the title and the corresponding value on the same line */

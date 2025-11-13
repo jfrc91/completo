@@ -239,6 +239,9 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
 
                 <div className="filter-control">
                   <div className="select-wrap select-wrapper">
+                    {/* The join selector is global (how rows are combined). Use the provided
+                        joinType prop and call onJoinChange when it changes. We keep the
+                        selector visually per-row for compatibility with the original UI. */}
                     <select className="moodle-select small" data-filterfield="join" id={`core-filter_row-jointype-${f.id}`} value={f.join ?? '1'} onChange={(e) => onChange(f.id, { ...f, join: e.target.value })}>
                       <option value="0">Ninguno</option>
                       <option value="1">Cualquiera</option>

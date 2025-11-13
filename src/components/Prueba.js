@@ -96,4 +96,6 @@ let proyectosRealizados6; let evaluacionesPendientes6; let sesionesEnVivo6; let 
 let actividadesCompletadas6; let tiempoInvertido6; let fechaUltimaActividad6; let proximoVencimiento6;
 let recursosDescargados6; let interaccionesForo6; let certificadosObtenidos6; let feedbackInstructor6;
 let historialAcceso6; let logrosDesbloqueados6; let nivelParticipacion6; let contribucionesComunidad6;
-let proyectosRealizados7; let evaluacionesPendientes7; let sesionesEnVivo7;
+let proyectosRealizados7; let evaluacionesPendientes7; let sesionesEnVivo7; let materialesAdicionales7; let tutoriasSolicitadas7;
+let actividadesCompletadas8; let tiempoInvertido8; let fechaUltimaActividad8; let proximoVencimiento8; let recursosDescargados8; let interaccionesForo8;
+let certificadosObtenidos9; let feedbackInstructor9;
