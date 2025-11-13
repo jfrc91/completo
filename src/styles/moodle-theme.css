@@ -1802,6 +1802,73 @@ html,body,#root {
 /* Ensure the input has extra right padding so text doesn't overlap the arrow */
 .filters-panel .combobox-input { padding-right: 36px; }
 
+/* Tag-input variant: do not show the combobox arrow. Remove the large right padding
+  that was used for absolutely positioned chips — chips are now rendered outside
+  the input, so keep a normal padding so placeholder and typed text are visible. */
+.filters-panel .combobox.tag-input::after { display: none; }
+.filters-panel .combobox.tag-input .combobox-input { padding-right: 12px; }
+
+/* Tag list for tag-input: position to the right of the value input and do not
+   affect the input width. On small screens fall back to a stacked layout. */
+.filters-panel .combobox.tag-input .tag-list {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: nowrap; /* keep tags in a single line */
+  overflow-x: auto; /* allow horizontal scroll when there are many tags */
+  -webkit-overflow-scrolling: touch;
+  z-index: 10;
+}
+
+@media (max-width: 768px) {
+  .filters-panel .combobox.tag-input .tag-list {
+    position: static;
+    left: auto;
+    top: auto;
+    transform: none;
+    margin-top: 8px;
+  }
+}
+
+/* Same tag-list behavior for multi combobox so chips in other rows share
+   the same placement and look. */
+.filters-panel .combobox.multi .tag-list {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: nowrap; /* keep tags in a single line */
+  overflow-x: auto; /* allow horizontal scroll when there are many tags */
+  -webkit-overflow-scrolling: touch;
+  z-index: 10;
+}
+
+@media (max-width: 768px) {
+  .filters-panel .combobox.multi .tag-list {
+    position: static;
+    left: auto;
+    top: auto;
+    transform: none;
+    margin-top: 8px;
+  }
+}
+
+/* Tag-specific chip styles: slightly darker grey background so tags stand out
+   from the white input row while keeping the green outline and black text. */
+.filters-panel .tag-chip {
+  background: #e0e0e0;
+  border: 2px solid var(--moodle-green);
+  color: #000;
+  font-weight: 600;
+}
+
 /* If the combobox is multi and wraps chips, keep the arrow visually aligned to the right
    by applying the same pseudo-element on the wrapper; already targeted by .combobox::after */
 
@@ -2871,6 +2938,24 @@ html,body,#root {
   font-size: 18px; /* slightly reduced for subtler look */
   width: 22px;
   height: 22px;
+/* Prevent chip text from wrapping so labels like "1 día" stay on one line */
+.tag-chip,
+.filters-panel .combobox .tag-list .tag-chip {
+  white-space: nowrap;
+}
+
+/* Ensure chip internals are laid out horizontally even if child elements are block-level */
+.filters-panel .combobox .tag-list .tag-chip {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px;
+}
+
+.filters-panel .combobox .tag-list .tag-chip > * {
+  display: inline-block !important;
+  white-space: nowrap !important;
+}
   line-height: 22px;
   display: inline-block;
   text-align: center;

@@ -15,6 +15,29 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
   // helper to find filterType metadata
   const findType = (name) => filterTypes.find(t => t.name === name) || null;
 
+  // When a row's type is set to 'accesssince' and no value has been provided yet,
+  // initialize it to the first available option (1 día) so the UI shows a sensible default.
+  useEffect(() => {
+    if (!filters || !filters.length) return;
+    filters.forEach((f) => {
+      // Only auto-initialize accesssince when value is truly undefined and the
+      // user hasn't explicitly cleared it (_cleared flag). This allows the user
+      // to remove the default tag and keep the field empty without it being
+      // immediately reinitialized.
+      if (f && f.field === 'accesssince' && typeof f.value === 'undefined' && !f._cleared) {
+        const meta = findType('accesssince');
+        if (meta && Array.isArray(meta.values) && meta.values.length) {
+          try {
+            onChange && onChange(f.id, { ...f, value: meta.values[0].value });
+          } catch (e) {
+            // ignore any errors to avoid breaking render
+          }
+        }
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters, filterTypes]);
+
   // Small combobox component: controlled input with dropdown suggestions.
   function Combobox({ id, value, onChange, options = [], placeholder }) {
     const [query, setQuery] = useState('');
@@ -169,31 +192,35 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
     }
 
     return (
-      <div className="combobox multi" ref={wrapperRef} style={{ position: 'relative' }}>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      // Multi combobox: keep input fixed width like other controls and render
+      // selected chips to the right (absolute) so they don't change input width.
+      <div className="combobox multi" ref={wrapperRef} style={{ position: 'relative', display: 'inline-block' }}>
+        <input
+          id={id}
+          className="moodle-input combobox-input"
+          value={query}
+          placeholder={placeholder}
+          onChange={(e) => { setQuery(e.target.value); setOpen(true); setHighlight(0); }}
+          onKeyDown={onInputKeyDown}
+          onFocus={() => setOpen(true)}
+          autoComplete="off"
+          aria-expanded={open}
+          aria-haspopup="listbox"
+          style={{ width: 210, boxSizing: 'border-box' }}
+        />
+
+        <div className="tag-list" style={{ position: 'absolute', left: 'calc(100% + 8px)', top: '50%', transform: 'translateY(-50%)', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', zIndex: 10 }}>
           {(Array.isArray(value) ? value : []).map((val) => {
             const title = (options.find(o => o.value === val) || {}).title || val;
+            // Use a non-breaking space for display so labels like "1 día" don't break
+            const displayTitle = (String(title || '')).replace(/\s+/g, '\u00A0');
             return (
-              <div key={val} className="chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 8, background: '#fff', border: '1px solid #e6e6e6' }}>
-                <span style={{ fontSize: 13 }}>{title}</span>
+              <div key={val} className="chip tag-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 8 }}>
+                <span style={{ fontSize: 13 }}>{displayTitle}</span>
                 <button type="button" className="chip-close" onClick={() => removeOption(val)} aria-label={`Quitar ${title}`} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}>×</button>
               </div>
             );
           })}
-
-          <input
-            id={id}
-            className="moodle-input combobox-input"
-            value={query}
-            placeholder={placeholder}
-            onChange={(e) => { setQuery(e.target.value); setOpen(true); setHighlight(0); }}
-            onKeyDown={onInputKeyDown}
-            onFocus={() => setOpen(true)}
-            autoComplete="off"
-            aria-expanded={open}
-            aria-haspopup="listbox"
-            style={{ minWidth: 120, flex: '1 1 auto' }}
-          />
         </div>
 
         {open && (
@@ -217,6 +244,87 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
             )}
           </ul>
         )}
+      </div>
+    );
+  }
+
+  // Tag input for free-text multi values (used by 'keywords').
+  // Allows typing and pressing Enter / comma / blur to create tags. Displays chips with
+  // a green outline, light grey background and black text, with a close '×' button.
+  function TagInput({ id, value = [], onChange, placeholder }) {
+    const [query, setQuery] = useState('');
+    const wrapperRef = useRef(null);
+
+    useEffect(() => {
+      // clear query when value changes externally
+      setQuery('');
+    }, [value]);
+
+    useEffect(() => {
+      function onDocClick(e) {
+        if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+          // on blur create tag from remaining query
+          if (query && query.trim()) {
+            addTag(query.trim());
+          }
+        }
+      }
+      document.addEventListener('click', onDocClick);
+      return () => document.removeEventListener('click', onDocClick);
+    }, [query]);
+
+    function addTag(t) {
+      if (!t) return;
+      const trimmed = String(t).trim();
+      if (!trimmed) return;
+      const next = Array.isArray(value) ? [...value] : [];
+      if (next.indexOf(trimmed) !== -1) return; // avoid duplicates
+      next.push(trimmed);
+      onChange(next);
+      setQuery('');
+    }
+
+    function removeTag(val) {
+      const next = (Array.isArray(value) ? value : []).filter(x => x !== val);
+      onChange(next);
+    }
+
+    function onKeyDown(e) {
+      if (e.key === 'Enter' || e.key === ',' ) {
+        e.preventDefault();
+        if (query && query.trim()) addTag(query.trim());
+      } else if (e.key === 'Escape') {
+        setQuery('');
+      }
+    }
+
+    return (
+      // Keep the input a fixed width to match other value controls and position
+      // the tags absolutely to the right so they don't change the input width.
+      <div className="combobox tag-input" ref={wrapperRef} style={{ position: 'relative', display: 'inline-block' }}>
+        <input
+          id={id}
+          className="moodle-input combobox-input"
+          value={query}
+          placeholder={placeholder}
+          onChange={(e) => { setQuery(e.target.value); }}
+          onKeyDown={onKeyDown}
+          onBlur={() => { if (query && query.trim()) addTag(query.trim()); }}
+          autoComplete="off"
+          style={{ width: 210, boxSizing: 'border-box' }}
+        />
+
+        <div className="tag-list" style={{ position: 'absolute', left: 'calc(100% + 8px)', top: '50%', transform: 'translateY(-50%)', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', zIndex: 10 }}>
+          {(Array.isArray(value) ? value : []).map((val) => {
+            const displayVal = (String(val || '')).replace(/\s+/g, '\u00A0');
+            return (
+              <div key={val} className="chip tag-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 8, color: '#000', fontWeight: 600 }}>
+                <span style={{ fontSize: 13 }}>{displayVal}</span>
+                <button type="button" className="chip-close" onClick={() => removeTag(val)} aria-label={`Quitar ${val}`} style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 14 }}>×</button>
+              </div>
+            );
+          })}
+        </div>
       </div>
     );
   }
@@ -259,7 +367,22 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
                       data-filterfield="type"
                       id={`core-filter_row-filtertype-${f.id}`}
                       value={f.field}
-                      onChange={(e) => onChange(f.id, { ...f, field: e.target.value })}
+                      onChange={(e) => {
+                        const newField = e.target.value;
+                        // If the user selects the 'accesssince' filter, and there's no
+                        // value yet, initialize it to the first available option (1 día).
+                        let changed = { ...f, field: newField };
+                        if (newField === 'accesssince' && !changed._cleared && (!changed.value && changed.value !== 0)) {
+                          const meta = findType('accesssince');
+                          if (meta && Array.isArray(meta.values) && meta.values.length) {
+                            // When the user explicitly selects the accesssince type we want
+                            // to initialize the value to the first option (1 día). Also
+                            // reset the _cleared flag because this is an explicit user action.
+                            changed = { ...changed, value: meta.values[0].value, _cleared: false };
+                          }
+                        }
+                        onChange(f.id, changed);
+                      }}
                       disabled={!!f.field}
                     >
                       <option value="">Seleccionar</option>
@@ -283,7 +406,19 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
                     const placeholder = (meta && meta.name === 'keywords') ? 'Escriba...' : 'Escriba o seleccione...';
 
                     // If the type allows free text (custom) or has no predefined values
-                    // (e.g. 'keywords' / Palabra clave) show a text input.
+                    // (e.g. 'keywords' / Palabra clave) show a text input or tag input.
+                    if (meta && meta.name === 'keywords') {
+                      // keywords: allow multiple free-text tags
+                      return (
+                        <TagInput
+                          id={`core-filter_row-value-${f.id}`}
+                          value={Array.isArray(f.value) ? f.value : (f.value ? [f.value] : [])}
+                          onChange={(vals) => onChange(f.id, { ...f, value: vals })}
+                          placeholder={placeholder}
+                        />
+                      );
+                    }
+
                     if (meta.allowCustom || !(meta.values && meta.values.length)) {
                       return <input className="moodle-input" value={f.value || ''} onChange={(e) => onChange(f.id, { ...f, value: e.target.value })} placeholder={placeholder} />;
                     }
@@ -308,15 +443,43 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
                       // Render our custom Combobox for single-choice lists so the user
                       // can type to filter and we can show "No hay sugerencias" when empty.
                       const opts = meta.values.map(v => ({ value: v.value, title: v.title }));
-                      return (
-                        <Combobox
-                          id={`core-filter_row-value-${f.id}`}
-                          value={f.value || ''}
-                          onChange={(val) => onChange(f.id, { ...f, value: val })}
-                          options={opts}
-                          placeholder={placeholder}
-                        />
-                      );
+
+                        // If this is a single-choice select, render the Combobox as the input
+                        // and show the selected value as a tag to the right (so the input
+                        // width doesn't change and the dropdown of options remains accessible).
+                        const selected = opts.find(o => String(o.value) === String(f.value));
+                        // If the type is accesssince and there's no value yet, prefer the first option
+                        // as default in the parent state. This will make the tag appear immediately.
+                        if (meta.name === 'accesssince' && (typeof f.value === 'undefined') && !f._cleared) {
+                          const first = opts[0] && opts[0].value;
+                          if (first) {
+                            // set parent state so the tag appears; wrap in try/catch to avoid render problems
+                            try { onChange && onChange(f.id, { ...f, value: first }); } catch (e) {}
+                          }
+                        }
+
+                        return (
+                          <div style={{ position: 'relative', display: 'inline-block' }}>
+                            {/* Pass an empty value to Combobox when a selection exists so the input
+                                shows the placeholder and doesn't filter options by the selected title. */}
+                            <Combobox
+                              id={`core-filter_row-value-${f.id}`}
+                              value={selected ? '' : (f.value || '')}
+                              onChange={(val) => onChange(f.id, { ...f, value: val })}
+                              options={opts}
+                              placeholder={placeholder}
+                            />
+
+                            {selected ? (
+                              <div className="tag-list" style={{ position: 'absolute', left: 'calc(100% + 8px)', top: '50%', transform: 'translateY(-50%)', display: 'flex', gap: 8, alignItems: 'center', zIndex: 10 }}>
+                                <div className="chip tag-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 8 }}>
+                                  <span style={{ fontSize: 13 }}>{(String(selected.title || '')).replace(/\s+/g, '\u00A0')}</span>
+                                  <button type="button" className="chip-close" onClick={() => onChange(f.id, { ...f, value: '', _cleared: true })} aria-label={`Quitar ${selected.title}`} style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 14 }}>×</button>
+                                </div>
+                              </div>
+                            ) : null}
+                          </div>
+                        );
                     }
 
                     // Fallback: show a text input

@@ -98,4 +98,6 @@ let recursosDescargados6; let interaccionesForo6; let certificadosObtenidos6; le
 let historialAcceso6; let logrosDesbloqueados6; let nivelParticipacion6; let contribucionesComunidad6;
 let proyectosRealizados7; let evaluacionesPendientes7; let sesionesEnVivo7; let materialesAdicionales7; let tutoriasSolicitadas7;
 let actividadesCompletadas8; let tiempoInvertido8; let fechaUltimaActividad8; let proximoVencimiento8; let recursosDescargados8; let interaccionesForo8;
-let certificadosObtenidos9; let feedbackInstructor9;
+let certificadosObtenidos9; let feedbackInstructor9; let historialAcceso9; let logrosDesbloqueados9; let nivelParticipacion9; let contribucionesComunidad9;
+let proyectosRealizados9; let evaluacionesPendientes9; let sesionesEnVivo9; let materialesAdicionales9; let tutoriasSolicitadas9; let interaccionesForo9;
+let certificadosObtenidos10;
