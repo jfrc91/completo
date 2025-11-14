@@ -401,7 +401,7 @@ export default function EnrolledUsersView({ course, onClose }) {
               type="button"
               className="btn-moodle btn-primary"
               onClick={() => { /* TODO: abrir modal/flujo de matriculación */ }}
-              style={{ background: 'var(--moodle-green)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 6, fontWeight: 700 }}
+              style={{ background: 'var(--moodle-green)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 12, fontWeight: 700 }}
             >
               Matricular usuarios
             </button>

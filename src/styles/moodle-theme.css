@@ -1626,15 +1626,51 @@ html,body,#root {
   background: #dcdcdc;
   color: #333;
   border: 1px solid #d6d6d6;
-  padding: 8px 12px;
-  border-radius: 8px;
+  /* vertical padding 8px and horizontal padding to match 'Matricular usuarios' button */
+  padding: 8px 14px;
+  border-radius: 12px; /* rounded as requested */
+  display: inline-block;
+  width: auto; /* adapt to content */
+  box-sizing: border-box;
 }
 .filters-panel .btn-primary {
   background: var(--moodle-green);
   color: #fff;
   border: 1px solid var(--moodle-green);
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: 8px 14px;
+  border-radius: 12px; /* rounded as requested */
+  display: inline-block;
+  width: auto; /* adapt to content */
+  box-sizing: border-box;
+}
+/* Make filters-panel buttons use normal weight and match surrounding font-size
+   (so they visually match the "Matricular usuarios" button which uses inherited size). */
+.filters-panel .btn-secondary,
+.filters-panel .btn-primary {
+  font-weight: 400 !important;
+  /* Explicit size to match 'Matricular usuarios' visually (pixel-stable) */
+  font-size: 14px !important;
+}
+
+/* Force visual height to match the 'Matricular usuarios' button exactly.
+   Use a fixed height and center content so the buttons align pixel-perfect. */
+.filters-panel .btn-secondary,
+.filters-panel .btn-primary {
+  height: 40px !important;
+  min-height: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  padding-top: 0 !important; /* padding included via height */
+  padding-bottom: 0 !important;
+}
+
+/* Ensure consistent line-height so visual height matches other primary action buttons */
+.filters-panel .btn-secondary,
+.filters-panel .btn-primary {
+  line-height: 1 !important;
+  height: auto !important;
 }
 
 /* Enhanced filter-row styles to match the Moodle selector in the reference image */
@@ -1901,20 +1937,13 @@ html,body,#root {
 /* Connector between filter rows (logical operator) */
 .filters-panel .filters-connector {
   display: flex;
-  justify-content: center;
+  align-items: center;
   padding: 8px 0;
 }
-.filters-panel .filters-connector .connector-symbol {
-  min-width: 36px;
-  height: 28px;
-  border-radius: 6px;
-  border: 1px solid #e6e6e6;
-  background: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.filters-panel .filters-connector .connector-letter {
   font-weight: 600;
   color: #333;
+  font-size: 14px;
 }
 
 /* If the combobox is multi and wraps chips, keep the arrow visually aligned to the right

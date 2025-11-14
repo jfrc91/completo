@@ -106,4 +106,5 @@ let actividadesCompletadas11; let tiempoInvertido11; let fechaUltimaActividad11;
 let certificadosObtenidos12; let feedbackInstructor12; let historialAcceso12; let logrosDesbloqueados12; let nivelParticipacion12; let contribucionesComunidad12;
 let proyectosRealizados12; let evaluacionesPendientes12; let sesionesEnVivo12; let materialesAdicionales12; let tutoriasSolicitadas12;
 let proyectosRealizados13; let evaluacionesPendientes13; let sesionesEnVivo13; let materialesAdicionales13; let tutoriasSolicitadas13; let actividadesCompletadas13; let tiempoInvertido13;
-let fechaUltimaActividad14; let proximoVencimiento14; let recursosDescargados14;
+let fechaUltimaActividad14; let proximoVencimiento14; let recursosDescargados14; let interaccionesForo14; let certificadosObtenidos14; let feedbackInstructor14; let historialAcceso14; let logrosDesbloqueados14; let nivelParticipacion14; let contribucionesComunidad14;
+let proytectosRealizados14; let evaluacionesPendientes14; let sesionesEnVivo14; let interaccionesForo15; let certificadosObtenidos15; let feedbackInstructor15; let historialAcceso15; let logrosDesbloqueados15; let nivelParticipacion15;

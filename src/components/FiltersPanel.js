@@ -381,8 +381,8 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
 
       {/* Header: show global join selector only when at least one condition exists */}
       {headerVisible ? (
-        <div className="filters-header" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', marginBottom: 8 }}>
-          <div style={{ minWidth: 80, fontSize: 16, color: '#333' }}>Coincidir</div>
+        <div className="filters-header" style={{ display: 'flex', alignItems: 'center', gap: 0, padding: '0px 0px', marginBottom: 8 }}>
+          <div style={{ minWidth: 70, fontSize: 16, color: '#333' }}>Coincidir</div>
           <div className="filter-control">
             <div className="select-wrap select-wrapper">
               <select className="moodle-select small" value={headerJoinLocal} onChange={handleHeaderSelectChange} aria-label="Coincidir">
@@ -399,6 +399,11 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
     <div data-filterregion="filters" style={{ marginTop: 10 }}>
   {filters && filters.length ? filters.map((f, idx) => (
           <React.Fragment key={f.id}>
+          {headerVisible && idx > 0 ? (
+            <div className="filters-connector" style={{ display: 'flex', alignItems: 'center', padding: '8px 0' }}>
+              <span className="connector-letter" style={{ fontWeight: 600, fontSize: 14, color: '#333' }}>{headerJoinLocal === '1' ? 'O' : 'Y'}</span>
+            </div>
+          ) : null}
           <div data-filterregion="filter" data-filter-type={f.field} style={{ marginBottom: 8 }}>
             <fieldset>
               <legend className="sr-only">Filtro {idx + 1}</legend>
@@ -552,11 +557,6 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
 
             </fieldset>
           </div>
-          {headerVisible && (headerJoinLocal ? (headerJoinLocal === '1' ? 'O' : 'Y') : 'Y') && idx < filters.length - 1 ? (
-            <div className="filters-connector" style={{ display: 'flex', justifyContent: 'center', padding: '8px 0' }}>
-              <span className="connector-symbol" style={{ minWidth: 36, height: 28, borderRadius: 6, border: '1px solid #e6e6e6', background: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600 }}>{headerJoinLocal === '1' ? 'O' : 'Y'}</span>
-            </div>
-          ) : null}
           </React.Fragment>
   )) : null}
       </div>
