@@ -10,7 +10,9 @@ export default function EnrolledUsersView({ course, onClose }) {
   const [users, setUsers] = useState([]);
   const [courseDetail, setCourseDetail] = useState(null);
   const [query, setQuery] = useState('');
-  const [letterFilter, setLetterFilter] = useState('');
+  // Letter filters for first name and last name ("Todos" means no filter)
+  const [nameLetter, setNameLetter] = useState('Todos');
+  const [surnameLetter, setSurnameLetter] = useState('Todos');
   const [filters, setFilters] = useState([]);
   const [appliedFilters, setAppliedFilters] = useState([]);
   const [joinType, setJoinType] = useState('any');
@@ -209,13 +211,22 @@ export default function EnrolledUsersView({ course, onClose }) {
   const filtered = useMemo(() => {
     // Apply base filters (letter + quick query)
     const base = users.filter((u) => {
-      if (letterFilter && letterFilter !== 'Todos') {
-        const name = `${u.firstname || ''} ${u.lastname || ''}`.trim();
-        if (!name) return false;
-        const first = name.charAt(0).toUpperCase();
-        if (letterFilter === 'Ñ') {
+      // Apply initial-letter filters for first name and/or surname if set
+      if (nameLetter && nameLetter !== 'Todos') {
+        const firstName = (u.firstname || '').trim();
+        if (!firstName) return false;
+        const first = firstName.charAt(0).toUpperCase();
+        if (nameLetter === 'Ñ') {
           if (first !== 'Ñ') return false;
-        } else if (first !== letterFilter) return false;
+        } else if (first !== nameLetter) return false;
+      }
+      if (surnameLetter && surnameLetter !== 'Todos') {
+        const lastName = (u.lastname || '').trim();
+        if (!lastName) return false;
+        const first = lastName.charAt(0).toUpperCase();
+        if (surnameLetter === 'Ñ') {
+          if (first !== 'Ñ') return false;
+        } else if (first !== surnameLetter) return false;
       }
       if (!query) return true;
       const q = query.toLowerCase();
@@ -334,7 +345,7 @@ export default function EnrolledUsersView({ course, onClose }) {
       // default 'any'
       return results.some(Boolean);
     });
-  }, [users, query, letterFilter, appliedFilters, joinType]);
+  }, [users, query, nameLetter, surnameLetter, appliedFilters, joinType]);
 
   const formatLastAccess = (u) => {
     if (!u) return '-';
@@ -390,7 +401,7 @@ export default function EnrolledUsersView({ course, onClose }) {
 
   return (
     <div style={{ width: '100%', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }} className="users-enrolled-panel">
-  <div style={{ display: 'flex', alignItems: 'center', gap: 40, marginBottom: 10, paddingLeft: 0 }}>
+  <div style={{ display: 'flex', alignItems: 'center', gap: 40, marginBottom: 30, paddingLeft: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#111', fontWeight: 700, fontSize: 20 }}>
               <span style={{ color: 'inherit' }}>Usuarios matriculados</span>
               <svg width="10" height="7" viewBox="0 0 14 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style={{ display: 'inline-block', verticalAlign: 'middle', alignSelf: 'center' }}>
@@ -400,11 +411,11 @@ export default function EnrolledUsersView({ course, onClose }) {
             <button
               type="button"
               className="btn-moodle btn-primary"
-              onClick={() => { /* TODO: abrir modal/flujo de matriculación */ }}
-              style={{ background: 'var(--moodle-green)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 12, fontWeight: 700 }}
+              style={{ background: 'var(--moodle-green)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 12, fontWeight: 700, marginTop: 8, marginBottom: 12 }}
             >
               Matricular usuarios
             </button>
+            
           </div>
 
   <FiltersPanel
@@ -418,7 +429,78 @@ export default function EnrolledUsersView({ course, onClose }) {
         onJoinChange={onJoinChange}
     filterTypes={dynamicFilterTypes}
       />
+  {/* Participants count line: shows 0, 1 or N participantes encontrados */}
+  <div
+    className="participants-count"
+    role="status"
+    aria-live="polite"
+    style={{ marginTop: 0, marginBottom: 12, color: '#333', paddingLeft: 0, fontSize: 14, fontWeight: 400, lineHeight: '1.2' }}
+  >
+    {filtered.length === 1 ? '1 participante encontrado' : `${filtered.length} participantes encontrados`}
+  </div>
+  {/* Initial-letter filters for First name and Surname (placed below participants count) */}
+  <div className="initial-letter">
+    {(nameLetter !== 'Todos' || surnameLetter !== 'Todos') && (
+      <div className="reset-table-prefs-wrapper">
+        <button
+          type="button"
+          className="reset-table-prefs"
+          onClick={() => { setNameLetter('Todos'); setSurnameLetter('Todos'); }}
+        >
+          Restablecer preferencias de tabla
+        </button>
+      </div>
+    )}
+    <div className="initial-row">
+      <div className="initial-label">Nombre</div>
+      <div className="initial-buttons">
+        <button
+          type="button"
+          className={`initial-btn todos ${nameLetter === 'Todos' ? 'active' : ''}`}
+          onClick={() => setNameLetter('Todos')}
+          aria-pressed={nameLetter === 'Todos'}
+        >
+          Todos
+        </button>
+        {letters.slice(1).map((l) => (
+          <button
+            key={`name-${l}`}
+            type="button"
+            className={`initial-btn letter ${nameLetter === l ? 'active' : ''}`}
+            onClick={() => setNameLetter(prev => (prev === l ? 'Todos' : l))}
+            aria-pressed={nameLetter === l}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+    </div>
 
+    <div className="initial-row">
+      <div className="initial-label">Apellido(s)</div>
+      <div className="initial-buttons">
+        <button
+          type="button"
+          className={`initial-btn todos ${surnameLetter === 'Todos' ? 'active' : ''}`}
+          onClick={() => setSurnameLetter('Todos')}
+          aria-pressed={surnameLetter === 'Todos'}
+        >
+          Todos
+        </button>
+        {letters.slice(1).map((l) => (
+          <button
+            key={`surname-${l}`}
+            type="button"
+            className={`initial-btn letter ${surnameLetter === l ? 'active' : ''}`}
+            onClick={() => setSurnameLetter(prev => (prev === l ? 'Todos' : l))}
+            aria-pressed={surnameLetter === l}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
   <div style={{ background: '#fff', borderRadius: 6, flex: 1, overflow: 'auto' }}>
         {loading ? (
           <div style={{ padding: 18, textAlign: 'center' }}><CircularProgress /></div>

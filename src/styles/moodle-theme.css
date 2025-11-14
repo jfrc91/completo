@@ -1478,6 +1478,17 @@ html,body,#root {
   overflow: auto;
 }
 
+/* Specific padding for the left categories panel inner body.
+   Centralized here to keep styling consistent and avoid inline styles in JSX. */
+.panel-body.categories-panel {
+  padding-left: 15px;
+  padding-right: 15px;
+  padding-bottom: 18px;
+  box-sizing: border-box;
+  /* Anchor absolutely-positioned controls (create button) to this panel body */
+  position: relative;
+}
+
 /* Ensure text inside the panel (content rows, controls) is 12px and not bold */
 .panel-body,
 .panel-body * {
@@ -1553,6 +1564,7 @@ html,body,#root {
   gap: 8px;
   margin-top: 28px; /* two lines below the action row - increased spacing */
   padding-left: 18px; /* small left padding so text aligns visually with panel content */
+  padding-bottom: 30px; /* ensure extra space below the expanded details area */
   box-sizing: border-box;
 }
 
@@ -1889,6 +1901,93 @@ html,body,#root {
   z-index: 10;
 }
 
+/* Initial-letter filters (Nombre / Apellido(s)) styles to match Moodle Zajuna */
+.initial-letter {
+  padding: 6px 8px 12px 8px;
+}
+
+/* Reset table preferences link/button above the initials control */
+.initial-letter .reset-table-prefs {
+  background: none;
+  border: none;
+  color: var(--moodle-green);
+  font-weight: 400; /* not bold */
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font-size: 15px; /* slightly larger */
+  display: inline-block;
+  text-align: right;
+}
+.initial-letter .reset-table-prefs:hover {
+  text-decoration: underline;
+}
+
+/* Wrapper to align the reset control to the right of the initials container */
+.initial-letter .reset-table-prefs-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.initial-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.initial-label {
+  min-width: 80px;
+  font-weight: 600;
+  color: #222;
+  font-size: 13px;
+}
+.initial-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0; /* collapse gap so boxes touch */
+  flex-wrap: nowrap; /* keep on single line */
+}
+.initial-btn {
+  height: 28px;
+  min-width: 28px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid #e6efdc;
+  background: #fff;
+  color: var(--moodle-green);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+}
+.initial-btn.todos {
+  background: #fff; /* default: white so "Todos" appears unselected when a letter is chosen */
+  color: var(--moodle-green);
+  border-color: #e6efdc;
+  padding: 6px 12px;
+  border-radius: 5px 0 0 5px; /* rounded on the left edge only */
+  font-weight: 600;
+}
+.initial-btn.todos.active {
+  background: var(--moodle-green);
+  color: #fff;
+  border-color: var(--moodle-green);
+}
+.initial-btn.active {
+  background: var(--moodle-green);
+  color: #fff;
+  border-color: var(--moodle-green);
+}
+.initial-btn.letter {
+  background: #fff;
+}
+
+/* Make buttons look flush: remove extra default margins from buttons globally in this block */
+.initial-buttons button { margin: 0; }
+
+
 @media (max-width: 768px) {
   .filters-panel .combobox.tag-input .tag-list {
     position: static;
@@ -1967,46 +2066,92 @@ html,body,#root {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
+  align-items: flex-start; /* keep values and inline controls left-aligned instead of stretched/centered */
   gap: 6px;
   font-weight: 400;
   font-size: 13px;
   color: #333;
 }
 
-.detail-subitem {
-  display: block;
-  padding-left: 2px;
-}
-
-/* Category link style in course details: Zajuna green and clickable */
+/* Category link inside the expanded course details should appear as simple green text
+   (no button chrome). Override the panel-wide color rule which uses !important. */
 .detail-category-link {
   background: none;
   border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--moodle-green) !important;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-block; /* prevent the button from stretching to full width inside flex column */
+  align-self: flex-start; /* explicitly place the link at the start of the value column */
+}
+.detail-category-link:hover,
+.detail-category-link:focus {
+  text-decoration: underline;
+  outline: none;
+}
+
+.initial-btn {
+  height: 28px;
+  min-width: 28px;
+  padding: 6px 8px;
+  border-radius: 0; /* square so buttons sit flush */
+  border: 1px solid #e6efdc;
+  background: #fff;
   color: var(--moodle-green);
   cursor: pointer;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  box-shadow: none;
+}
+.initial-btn.todos {
+  background: #fff;
+  color: var(--moodle-green);
+  border-color: #e6efdc;
+  padding: 6px 12px;
+  border-radius: 5px 0 0 5px; /* left corners rounded only */
   font-weight: 600;
-  text-align: left;
 }
-.detail-category-link:hover { text-decoration: underline; }
+.initial-btn.todos.active {
+  background: var(--moodle-green);
+  color: #fff;
+  border-color: var(--moodle-green);
+}
+.initial-btn.active {
+  background: var(--moodle-green);
+  color: #fff;
+  border-color: var(--moodle-green);
+}
+.initial-btn.letter {
+  background: #fff;
+}
+.initial-buttons button { margin: 0; }
 
-/* Ensure there is comfortable spacing at the bottom of the expanded course panel
-   so the last line of content never sits flush against the panel's edge. */
-.expanded-course-panel .panel-body {
-  padding-bottom: 24px; /* keeps ~2 lines worth of spacing from last content to panel bottom */
+/* Collapse borders so adjacent buttons appear as a single segmented control */
+.initial-btn + .initial-btn {
+  margin-left: -1px; /* overlap 1px to avoid double borders */
 }
 
-/* Left panel specific: make the 'Categorías de curso' title non-bold and 14px as requested */
-.left-panel .panel-title {
-  font-size: 14px;
-  font-weight: 400;
+/* Round the rightmost button to match pill look */
+.initial-buttons .initial-btn:last-child {
+  border-radius: 0 5px 5px 0; /* rounded on the right edge only */
 }
+/* outer panel rounding/positioning handled by their specific selectors */
 
-.categories-panel {
-  padding: 12px 12px 18px 12px;
-  background: #d9d9d9; /* same background to blend */
-  border-radius: 0; /* outer panel provides rounding */
-  position: relative; /* allow absolute positioning of actions */
+/* Ensure active state always wins over the default `.letter` background
+   by using a more specific selector and placing it after the basic rules. */
+.initial-buttons .initial-btn.active,
+.initial-buttons .initial-btn.letter.active,
+.initial-buttons .initial-btn.todos.active {
+  background: var(--moodle-green);
+  color: #fff;
+  border-color: var(--moodle-green);
 }
 
 .categories-list {
@@ -2332,6 +2477,10 @@ html,body,#root {
   margin-right: auto;
   box-sizing: border-box;
 }
+
+/* Keep the left panel's white box width consistent with the right panel so both columns
+   visually align. This narrows the categories white box to match the courses box. */
+/* left-panel .categories-list kept at full width (no forced max-width) to match prior behavior */
 
 /* Align categories-list and courses-list top edges by setting consistent top padding on panel-body */
 .categories-panel {
@@ -2838,12 +2987,13 @@ html,body,#root {
   .manage-two-col {
     flex-direction: column;
     gap: 12px;
+  }
 
   /* Reset shift on small screens so layout doesn't overflow */
   .categories-ordering .ordering-controls {
     margin-left: 0;
   }
-  }
+
   .left-panel, .right-panel {
     flex: 1 1 100% !important;
     min-width: 0;
@@ -3015,6 +3165,19 @@ html,body,#root {
   font-size: 18px; /* slightly reduced for subtler look */
   width: 22px;
   height: 22px;
+  line-height: 22px;
+  display: inline-block;
+  text-align: center;
+  color: rgba(0,0,0,0.65) !important; /* softer gray for subtler look */
+  font-weight: 400 !important; /* normal weight */
+  opacity: 0.86; /* slightly stronger but still soft */
+  -webkit-font-smoothing: antialiased; /* improve rendering */
+  -moz-osx-font-smoothing: grayscale;
+  text-shadow: none; /* keep shapes crisp */
+  transform: translateZ(0) scale(0.995); /* tiny scale tweak */
+  transition: color 120ms ease, opacity 120ms ease, transform 120ms ease;
+}
+
 /* Prevent chip text from wrapping so labels like "1 día" stay on one line */
 .tag-chip,
 .filters-panel .combobox .tag-list .tag-chip {
@@ -3032,18 +3195,6 @@ html,body,#root {
 .filters-panel .combobox .tag-list .tag-chip > * {
   display: inline-block !important;
   white-space: nowrap !important;
-}
-  line-height: 22px;
-  display: inline-block;
-  text-align: center;
-  color: rgba(0,0,0,0.65) !important; /* softer gray for subtler look */
-  font-weight: 400 !important; /* normal weight */
-  opacity: 0.86; /* slightly stronger but still soft */
-  -webkit-font-smoothing: antialiased; /* improve rendering */
-  -moz-osx-font-smoothing: grayscale;
-  text-shadow: none; /* keep shapes crisp */
-  transform: translateZ(0) scale(0.995); /* tiny scale tweak */
-  transition: color 120ms ease, opacity 120ms ease, transform 120ms ease;
 }
 
 /* Ensure both Font Awesome glyphs and inline SVG icons inside the list-group

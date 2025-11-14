@@ -834,7 +834,7 @@ export default function CoursesView() {
                           </div>
 
                           {/* Bloque exactamente al final del contenedor blanco: título a la izquierda, filtros centrados y botón debajo */}
-                          <div className="categories-ordering" aria-label="Ordenando" style={{ marginTop: 12 }}>
+                          <div className="categories-ordering" aria-label="Ordenando" style={{ marginTop: 12, paddingLeft: 8 }}>
                             <div className="ordering-title">Ordenando</div>
                             <div className="ordering-controls">
                               <select
@@ -879,9 +879,7 @@ export default function CoursesView() {
                                 <button
                                   type="button"
                                   className="create-category-btn ordering-action-btn"
-                                  disabled={orderingDisabled}
-                                  title={orderingDisabled ? 'Selecciona al menos una categoría o cambia el primer filtro' : 'Ordenar'}
-                                  style={orderingDisabled ? { opacity: 0.65, pointerEvents: 'none', background: '#efefef', color: '#8a8a8a' } : {}}
+                                  title={'Ordenar'}
                                 >
                                   Ordenar
                                 </button>
