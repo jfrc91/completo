@@ -3336,6 +3336,81 @@ html,body,#root {
   height: 22px;
 }
 
+/* Scoped fixes for EnrolledUsersView to avoid horizontal scrollbar and
+   to keep the checkbox/gutter behaviour consistent. These rules are
+   intentionally specific and applied only inside the users-enrolled panel. */
+.users-enrolled-panel { box-sizing: border-box; }
+.users-enrolled-panel .enrolled-table-container {
+  padding-left: 8px;
+  box-sizing: border-box;
+  /* Allow horizontal scroll when necessary but prevent an internal vertical
+     scrollbar by letting the table expand vertically (page scroll will be used).
+     Keeping overflow-x:auto preserves horizontal scrolling on small screens. */
+  overflow-x: auto;
+  overflow-y: visible;
+  max-height: none;
+}
+
+/* Scoped: Ensure the panel that wraps the EnrolledUsersView does not show
+   an internal vertical scrollbar. Let the page handle vertical scrolling
+   instead. Keep this scoped to avoid affecting other panels. */
+.users-enrolled-panel .panel-body {
+  overflow-y: visible !important;
+  /* Allow the panel to grow and let the page scroll; remove min-height traps */
+  min-height: 0 !important;
+}
+.users-enrolled-panel {
+  /* Ensure flex children can shrink properly inside parent flex containers */
+  min-height: 0 !important;
+}
+
+/* Desktop: preserve the original table structure and prevent layout
+   deformation. Keep nowrap so columns align as intended on wide screens. */
+@media (min-width: 1024px) {
+  .users-enrolled-panel .table-moodle {
+    table-layout: auto; /* let browser size columns to preserve design */
+    width: 100%;
+  }
+  .users-enrolled-panel .table-moodle th,
+  .users-enrolled-panel .table-moodle td {
+    white-space: nowrap; /* preserve single-line cells on desktop */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .users-enrolled-panel .table-moodle thead th:nth-child(2),
+  .users-enrolled-panel .table-moodle tbody td:nth-child(2) {
+    padding-left: 0 !important; /* name column sits next to checkbox */
+  }
+}
+
+/* Mobile / narrow: make the table content adapt by allowing wrapping and
+   using a fixed table algorithm for predictable small-screen layout. */
+@media (max-width: 1023px) {
+  .users-enrolled-panel .table-moodle {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .users-enrolled-panel .table-moodle th,
+  .users-enrolled-panel .table-moodle td {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .users-enrolled-panel .table-moodle thead th:first-child,
+  .users-enrolled-panel .table-moodle tbody td:first-child {
+    padding-left: 8px !important;
+    padding-right: 6px !important;
+  }
+  .users-enrolled-panel .table-icons {
+    min-width: 80px !important;
+    width: 80px !important;
+  }
+}
+
 
 /* Group accessibility buttons (accessibility checks + screen reader helper) */
 .atto-access-group {

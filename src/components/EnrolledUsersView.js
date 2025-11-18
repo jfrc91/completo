@@ -486,7 +486,7 @@ export default function EnrolledUsersView({ course, onClose }) {
   };
 
   return (
-    <div style={{ width: '100%', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }} className="users-enrolled-panel">
+    <div style={{ width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }} className="users-enrolled-panel">
   <div style={{ display: 'flex', alignItems: 'center', gap: 40, marginBottom: 30, paddingLeft: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#111', fontWeight: 700, fontSize: 20 }}>
               <span style={{ color: 'inherit' }}>Usuarios matriculados</span>
@@ -525,7 +525,7 @@ export default function EnrolledUsersView({ course, onClose }) {
     {filtered.length === 1 ? '1 participante encontrado' : `${filtered.length} participantes encontrados`}
   </div>
   {/* Initial-letter filters for First name and Surname (placed below participants count) */}
-  <div className="initial-letter">
+  <div className="initial-letter" style={{ paddingLeft: 0 }}>
     {(nameLetter !== 'Todos' || surnameLetter !== 'Todos' || Object.values(collapsedCols || {}).some(Boolean)) && (
       <div className="reset-table-prefs-wrapper">
         <button
@@ -592,7 +592,7 @@ export default function EnrolledUsersView({ course, onClose }) {
       </div>
     </div>
   </div>
-  <div style={{ background: '#fff', borderRadius: 6, flex: 1, overflow: 'auto' }}>
+  <div className="enrolled-table-container" style={{ background: '#fff', borderRadius: 6, paddingLeft: 0 }}>
         {loading ? (
           <div style={{ padding: 18, textAlign: 'center' }}><CircularProgress /></div>
         ) : error ? (
@@ -603,7 +603,7 @@ export default function EnrolledUsersView({ course, onClose }) {
               <thead>
                 <tr>
                   <th style={{ width: 40, paddingBottom: 0 }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                       <div />
                       <div className="th-minimize">
                         <input
@@ -617,7 +617,7 @@ export default function EnrolledUsersView({ course, onClose }) {
                     </div>
                   </th>
                   <th data-col="name" ref={(el) => { thRefs.current.name = el; }} style={collapsedCols.name && colWidths.name ? { width: `${colWidths.name}px`, minWidth: `${colWidths.name}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                       <div>{collapsedCols.name ? '' : 'Nombre / Apellido(s)'}</div>
                       <div className="th-minimize">
                         <button type="button" className="col-toggle" title={collapsedCols.name ? 'Mostrar Nombre completo' : 'Ocultar Nombre completo'} onClick={() => toggleCol('name')}>{collapsedCols.name ? '+' : '−'}</button>
@@ -625,7 +625,7 @@ export default function EnrolledUsersView({ course, onClose }) {
                     </div>
                   </th>
                   <th data-col="email" ref={(el) => { thRefs.current.email = el; }} style={collapsedCols.email && colWidths.email ? { width: `${colWidths.email}px`, minWidth: `${colWidths.email}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                       <div>{collapsedCols.email ? '' : 'Dirección de correo'}</div>
                       <div className="th-minimize">
                         <button type="button" className="col-toggle" title={collapsedCols.email ? 'Mostrar Dirección de correo' : 'Ocultar Dirección de correo'} onClick={() => toggleCol('email')}>{collapsedCols.email ? '+' : '−'}</button>
@@ -633,7 +633,7 @@ export default function EnrolledUsersView({ course, onClose }) {
                     </div>
                   </th>
                   <th data-col="roles" ref={(el) => { thRefs.current.roles = el; }} style={collapsedCols.roles && colWidths.roles ? { width: `${colWidths.roles}px`, minWidth: `${colWidths.roles}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                       <div style={{ color: '#000' }}>{collapsedCols.roles ? '' : 'Roles'}</div>
                       <div className="th-minimize">
                         <button type="button" className="col-toggle" title={collapsedCols.roles ? 'Mostrar Roles' : 'Ocultar Roles'} onClick={() => toggleCol('roles')}>{collapsedCols.roles ? '+' : '−'}</button>
@@ -641,7 +641,7 @@ export default function EnrolledUsersView({ course, onClose }) {
                     </div>
                   </th>
                   <th data-col="groups" ref={(el) => { thRefs.current.groups = el; }} style={collapsedCols.groups && colWidths.groups ? { width: `${colWidths.groups}px`, minWidth: `${colWidths.groups}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                       <div style={{ color: '#000' }}>{collapsedCols.groups ? '' : 'Grupos'}</div>
                       <div className="th-minimize">
                         <button type="button" className="col-toggle" title={collapsedCols.groups ? 'Mostrar Grupos' : 'Ocultar Grupos'} onClick={() => toggleCol('groups')}>{collapsedCols.groups ? '+' : '−'}</button>
@@ -649,7 +649,7 @@ export default function EnrolledUsersView({ course, onClose }) {
                     </div>
                   </th>
                   <th data-col="lastaccess" ref={(el) => { thRefs.current.lastaccess = el; }} style={collapsedCols.lastaccess && colWidths.lastaccess ? { width: `${colWidths.lastaccess}px`, minWidth: `${colWidths.lastaccess}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                       <div>{collapsedCols.lastaccess ? '' : 'Último acceso al curso'}</div>
                       <div className="th-minimize">
                         <button type="button" className="col-toggle" title={collapsedCols.lastaccess ? 'Mostrar Último acceso al curso' : 'Ocultar Último acceso al curso'} onClick={() => toggleCol('lastaccess')}>{collapsedCols.lastaccess ? '+' : '−'}</button>
@@ -657,7 +657,7 @@ export default function EnrolledUsersView({ course, onClose }) {
                     </div>
                   </th>
                   <th data-col="status" ref={(el) => { thRefs.current.status = el; }} style={collapsedCols.status && colWidths.status ? { width: `${colWidths.status}px`, minWidth: `${colWidths.status}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                       <div style={{ color: '#000' }}>{collapsedCols.status ? '' : 'Estatus'}</div>
                       <div className="th-minimize">
                         <button type="button" className="col-toggle" title={collapsedCols.status ? 'Mostrar Estatus' : 'Ocultar Estatus'} onClick={() => toggleCol('status')}>{collapsedCols.status ? '+' : '−'}</button>

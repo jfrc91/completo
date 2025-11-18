@@ -27,7 +27,7 @@ export default function EnrolledUsersPage() {
   }, [id]);
 
   return (
-    <div style={{ padding: 0, width: '100%', height: '100vh', boxSizing: 'border-box' }}>
+    <div style={{ padding: 0, width: '100%', boxSizing: 'border-box' }}>
       <EnrolledUsersView course={course} />
     </div>
   );
