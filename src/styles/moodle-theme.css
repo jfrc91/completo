@@ -233,6 +233,24 @@ html,body,#root {
 .table-moodle thead {
   background: #fff;
 }
+
+/* Column collapse toggle button under each table header */
+.table-moodle th .th-minimize { margin-top: 6px; }
+.table-moodle th .col-toggle {
+  background: transparent;
+  border: none;
+  color: var(--moodle-green);
+  font-weight: 700;
+  cursor: pointer;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+.table-moodle th .col-toggle:hover { background: rgba(91,184,76,0.08); }
+
 .table-moodle th {
   color: var(--moodle-green);
   font-weight: 700;
@@ -1069,6 +1087,33 @@ html,body,#root {
   font-weight: 400;
 }
 
+/* User picture / initials styles */
+:root { --primary: var(--moodle-green); }
+.userpicture, .userinitials {
+  border: 2px solid var(--primary);
+  margin-right: 4px;
+}
+.userinitials {
+  background-color: #e9ecef;
+  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #343a40;
+  font-weight: 400;
+  margin-right: .25rem;
+}
+.userinitials.size-35 {
+  width: 35px;
+  height: 35px;
+  font-size: 13px;
+}
+
+/* helpers */
+* { scroll-behavior: smooth; }
+*, ::before, ::after { box-sizing: border-box; }
+
 
 
 /* Responsive */
@@ -1245,6 +1290,34 @@ html,body,#root {
 .checkbox { display: inline-flex; align-items: center; gap: 8px; color: #333; font-size: 14px; width: 100%; }
 /* Checkbox active/ focus styles */
 .mform-field input[type="checkbox"] { accent-color: var(--moodle-green); }
+.table-moodle input[type="checkbox"] {
+  /* Table checkboxes should use red when checked per design request */
+  accent-color: #d32f2f; /* material red 700 */
+}
+
+/* Badge styles for status labels */
+.badge {
+  display: inline-block;
+  height: 16px;
+  line-height: 16px; /* vertically center single-line text */
+  padding: 0 8px; /* horizontal padding only to keep badge compact */
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 12px;
+}
+.badge-success {
+  color: #fff;
+  background-color: #357a32; /* custom active green as requested */
+}
+.badge-warning {
+  color: #1d2125;
+  background-color: #f0ad4e;
+}
+
+/* Status icons next to badges (info, cog, trash) */
+.status-icons { display: inline-flex; align-items: center; gap: 6px; }
+.status-icons .icon { width: 16px; height: 16px; font-size: 16px; line-height: 16px; display: inline-flex; align-items: center; justify-content: center; color: var(--moodle-green) !important; }
+.status-icons .icon.fa-trash { color: var(--moodle-green) !important; }
 .mform-field input[type="checkbox"]:focus-visible { outline: 2px solid #000; outline-offset: 1px; }
 .help-icon { margin-left: 6px; display: inline-flex; align-items: center; }
 .req-icon { margin-left: 6px; display: inline-flex; align-items: center; }
