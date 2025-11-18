@@ -209,7 +209,7 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
           style={{ width: 210, boxSizing: 'border-box' }}
         />
 
-        <div className="tag-list" style={{ position: 'absolute', left: 'calc(100% + 8px)', top: '50%', transform: 'translateY(-50%)', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', zIndex: 10 }}>
+  <div className="tag-list" style={{ position: 'absolute', left: 'calc(100% + 8px)', top: '50%', transform: 'translateY(-50%)', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto', zIndex: 10 }}>
           {(Array.isArray(value) ? value : []).map((val) => {
             const title = (options.find(o => o.value === val) || {}).title || val;
             // Use a non-breaking space for display so labels like "1 día" don't break
@@ -314,7 +314,7 @@ export default function FiltersPanel({ filters, onAdd, onChange, onRemove, onApp
           style={{ width: 210, boxSizing: 'border-box' }}
         />
 
-        <div className="tag-list" style={{ position: 'absolute', left: 'calc(100% + 8px)', top: '50%', transform: 'translateY(-50%)', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', zIndex: 10 }}>
+  <div className="tag-list" style={{ position: 'absolute', left: 'calc(100% + 8px)', top: '50%', transform: 'translateY(-50%)', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto', zIndex: 10 }}>
           {(Array.isArray(value) ? value : []).map((val) => {
             const displayVal = (String(val || '')).replace(/\s+/g, '\u00A0');
             return (
