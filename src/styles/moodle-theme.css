@@ -1816,8 +1816,8 @@ html,body,#root {
   }
 }
 
-.filters-panel .moodle-select.small { width: 120px !important; max-width: 120px !important; height: 36px !important; border-radius: 8px; padding: 6px 34px 6px 12px; box-sizing: border-box; }
-.filters-panel .moodle-select.large { width: 420px !important; max-width: 420px !important; height: 36px !important; border-radius: 8px; padding: 6px 34px 6px 12px; box-sizing: border-box; }
+.filters-panel .moodle-select.small { width: 120px !important; max-width: 120px !important; height: 36px !important; border-radius: 8px; padding: 6px 44px 6px 12px; box-sizing: border-box; }
+.filters-panel .moodle-select.large { width: 420px !important; max-width: 420px !important; height: 36px !important; border-radius: 8px; padding: 6px 44px 6px 12px; box-sizing: border-box; }
 .filters-panel .moodle-select { 
   /* base appearance: keep existing size but with a subtle rounded corner */
   border: 1px solid var(--moodle-border,#cfd8dc) !important; /* neutral thin border */
@@ -1852,16 +1852,26 @@ html,body,#root {
 /* select wrap arrow (safe cross-browser) */
 .filters-panel .select-wrap { position: relative; display: inline-block; }
 .filters-panel .select-wrap::after {
+  /* Use the same double-caret glyph as the enrolled-users bulk-action select
+     so the filter selectors visually match. Rendered via an inline SVG for
+     precise sizing and consistent color across browsers. */
   content: '';
   position: absolute;
-  right: 14px; /* ajuste para centrar visualmente respecto al padding */
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  width: 0; height: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 5px solid #333; /* flecha más fina/oscura como en la imagen */
+  width: 16px;
+  height: 18px;
   pointer-events: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3e%3cpath fill='%23343a40' d='M7 3L3 7h8L7 3z'/%3e%3cpath fill='%23343a40' d='M7 13l4-4H3l4 4z'/%3e%3c/svg%3e");
+  /* Ensure any previous border-based triangle is removed so only the SVG is visible */
+  border: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  background-size: 16px 18px;
+  background-repeat: no-repeat;
+  z-index: 2;
 }
 
 .filters-panel .moodle-input { height: 36px !important; border: 1px solid var(--moodle-border,#cfd8dc); padding: 8px 12px; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
@@ -1936,21 +1946,49 @@ html,body,#root {
 /* Show a small dropdown arrow on combobox inputs to indicate there are options */
 .filters-panel .combobox { position: relative; }
 .filters-panel .combobox::after {
+  /* Use the enrolled-users double-caret glyph so comboboxes match selects.
+     Render via inline SVG for consistent sizing and color. */
   content: '';
   position: absolute;
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 6px solid #333;
+  width: 16px;
+  height: 18px;
   pointer-events: none;
-  opacity: 0.9;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3e%3cpath fill='%23343a40' d='M7 3L3 7h8L7 3z'/%3e%3cpath fill='%23343a40' d='M7 13l4-4H3l4 4z'/%3e%3c/svg%3e");
+  /* Remove any border-based triangle left from global rules and keep only the SVG */
+  border: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  background-size: 16px 18px;
+  background-repeat: no-repeat;
+  opacity: 0.95;
+  z-index: 2;
 }
-/* Ensure the input has extra right padding so text doesn't overlap the arrow */
-.filters-panel .combobox-input { padding-right: 36px; }
+
+/* For the specific value combobox inside a filter row (the "Escriba o seleccione..."
+   input) we want the single down-triangle like before. This selector is more
+   specific and will override the double-caret used elsewhere in the filters
+   panel. */
+.filters-panel .filter-control.input .combobox::after {
+  /* remove SVG background and render a single border-based triangle */
+  background-image: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  border-left: 6px solid transparent !important;
+  border-right: 6px solid transparent !important;
+  border-top: 6px solid #333 !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  pointer-events: none;
+  opacity: 0.95;
+  z-index: 2;
+}
+/* Ensure the input has extra right padding so text doesn't overlap the double-caret */
+.filters-panel .combobox-input { padding-right: 44px; }
 
 /* Tag-input variant: do not show the combobox arrow. Remove the large right padding
   that was used for absolutely positioned chips — chips are now rendered outside
@@ -2010,9 +2048,10 @@ html,body,#root {
 }
 .initial-label {
   min-width: 80px;
-  font-weight: 600;
+  /* Make the labels slightly larger and use normal weight as requested */
+  font-weight: 400 !important;
   color: #222;
-  font-size: 13px;
+  font-size: 15px !important;
 }
 .initial-buttons {
   display: flex;
@@ -3580,7 +3619,8 @@ html,body,#root {
 }
 
 .users-enrolled-panel .userlist.buttons .custom-select:focus {
-  border-color: var(--moodle-green);
+  /* Make the focus border thicker and match the filters-panel focus style */
+  border: 2px solid var(--moodle-green) !important;
   box-shadow: 0 0 0 6px rgba(57,169,0,0.06);
   outline: none;
 }

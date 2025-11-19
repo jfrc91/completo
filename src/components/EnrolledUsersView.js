@@ -611,125 +611,129 @@ export default function EnrolledUsersView({ course, onClose }) {
           <div style={{ color: '#a00', padding: 8 }}>{error}</div>
         ) : (
           <>
-            <table className="table-moodle" style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr>
-                  <th style={{ width: 40, paddingBottom: 0 }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                      <div />
-                      <div className="th-minimize">
-                        <input
-                          ref={selectAllRef}
-                          type="checkbox"
-                          title="Seleccionar todos"
-                          onChange={toggleSelectAll}
-                          checked={headerToggled && (filtered || []).length > 0 && (filtered || []).every(u => selectedIds.has(u.id))}
-                        />
-                      </div>
-                    </div>
-                  </th>
-                  <th data-col="name" ref={(el) => { thRefs.current.name = el; }} style={collapsedCols.name && colWidths.name ? { width: `${colWidths.name}px`, minWidth: `${colWidths.name}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                      <div>{collapsedCols.name ? '' : 'Nombre / Apellido(s)'}</div>
-                      <div className="th-minimize">
-                        <button type="button" className="col-toggle" title={collapsedCols.name ? 'Mostrar Nombre completo' : 'Ocultar Nombre completo'} onClick={() => toggleCol('name')}>{collapsedCols.name ? '+' : '−'}</button>
-                      </div>
-                    </div>
-                  </th>
-                  <th data-col="email" ref={(el) => { thRefs.current.email = el; }} style={collapsedCols.email && colWidths.email ? { width: `${colWidths.email}px`, minWidth: `${colWidths.email}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                      <div>{collapsedCols.email ? '' : 'Dirección de correo'}</div>
-                      <div className="th-minimize">
-                        <button type="button" className="col-toggle" title={collapsedCols.email ? 'Mostrar Dirección de correo' : 'Ocultar Dirección de correo'} onClick={() => toggleCol('email')}>{collapsedCols.email ? '+' : '−'}</button>
-                      </div>
-                    </div>
-                  </th>
-                  <th data-col="roles" ref={(el) => { thRefs.current.roles = el; }} style={collapsedCols.roles && colWidths.roles ? { width: `${colWidths.roles}px`, minWidth: `${colWidths.roles}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                      <div style={{ color: '#000' }}>{collapsedCols.roles ? '' : 'Roles'}</div>
-                      <div className="th-minimize">
-                        <button type="button" className="col-toggle" title={collapsedCols.roles ? 'Mostrar Roles' : 'Ocultar Roles'} onClick={() => toggleCol('roles')}>{collapsedCols.roles ? '+' : '−'}</button>
-                      </div>
-                    </div>
-                  </th>
-                  <th data-col="groups" ref={(el) => { thRefs.current.groups = el; }} style={collapsedCols.groups && colWidths.groups ? { width: `${colWidths.groups}px`, minWidth: `${colWidths.groups}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                      <div style={{ color: '#000' }}>{collapsedCols.groups ? '' : 'Grupos'}</div>
-                      <div className="th-minimize">
-                        <button type="button" className="col-toggle" title={collapsedCols.groups ? 'Mostrar Grupos' : 'Ocultar Grupos'} onClick={() => toggleCol('groups')}>{collapsedCols.groups ? '+' : '−'}</button>
-                      </div>
-                    </div>
-                  </th>
-                  <th data-col="lastaccess" ref={(el) => { thRefs.current.lastaccess = el; }} style={collapsedCols.lastaccess && colWidths.lastaccess ? { width: `${colWidths.lastaccess}px`, minWidth: `${colWidths.lastaccess}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                      <div>{collapsedCols.lastaccess ? '' : 'Último acceso al curso'}</div>
-                      <div className="th-minimize">
-                        <button type="button" className="col-toggle" title={collapsedCols.lastaccess ? 'Mostrar Último acceso al curso' : 'Ocultar Último acceso al curso'} onClick={() => toggleCol('lastaccess')}>{collapsedCols.lastaccess ? '+' : '−'}</button>
-                      </div>
-                    </div>
-                  </th>
-                  <th data-col="status" ref={(el) => { thRefs.current.status = el; }} style={collapsedCols.status && colWidths.status ? { width: `${colWidths.status}px`, minWidth: `${colWidths.status}px` } : undefined}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                      <div style={{ color: '#000' }}>{collapsedCols.status ? '' : 'Estatus'}</div>
-                      <div className="th-minimize">
-                        <button type="button" className="col-toggle" title={collapsedCols.status ? 'Mostrar Estatus' : 'Ocultar Estatus'} onClick={() => toggleCol('status')}>{collapsedCols.status ? '+' : '−'}</button>
-                      </div>
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.length === 0 ? (
-                  <tr><td colSpan={7} style={{ padding: 12 }}>No hay usuarios matriculados</td></tr>
-                ) : (
-                  filtered.map((u) => (
-                    <tr key={u.id}>
-                      <td>
-                        <input type="checkbox" checked={selectedIds.has(u.id)} onChange={() => toggleSelectOne(u.id)} />
-                      </td>
-                      <td className="user-name" data-col="name" style={collapsedCols.name ? { width: colWidths.name ? `${colWidths.name}px` : undefined, minWidth: colWidths.name ? `${colWidths.name}px` : undefined } : {}}>
-                        <div className="col-content" style={collapsedCols.name ? { visibility: 'hidden' } : {}}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <span className="userinitials size-35">{((u.firstname||'')[0]||'')+((u.lastname||'')[0]||'')}</span>
-                            <div>
-                              <div style={{ color: 'var(--moodle-green)', fontWeight: 600 }}>{u.firstname} {u.lastname}</div>
+            {filtered && filtered.length === 0 ? (
+              <div style={{ padding: 18, paddingLeft: 0, textAlign: 'left' }}>
+                <h2 className="h2">Nada que mostrar</h2>
+              </div>
+            ) : (
+              <>
+                <table className="table-moodle" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr>
+                      <th style={{ width: 40, paddingBottom: 0 }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                          <div />
+                          <div className="th-minimize">
+                            <input
+                              ref={selectAllRef}
+                              type="checkbox"
+                              title="Seleccionar todos"
+                              onChange={toggleSelectAll}
+                              checked={headerToggled && (filtered || []).length > 0 && (filtered || []).every(u => selectedIds.has(u.id))}
+                            />
+                          </div>
+                        </div>
+                      </th>
+                      <th data-col="name" ref={(el) => { thRefs.current.name = el; }} style={collapsedCols.name && colWidths.name ? { width: `${colWidths.name}px`, minWidth: `${colWidths.name}px` } : undefined}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                          <div>{collapsedCols.name ? '' : 'Nombre / Apellido(s)'}</div>
+                          <div className="th-minimize">
+                            <button type="button" className="col-toggle" title={collapsedCols.name ? 'Mostrar Nombre completo' : 'Ocultar Nombre completo'} onClick={() => toggleCol('name')}>{collapsedCols.name ? '+' : '−'}</button>
+                          </div>
+                        </div>
+                      </th>
+                      <th data-col="email" ref={(el) => { thRefs.current.email = el; }} style={collapsedCols.email && colWidths.email ? { width: `${colWidths.email}px`, minWidth: `${colWidths.email}px` } : undefined}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                          <div>{collapsedCols.email ? '' : 'Dirección de correo'}</div>
+                          <div className="th-minimize">
+                            <button type="button" className="col-toggle" title={collapsedCols.email ? 'Mostrar Dirección de correo' : 'Ocultar Dirección de correo'} onClick={() => toggleCol('email')}>{collapsedCols.email ? '+' : '−'}</button>
+                          </div>
+                        </div>
+                      </th>
+                      <th data-col="roles" ref={(el) => { thRefs.current.roles = el; }} style={collapsedCols.roles && colWidths.roles ? { width: `${colWidths.roles}px`, minWidth: `${colWidths.roles}px` } : undefined}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                          <div style={{ color: '#000' }}>{collapsedCols.roles ? '' : 'Roles'}</div>
+                          <div className="th-minimize">
+                            <button type="button" className="col-toggle" title={collapsedCols.roles ? 'Mostrar Roles' : 'Ocultar Roles'} onClick={() => toggleCol('roles')}>{collapsedCols.roles ? '+' : '−'}</button>
+                          </div>
+                        </div>
+                      </th>
+                      <th data-col="groups" ref={(el) => { thRefs.current.groups = el; }} style={collapsedCols.groups && colWidths.groups ? { width: `${colWidths.groups}px`, minWidth: `${colWidths.groups}px` } : undefined}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                          <div style={{ color: '#000' }}>{collapsedCols.groups ? '' : 'Grupos'}</div>
+                          <div className="th-minimize">
+                            <button type="button" className="col-toggle" title={collapsedCols.groups ? 'Mostrar Grupos' : 'Ocultar Grupos'} onClick={() => toggleCol('groups')}>{collapsedCols.groups ? '+' : '−'}</button>
+                          </div>
+                        </div>
+                      </th>
+                      <th data-col="lastaccess" ref={(el) => { thRefs.current.lastaccess = el; }} style={collapsedCols.lastaccess && colWidths.lastaccess ? { width: `${colWidths.lastaccess}px`, minWidth: `${colWidths.lastaccess}px` } : undefined}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                          <div>{collapsedCols.lastaccess ? '' : 'Último acceso al curso'}</div>
+                          <div className="th-minimize">
+                            <button type="button" className="col-toggle" title={collapsedCols.lastaccess ? 'Mostrar Último acceso al curso' : 'Ocultar Último acceso al curso'} onClick={() => toggleCol('lastaccess')}>{collapsedCols.lastaccess ? '+' : '−'}</button>
+                          </div>
+                        </div>
+                      </th>
+                      <th data-col="status" ref={(el) => { thRefs.current.status = el; }} style={collapsedCols.status && colWidths.status ? { width: `${colWidths.status}px`, minWidth: `${colWidths.status}px` } : undefined}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                          <div style={{ color: '#000' }}>{collapsedCols.status ? '' : 'Estatus'}</div>
+                          <div className="th-minimize">
+                            <button type="button" className="col-toggle" title={collapsedCols.status ? 'Mostrar Estatus' : 'Ocultar Estatus'} onClick={() => toggleCol('status')}>{collapsedCols.status ? '+' : '−'}</button>
+                          </div>
+                        </div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((u) => (
+                      <tr key={u.id}>
+                        <td>
+                          <input type="checkbox" checked={selectedIds.has(u.id)} onChange={() => toggleSelectOne(u.id)} />
+                        </td>
+                        <td className="user-name" data-col="name" style={collapsedCols.name ? { width: colWidths.name ? `${colWidths.name}px` : undefined, minWidth: colWidths.name ? `${colWidths.name}px` : undefined } : {}}>
+                          <div className="col-content" style={collapsedCols.name ? { visibility: 'hidden' } : {}}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                              <span className="userinitials size-35">{((u.firstname||'')[0]||'')+((u.lastname||'')[0]||'')}</span>
+                              <div>
+                                <div style={{ color: 'var(--moodle-green)', fontWeight: 600 }}>{u.firstname} {u.lastname}</div>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </td>
-                      <td data-col="email" style={collapsedCols.email ? { width: colWidths.email ? `${colWidths.email}px` : undefined, minWidth: colWidths.email ? `${colWidths.email}px` : undefined } : {}}>
-                        <div className="col-content" style={collapsedCols.email ? { visibility: 'hidden' } : {}}>{u.email || '-'}</div>
-                      </td>
-                      <td data-col="roles" style={collapsedCols.roles ? { width: colWidths.roles ? `${colWidths.roles}px` : undefined, minWidth: colWidths.roles ? `${colWidths.roles}px` : undefined } : {}}>
-                        <div className="col-content" style={collapsedCols.roles ? { visibility: 'hidden' } : {}}>{extractRoles(u)}</div>
-                      </td>
-                      <td data-col="groups" style={collapsedCols.groups ? { width: colWidths.groups ? `${colWidths.groups}px` : undefined, minWidth: colWidths.groups ? `${colWidths.groups}px` : undefined } : {}}>
-                        <div className="col-content" style={collapsedCols.groups ? { visibility: 'hidden' } : {}}>{Array.isArray(u.groups) && u.groups.length ? u.groups.map(g => g.name || g).join(', ') : 'No hay grupos'}</div>
-                      </td>
-                      <td data-col="lastaccess" style={collapsedCols.lastaccess ? { width: colWidths.lastaccess ? `${colWidths.lastaccess}px` : undefined, minWidth: colWidths.lastaccess ? `${colWidths.lastaccess}px` : undefined } : {}}>
-                        <div className="col-content" style={collapsedCols.lastaccess ? { visibility: 'hidden' } : {}}>{formatLastAccess(u)}</div>
-                      </td>
-                      <td data-col="status" style={collapsedCols.status ? { width: colWidths.status ? `${colWidths.status}px` : undefined, minWidth: colWidths.status ? `${colWidths.status}px` : undefined } : {}}>
-                        <div className="col-content" style={collapsedCols.status ? { visibility: 'hidden' } : {}}>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                            {isActiveInCourse(u) ? (
-                              <span className="badge badge-success">Activo</span>
-                            ) : (
-                              <span className="badge badge-warning">Suspendido</span>
-                            )}
-                            <span className="status-icons" aria-hidden="true">
-                              <i className="icon fa fa-info-circle fa-fw" title="Matriculación manual" role="img" aria-label="Matriculación manual"></i>
-                              <i className="icon fa fa-cog fa-fw" title="Editar matrícula" role="img" aria-label="Editar matrícula"></i>
-                              <i className="icon fa fa-trash fa-fw" title="Dar de baja" role="img" aria-label="Dar de baja"></i>
-                            </span>
+                        </td>
+                        <td data-col="email" style={collapsedCols.email ? { width: colWidths.email ? `${colWidths.email}px` : undefined, minWidth: colWidths.email ? `${colWidths.email}px` : undefined } : {}}>
+                          <div className="col-content" style={collapsedCols.email ? { visibility: 'hidden' } : {}}>{u.email || '-'}</div>
+                        </td>
+                        <td data-col="roles" style={collapsedCols.roles ? { width: colWidths.roles ? `${colWidths.roles}px` : undefined, minWidth: colWidths.roles ? `${colWidths.roles}px` : undefined } : {}}>
+                          <div className="col-content" style={collapsedCols.roles ? { visibility: 'hidden' } : {}}>{extractRoles(u)}</div>
+                        </td>
+                        <td data-col="groups" style={collapsedCols.groups ? { width: colWidths.groups ? `${colWidths.groups}px` : undefined, minWidth: colWidths.groups ? `${colWidths.groups}px` : undefined } : {}}>
+                          <div className="col-content" style={collapsedCols.groups ? { visibility: 'hidden' } : {}}>{Array.isArray(u.groups) && u.groups.length ? u.groups.map(g => g.name || g).join(', ') : 'No hay grupos'}</div>
+                        </td>
+                        <td data-col="lastaccess" style={collapsedCols.lastaccess ? { width: colWidths.lastaccess ? `${colWidths.lastaccess}px` : undefined, minWidth: colWidths.lastaccess ? `${colWidths.lastaccess}px` : undefined } : {}}>
+                          <div className="col-content" style={collapsedCols.lastaccess ? { visibility: 'hidden' } : {}}>{formatLastAccess(u)}</div>
+                        </td>
+                        <td data-col="status" style={collapsedCols.status ? { width: colWidths.status ? `${colWidths.status}px` : undefined, minWidth: colWidths.status ? `${colWidths.status}px` : undefined } : {}}>
+                          <div className="col-content" style={collapsedCols.status ? { visibility: 'hidden' } : {}}>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                              {isActiveInCourse(u) ? (
+                                <span className="badge badge-success">Activo</span>
+                              ) : (
+                                <span className="badge badge-warning">Suspendido</span>
+                              )}
+                              <span className="status-icons" aria-hidden="true">
+                                <i className="icon fa fa-info-circle fa-fw" title="Matriculación manual" role="img" aria-label="Matriculación manual"></i>
+                                <i className="icon fa fa-cog fa-fw" title="Editar matrícula" role="img" aria-label="Editar matrícula"></i>
+                                <i className="icon fa fa-trash fa-fw" title="Dar de baja" role="img" aria-label="Dar de baja"></i>
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
           </>
         )}
       </div>
@@ -768,6 +772,21 @@ export default function EnrolledUsersView({ course, onClose }) {
               </optgroup>
             </select>
           </label>
+        </div>
+        {/* New action button placed one line under the bulk-action selector and aligned right */}
+        <div style={{ marginTop: 6, display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+          <button
+            type="button"
+            className="btn-moodle btn-primary"
+            onClick={() => {
+              // placeholder behaviour: open the same flow as the top-level matricular
+              console.debug('Bulk: Matricular usuarios clicked', Array.from(selectedIds));
+            }}
+            disabled={!(selectedIds && selectedIds.size > 0)}
+            style={{ background: 'var(--moodle-green)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 12, fontWeight: 700 }}
+          >
+            Matricular usuarios
+          </button>
         </div>
       </div>
     </div>
