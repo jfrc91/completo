@@ -456,6 +456,18 @@ export default function EnrolledUsersView({ course, onClose }) {
     return true;
   };
 
+  const [formAction, setFormAction] = useState('');
+
+  const handleFormAction = (e) => {
+    const val = e.target.value || '';
+    if (!val) return setFormAction('');
+    // small placeholder action: log selected bulk action.
+    // Later: implement navigation, modal or API call depending on value.
+    console.debug('EnrolledUsersView: bulk action selected', val);
+    // reset to placeholder option
+    setFormAction('');
+  };
+
 
   // Filter handlers for FiltersPanel
   const addCondition = () => {
@@ -720,6 +732,43 @@ export default function EnrolledUsersView({ course, onClose }) {
             </table>
           </>
         )}
+      </div>
+      {/* Bulk action control placed at panel level and aligned to page start */}
+      <div style={{ paddingLeft: 0 }}>
+        <div className="userlist buttons" style={{ marginTop: 12, padding: '8px 0 18px 0' }}>
+          <label className="form-inline" style={{ fontSize: 14, color: '#333', paddingLeft: 0 }}>
+            Con los usuarios seleccionados...
+            <select
+              id="formactionid"
+              className="select custom-select ml-2"
+              name="formaction"
+              value={formAction}
+              onChange={(e) => { setFormAction(e.target.value); handleFormAction(e); }}
+              disabled={(selectedIds && selectedIds.size === 0)}
+              style={{ display: 'inline-block', verticalAlign: 'middle', maxWidth: 480, marginLeft: '15px' }}
+            >
+              <option value="" key="opt-default">Elegir...</option>
+              <option value="#messageselect">Enviar un mensaje</option>
+              <option value="#addgroupnote">Agregar una nueva anotación</option>
+              <optgroup label="Descargar datos de tabla como">
+                <option value="bulkchange.php?operation=download_participants&dataformat=csv">Valores separados por comas (.csv)</option>
+                <option value="bulkchange.php?operation=download_participants&dataformat=excel">Microsoft Excel (.xlsx)</option>
+                <option value="bulkchange.php?operation=download_participants&dataformat=html">Tabla HTML</option>
+                <option value="bulkchange.php?operation=download_participants&dataformat=json">Javascript Object Notation (.json)</option>
+                <option value="bulkchange.php?operation=download_participants&dataformat=ods">OpenDocument (.ods)</option>
+                <option value="bulkchange.php?operation=download_participants&dataformat=pdf">Portable Document Format (.pdf)</option>
+              </optgroup>
+              <optgroup label="Matriculación manual">
+                <option value="bulkchange.php?plugin=manual&operation=editselectedusers">Editar las matrículas de usuario seleccionadas</option>
+                <option value="bulkchange.php?plugin=manual&operation=deleteselectedusers">Eliminar las matrículas de usuario seleccionadas</option>
+              </optgroup>
+              <optgroup label="Auto-matriculación">
+                <option value="bulkchange.php?plugin=self&operation=editselectedusers">Editar las matrículas de usuario seleccionadas</option>
+                <option value="bulkchange.php?plugin=self&operation=deleteselectedusers">Eliminar las matrículas de usuario seleccionadas</option>
+              </optgroup>
+            </select>
+          </label>
+        </div>
       </div>
     </div>
   );
