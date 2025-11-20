@@ -48,7 +48,7 @@ export default function SidebarCalendar() {
   }, [displayed]);
 
   return (
-    <div className="sidebar-calendar-card" style={{ marginTop: 12 }}>
+    <div className="sidebar-calendar-card" style={{ marginTop: 0 }}>
       <div className="card-body p-3">
         <h6 id="instance-49-header" className="card-title text-uppercase bg-white p-2 font-weight-bold" style={{ color: 'var(--moodle-green)', borderRadius: 12, boxShadow: '0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08)', margin: 0 }}>Calendario</h6>
 

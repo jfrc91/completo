@@ -10,8 +10,8 @@
   --moodle-green-light: #E6EFDC; /* table header */
   /* sidebar width history: original 340px -> +5% -> 357px -> +5% -> 375px -> +10% -> ~413px
     now reduced by 1% to slightly narrow the sidebar */
-  /* slight micro-adjustment: increase previous 409px by 0.1% -> ~409.41px */
-  --sidebar-width: 409.41px; /* +0.1% */
+  /* Sidebar width: tuned to match mock. Reduce from 409.41px -> 370px as requested */
+  --sidebar-width: 370px;
   --moodle-grey-bg: #F5F7F6; /* page background */
   --moodle-text: #333333;
   --moodle-accent: #0D47A1; /* blue breadcrumb / links */
@@ -42,33 +42,69 @@
   height: auto;
 }
 
-/* Sidebar Section */
+/* Sidebar Section - base structure (visual styles are applied to match the calendar card
+   in a single place later in the file to avoid nested, conflicting containers) */
 .sidebar-section {
-  margin-bottom: 24px;
-  background: #cccccc;
-  border-radius: 8px;
-  margin: 8px 8px;
-  padding: 8px 0;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  margin-bottom: 8px; /* further reduced gap between stacked sidebar sections (was 16px) */
+  padding: 3px; /* halved outer padding (was 6px) */
+}
+
+/* Ensure stacked sidebar sections (NAVEGACIÓN, ADMINISTRACIÓN, etc.) have a consistent
+   8px gap between them and no extra top margins from nested elements. This targets only
+   sections inside the main sidebar to avoid affecting other panel layouts. */
+.zajuna-sidebar .sidebar-section + .sidebar-section {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+/* Make the visible inner boxes (nav/admin bodies and calendar body) use the
+   same computed width so they render identically. We subtract 8px from 100%
+   to account for small internal borders/padding differences and produce a
+   consistent measured width (~342px with the current --sidebar-width). */
+.zajuna-sidebar .sidebar-section .sidebar-section-body,
+.zajuna-sidebar .sidebar-calendar-card .card-body {
+  box-sizing: border-box; /* ensure padding/border included in width */
+  width: calc(100% - 8px);
+}
+
+/* Enforce 15px font for sidebar section titles and calendar labels (NAVEGACIÓN / ADMIN / CALENDARIO) */
+.zajuna-sidebar .sidebar-section .sidebar-section-title,
+.zajuna-sidebar .sidebar-calendar-card .card-title,
+.zajuna-sidebar .sidebar-calendar-card .calendar-nav .calendar-month-label,
+.zajuna-sidebar .sidebar-calendar-card .calendarmonth thead th {
+  font-size: 15px !important;
+  line-height: 1;
+}
+
+/* Force all main sidebar inner containers to a fixed visual width of 337px
+   and center them inside the sidebar. This makes NAV/ADMIN/CALENDAR etc.
+   render with the same measured width regardless of internal padding/borders. */
+.zajuna-sidebar .sidebar-section .sidebar-section-body,
+.zajuna-sidebar .sidebar-calendar-card .card-body,
+.zajuna-sidebar .categories-list,
+.zajuna-sidebar .courses-list,
+.zajuna-sidebar .filters-panel {
+  box-sizing: border-box;
+  width: 337px;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .sidebar-section-header {
-  padding: 8px 12px;
-  background: #ffffff;
-  border-radius: 6px;
-  margin: 0 8px 8px 8px;
+  margin: 0;
 }
 
 .sidebar-section-title {
-  font-size: 12px;
   font-weight: 700;
   color: var(--moodle-green);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1;
 }
 
 .sidebar-section-content {
-  padding: 4px 0;
+  padding: 0;
 }
 
 /* Sidebar Nav Items */
@@ -109,7 +145,11 @@
   background: var(--moodle-green-light);
   font-weight: 600;
 }
-
+.sidebar-section-title {
+  font-weight: 700;
+  color: var(--moodle-green);
+  display: inline-block;
+}
 .nav-item-chevron {
   display: inline-flex;
   align-items: center;
@@ -1453,26 +1493,28 @@ html,body,#root {
 .users-category-page .field-with-icons { align-items: flex-start !important; }
 
 /* Sidebar calendar card (visible on Enrolled Users view) */
-.sidebar-calendar-card { padding: 8px; /* local override: ensure calendar footer blue matches header blue */
+.sidebar-calendar-card { padding: 4px; /* halved from 8px to match NAV/ADMIN spacing */
   --alternate-background: var(--moodle-header-blue);
+  margin-top: 0; /* ensure no extra gap above the calendar */
+  margin-bottom: 8px; /* match section gap */
 }
-.sidebar-calendar-card .card-body { background-color: #d6d6d6; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.08); padding: 12px; }
-.sidebar-calendar-card .card-title { color: var(--moodle-green); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08); background: #fff; padding: 6px 10px; font-weight:700; }
-.sidebar-calendar-card .maincalendar { margin-top: 8px; }
+.sidebar-calendar-card .card-body { background-color: #d6d6d6; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.08); padding: 8px; border: 1px solid #bdbdbd; }
+.sidebar-calendar-card .card-title { color: var(--moodle-green); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08); background: #fff; padding: 3px 5px; font-weight:700; }
+.sidebar-calendar-card .maincalendar { margin-top: 4px; }
 .sidebar-calendar-card .calendarwrapper { background: transparent; }
 .sidebar-calendar-card .calendarmonth { width: 100%; border-collapse: collapse; }
-.sidebar-calendar-card .calendarmonth thead th { font-weight: 700; color: #333; padding: 6px 4px; font-size: 15px; }
-.sidebar-calendar-card .calendarmonth td { padding: 6px 4px; text-align: center; font-size: 13px; }
+.sidebar-calendar-card .calendarmonth thead th { font-weight: 700; color: #333; padding: 3px 2px; font-size: 15px; }
+.sidebar-calendar-card .calendarmonth td { padding: 3px 2px; text-align: center; font-size: 13px; }
 .sidebar-calendar-card .calendarmonth td .day-number-circle { display: inline-block; width: 28px; height: 28px; border-radius: 50%; line-height: 28px; }
 .sidebar-calendar-card .calendarmonth td.today .day-number-circle { background: var(--moodle-green); color: #fff; }
-.sidebar-calendar-card .footer .bottom { margin-top: 8px; }
+.sidebar-calendar-card .footer .bottom { margin-top: 4px; }
 .sidebar-calendar-card a { color: #1d5a1d; text-decoration: none; }
 .sidebar-calendar-card a:hover { text-decoration: underline; }
 
 /* Separator for the calendar footer */
 .sidebar-calendar-card .footer {
-  margin-top: 8px; /* space between white box and the divider */
-  padding-top: 8px; /* same space after the divider before the links */
+  margin-top: 4px; /* space between white box and the divider (halved) */
+  padding-top: 4px; /* same space after the divider before the links (halved) */
   border-top: 1px solid #bbbbbb; /* thin divider between white box and links (slightly stronger) */
 }
 /* Default footer links: use Moodle header blue; hover color will follow global a:hover rules */
@@ -1482,12 +1524,46 @@ html,body,#root {
 }
 
 /* Calendar nav inside white box */
-.sidebar-calendar-card .calendar-nav { border-bottom: none; padding-bottom: 8px; }
+.sidebar-calendar-card .calendar-nav { border-bottom: none; padding-bottom: 4px; }
 .sidebar-calendar-card .calendar-nav .calendar-month-label { text-transform: lowercase; font-size: 14px; color: #111; }
 .sidebar-calendar-card .calendar-nav-btn { color: #111; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; }
 .sidebar-calendar-card .calendar-nav-btn:hover { color: #053449; }
 .sidebar-calendar-card .calendar-nav svg { display: block; }
 .sidebar-calendar-card .calendarmonth thead th { color: #111; }
+
+/* NAV / ADMIN pills should reuse the calendar pill visual language but without altering
+   the calendar component itself. We implement this only for sidebar sections. */
+.sidebar-section .sidebar-section-header {
+  color: var(--moodle-green);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+  background: #fff;
+  /* Make the pill fill the available inner width of its body container so it
+     adapts automatically when the sidebar width changes. Use box-sizing so
+     padding is included in the computed width. */
+  width: 100%;
+  height: 35.19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 10px; /* keep horizontal padding while fixed height centers text */
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  margin: 0 0 6px 0;
+  box-sizing: border-box;
+}
+
+/* Make the section body reuse the calendar card body styles (only for sidebar sections) */
+.sidebar-section .sidebar-section-body {
+  background-color: #d6d6d6;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,.1), 0 1px 3px rgba(0,0,0,.08);
+  padding: 16px; /* make body padding consistent with design and JS inline values */
+  box-sizing: border-box;
+  /* subtle outer contour line to match Moodle visual language (slightly darker) */
+  border: 1px solid #bdbdbd;
+}
 
 /* restore glyph arrow appearance used previously */
 .sidebar-calendar-card .calendar-nav-arrow {
@@ -1521,16 +1597,58 @@ html,body,#root {
   align-items: center !important;
 }
 
-/* ==========================
-   USERS CATEGORY PAGE
-   ========================== */
-.users-category-page {
-  /* Bring the main title slightly higher to align with the sidebar section header */
-  padding: 8px 5px 20px 5px;
-  background: #fff;
+/* Apply calendar container styles to general sidebar sections (NAVEGACIÓN, ADMINISTRACIÓN)
+   so they visually match the calendar card: gray body, white title pill, rounded corners, shadow. */
+.sidebar-section {
+  padding: 3px; /* halved outer padding to tighten vertical spacing between sections (was 6px) */
 }
-
-/* COURSES/CATEGORIES PANEL (Moodle-like container) */
+.sidebar-section .sidebar-section-header {
+  /* title pill that matches .card-title */
+  display: inline-flex;
+  background: #fff;
+  padding: 3px 5px; /* halved from 6px 10px */
+  border-radius: 12px;
+  font-weight: 700;
+  color: var(--moodle-green);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: flex-start;
+}
+.sidebar-section .sidebar-section-title {
+  font-size: 16px; /* increased per request for NAV/ADMIN */
+  line-height: 1;
+}
+.sidebar-section .sidebar-section-body {
+  background-color: #d6d6d6; /* same gray as calendar body */
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,.1), 0 1px 3px rgba(0,0,0,.08);
+  padding: 8px; /* halved from 16px */
+  box-sizing: border-box;
+  /* subtle outer contour line to match Moodle visual language (slightly darker) */
+  border: 1px solid #bdbdbd;
+}
+.sidebar-section .sidebar-section-header {
+  display: inline-flex;
+  background: #fff;
+  padding: 3px 5px; /* halved from 6px 10px */
+  border-radius: 12px;
+  font-weight: 700;
+  color: var(--moodle-green);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: flex-start;
+  margin: 0 0 3px 0; /* halved from 6px */
+}
+.sidebar-section .sidebar-section-title {
+  font-size: 16px; /* increased per request for NAV/ADMIN */
+  line-height: 1;
+}
+.sidebar-section .sidebar-section-content {
+  background: transparent;
+  padding: 0;
+}
 .courses-manage-top {
   display: flex;
   gap: 12px;
@@ -2085,13 +2203,11 @@ html,body,#root {
 .initial-letter .reset-table-prefs-wrapper {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 8px;
-}
-.initial-row {
-  display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
+  margin: 0 0 8px 0;
+}
+.sidebar-section {
+  padding: 6px; /* reduced outer padding to tighten vertical spacing between sections */
 }
 .initial-label {
   min-width: 80px;
@@ -2105,6 +2221,14 @@ html,body,#root {
   align-items: center;
   gap: 0; /* collapse gap so boxes touch */
   flex-wrap: nowrap; /* keep on single line */
+}
+
+/* Ensure the label and the segmented control sit on the same line */
+.initial-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
 }
 .initial-btn {
   height: 28px;
