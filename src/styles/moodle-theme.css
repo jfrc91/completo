@@ -1531,6 +1531,60 @@ html,body,#root {
 .sidebar-calendar-card .calendar-nav svg { display: block; }
 .sidebar-calendar-card .calendarmonth thead th { color: #111; }
 
+/* Upcoming events small box reused under calendar */
+.upcoming-events-box {
+  background: transparent; /* outer container keeps section body grey */
+}
+.upcoming-events-box .upcoming-events-empty {
+  background: #fff;
+  border-radius: 8px;
+  /* Fixed pill size requested: 303x34 */
+  width: 303px !important;
+  height: 34px !important;
+  min-width: 303px !important;
+  min-height: 34px !important;
+  padding: 0 10px !important; /* horizontal breathing room inside fixed height */
+  color: #333;
+  margin-bottom: 8px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.02), 0 2px 4px rgba(0,0,0,0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px; /* requested: No hay eventos próximos at 15px */
+  line-height: 1.1;
+}
+.upcoming-events-box .upcoming-events-footer a {
+  color: var(--moodle-header-blue);
+  text-decoration: none;
+  font-size: 13px; /* requested: Ir al calendario... at 13px */
+}
+.upcoming-events-box .upcoming-events-footer a:hover { text-decoration: underline; }
+
+/* Make the upcoming-section header pill match the small white box used for the "No hay eventos próximos" state
+   (same padding, border-radius, background and subtle inset border). We scope it under .zajuna-sidebar
+   and the .upcoming-section class added to the SidebarSection root so other section pills remain unchanged. */
+.zajuna-sidebar .sidebar-section.upcoming-section .sidebar-section-header {
+  background: #fff;
+  border-radius: 8px; /* match .upcoming-events-empty */
+  padding: 8px 10px; /* same internal padding */
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.02), 0 2px 4px rgba(0,0,0,0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 14.4px 0 !important; /* reduced by 40% from 24px -> 14.4px */
+  font-size: 14px; /* match pill text sizing */
+}
+.zajuna-sidebar .sidebar-section.upcoming-section .sidebar-section-title {
+  font-size: 14px;
+  color: var(--moodle-green);
+}
+
 /* NAV / ADMIN pills should reuse the calendar pill visual language but without altering
    the calendar component itself. We implement this only for sidebar sections. */
 .sidebar-section .sidebar-section-header {
@@ -2204,7 +2258,7 @@ html,body,#root {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  margin: 0 0 8px 0;
+  margin: 0 0 24px 0 !important; /* increased gap (triple) between header and upcoming-events box) */
 }
 .sidebar-section {
   padding: 6px; /* reduced outer padding to tighten vertical spacing between sections */
@@ -3836,3 +3890,44 @@ html,body,#root {
   .atto-btn .atto-icon, .atto-btn svg { width: 16px; height: 16px; }
   .atto-format-btn { min-width: 48px; height: 34px; }
 }
+
+/* ===== Override: force white title pills to exact size 303x34 =====
+   Use a high-specificity selector under .zajuna-sidebar and !important for
+   width/height to ensure these fixed dimensions take precedence over earlier
+   fluid rules. This keeps the visual pills consistent across NAV/ADMIN/CALENDAR
+   and the upcoming section. If you later want them to expand responsively,
+   remove the fixed width/height declarations. */
+.zajuna-sidebar .sidebar-section .sidebar-section-header,
+.zajuna-sidebar .sidebar-section.upcoming-section .sidebar-section-header,
+.zajuna-sidebar .sidebar-calendar-card .card-title {
+  width: 303px !important;
+  height: 34px !important;
+  min-width: 303px !important;
+  min-height: 34px !important;
+  padding: 0 10px !important; /* keep horizontal padding inside fixed height */
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.06) !important;
+}
+
+/* ensure title text uses a stable font-size and truncates inside the fixed pill */
+.zajuna-sidebar .sidebar-section .sidebar-section-title,
+.zajuna-sidebar .sidebar-calendar-card .card-title {
+  font-size: 14px !important;
+  line-height: 1 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Note: Fixed-width pills may leave extra horizontal space inside the sidebar
+   if the sidebar inner container is wider than 303px. This is intentional per
+   the requested pixel dimensions. If you want the pill centered inside the
+   section body, add 'margin-left: auto; margin-right: auto;' to the selectors. */

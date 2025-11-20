@@ -156,6 +156,16 @@ function ZajunaSidebar() {
 
       {/* Calendario funcional (componente) */}
       {showCalendar && <SidebarCalendar />}
+
+      {/* Próximos eventos: aparece solo en la vista de usuarios matriculados */}
+      {showCalendar && (
+        <SidebarSection title="PRÓXIMOS EVENTOS" defaultOpen={true} className="upcoming-section">
+          <div className="upcoming-events-box">
+            <div className="upcoming-events-empty">No hay eventos próximos</div>
+            <div className="upcoming-events-footer"><a href="/calendar">Ir al calendario...</a></div>
+          </div>
+        </SidebarSection>
+      )}
     </aside>
   );
 }
