@@ -3,6 +3,8 @@ import SidebarSection from "../components/Sidebar/SidebarSection";
 import SidebarNavItem from "../components/Sidebar/SidebarNavItem";
 import SidebarSearch from "../components/Sidebar/SidebarSearch";
 import "../styles/moodle-theme.css";
+import { useLocation } from 'react-router-dom';
+import SidebarCalendar from '../components/Sidebar/SidebarCalendar';
 
 function ZajunaSidebar() {
   const [expandedItems, setExpandedItems] = useState({
@@ -20,6 +22,10 @@ function ZajunaSidebar() {
       [key]: !prev[key],
     }));
   };
+
+  // show the calendar card only when viewing enrolled users (route: /courses/:id/enrolled)
+  const location = useLocation();
+  const showCalendar = location && location.pathname && /\/courses\/[\w-]+\/enrolled/.test(location.pathname);
 
   return (
     <aside className="zajuna-sidebar">
@@ -147,6 +153,9 @@ function ZajunaSidebar() {
 
         <SidebarSearch placeholder="Ajustes de búsqueda" />
       </SidebarSection>
+
+      {/* Calendario funcional (componente) */}
+      {showCalendar && <SidebarCalendar />}
     </aside>
   );
 }
