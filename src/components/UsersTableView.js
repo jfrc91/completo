@@ -276,7 +276,7 @@ export default function UsersTableView() {
           }
         `}</style>
         <div className="moodle-top-row">
-          <h1 className="moodle-title">{total} Usuarios</h1>
+          <h2 className="moodle-title h2">{total} Usuarios</h2>
         </div>
         
         <div style={{ marginTop: 8 }}>

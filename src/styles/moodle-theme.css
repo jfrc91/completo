@@ -3860,6 +3860,12 @@ html,body,#root {
   }
 }
 
+/* Utility heading size class used for totals */
+.h2 {
+  font-size: 1.875rem; /* 30px approx */
+  line-height: 1.15;
+}
+
 /* Slightly larger H5P icon to match user's request */
 .atto-h5p-icon {
   width: 24px !important;
