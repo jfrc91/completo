@@ -3923,6 +3923,13 @@ html,body,#root {
   box-shadow: 0 2px 4px rgba(0,0,0,0.06) !important;
 }
 
+/* Increase the gap between the section pill and the first item specifically
+   for NAVEGACIÓN and ADMINISTRACIÓN so the pill has breathing room. */
+.zajuna-sidebar .sidebar-section.nav-section .sidebar-section-header,
+.zajuna-sidebar .sidebar-section.admin-section .sidebar-section-header {
+  margin-bottom: 18px !important;
+}
+
 /* ensure title text uses a stable font-size and truncates inside the fixed pill */
 .zajuna-sidebar .sidebar-section .sidebar-section-title,
 .zajuna-sidebar .sidebar-calendar-card .card-title {
@@ -3937,3 +3944,86 @@ html,body,#root {
    if the sidebar inner container is wider than 303px. This is intentional per
    the requested pixel dimensions. If you want the pill centered inside the
    section body, add 'margin-left: auto; margin-right: auto;' to the selectors. */
+
+/* Define tertiary color for hover background (user-provided) and ensure
+   navigation/admin hover shows this background while keeping text color stable. */
+:root { --tertiary: #f2ffe5; }
+
+/* Sidebar navigation/admin hover behaviour: use tertiary background and
+   prevent the text from turning green on hover. Scoped under .zajuna-sidebar
+   and .sidebar-section so it only applies to the NAV/ADMIN sections. */
+.zajuna-sidebar .sidebar-section .sidebar-nav-link:hover {
+  background: var(--tertiary) !important;
+}
+
+.zajuna-sidebar .sidebar-section .sidebar-nav-link:hover .nav-item-text,
+.zajuna-sidebar .sidebar-section .sidebar-nav-link:hover .nav-item-text a,
+.zajuna-sidebar .sidebar-section .nav-item-text:hover,
+.zajuna-sidebar .sidebar-section .nav-item-text a:hover {
+  color: #222222 !important; /* keep dark text on hover */
+  text-decoration: none !important;
+}
+
+/* Also ensure chevrons and icons remain the same color on hover */
+.zajuna-sidebar .sidebar-section .sidebar-nav-link:hover .nav-item-icon,
+.zajuna-sidebar .sidebar-section .sidebar-nav-link:hover .nav-item-chevron {
+  color: inherit !important;
+}
+
+/* Make NAV/ADMIN links render as fully rounded pills like the reference image.
+   Keep left padding from level rules so nested items remain indented. Only
+   override top/bottom/right padding, height, gap and shape here. */
+.zajuna-sidebar .sidebar-section .sidebar-nav-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: auto !important;         /* allow the pill to size to its content */
+  min-height: 28px !important;     /* keep a sensible minimum */
+  line-height: 1.2 !important;     /* avoid extra vertical space but preserve descenders */
+  padding: 4px 12px !important;    /* vertical padding controls effective height */
+  border-radius: 999px !important; /* fully rounded pill */
+  box-sizing: border-box !important;
+  transition: background 0.12s ease, transform 0.06s ease !important;
+  /* make pill stretch to container while leaving left offset for indentation */
+  width: 100% !important;
+}
+
+.zajuna-sidebar .sidebar-section .sidebar-nav-link .nav-item-icon {
+  width: 1em !important;           /* scale with font-size */
+  height: 1em !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: 4px !important;
+  flex: 0 0 1em !important;
+}
+
+/* Make the pill start at the item (respecting indentation) and extend to the end
+   of the sidebar container. We implement by giving the link full width and applying
+   a left margin equal to the previous indentation. Also reduce internal left padding
+   so content sits inside the pill. */
+.sidebar-nav-item.level-1 .sidebar-nav-link {
+  margin-left: 20px !important; /* previous indent */
+  width: calc(100% - 20px) !important;
+  padding-left: 12px !important; /* internal left padding inside pill */
+}
+.sidebar-nav-item.level-2 .sidebar-nav-link {
+  margin-left: 32px !important;
+  width: calc(100% - 32px) !important;
+  padding-left: 12px !important;
+}
+.sidebar-nav-item.level-3 .sidebar-nav-link {
+  margin-left: 44px !important;
+  width: calc(100% - 44px) !important;
+  padding-left: 12px !important;
+}
+
+.zajuna-sidebar .sidebar-section .sidebar-nav-link .nav-item-text,
+.zajuna-sidebar .sidebar-section .sidebar-nav-link .nav-item-text a {
+  color: #222222 !important; /* keep dark text */
+  font-size: 14px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+

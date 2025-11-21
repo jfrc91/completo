@@ -30,7 +30,7 @@ function ZajunaSidebar() {
   return (
     <aside className="zajuna-sidebar">
       {/* Sección NAVEGACIÓN */}
-      <SidebarSection title="NAVEGACIÓN" defaultOpen={true}>
+      <SidebarSection title="NAVEGACIÓN" defaultOpen={true} className="nav-section">
         <SidebarNavItem 
           text="Área personal" 
           hasChildren={true}
@@ -85,7 +85,7 @@ function ZajunaSidebar() {
       </SidebarSection>
 
       {/* Sección ADMINISTRACIÓN */}
-      <SidebarSection title="ADMINISTRACIÓN" defaultOpen={true}>
+      <SidebarSection title="ADMINISTRACIÓN" defaultOpen={true} className="admin-section">
         {/* Administración del sitio (colapsable) */}
         <SidebarNavItem
           text="Administración del sitio"
