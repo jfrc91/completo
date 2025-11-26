@@ -6,10 +6,11 @@ export default function AttoButton({ title, onClick, children, active, disabled,
     <button
       type="button"
       className={classes}
-      title={title}
+      data-title={title}
       aria-pressed={active ? 'true' : 'false'}
       aria-label={ariaLabel || title}
       onClick={onClick}
+      onMouseDown={(e) => e.preventDefault()}
       disabled={disabled}
     >
       {children}
