@@ -1829,6 +1829,13 @@ html,body,#root {
   font-weight: 400 !important;
 }
 
+/* Make left panel titles normal weight (e.g. the 'Categorías' heading)
+   Keep high specificity and use !important to override the global .panel-title
+   which intentionally uses a heavier weight in some contexts. */
+.left-panel .panel-title {
+  font-weight: 400 !important;
+}
+
 /* But keep the panel title styling separate (it may be larger/bolder) */
 .panel-title {
   font-size: 14px;

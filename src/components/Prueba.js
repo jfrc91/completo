@@ -203,3 +203,4 @@ let proximoVencimiento84;
 let recursosDescargados84;
 let interaccionesForo85;
 let certificadosObtenidos87;
+let feedbackInstructor86;
