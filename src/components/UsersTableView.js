@@ -10,6 +10,7 @@ export default function UsersTableView() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
+  const [fullTotal, setFullTotal] = useState(null); // total without filters (full dataset)
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage] = useState(25);
   const [filters, setFilters] = useState([]);
@@ -137,7 +138,10 @@ export default function UsersTableView() {
 
         setUsers(usersList);
         // Si el backend no nos da total, asumimos longitud
-        setTotal(Array.isArray(data?.total) ? data.total : (data?.total ?? usersList.length));
+        const computedTotal = Array.isArray(data?.total) ? data.total : (data?.total ?? usersList.length);
+        setTotal(computedTotal);
+        // Capture full dataset total when there are no filters active
+        setFullTotal((prev) => prev ?? computedTotal);
       }
     } catch (error) {
       console.error("Error al cargar usuarios:", error);
@@ -225,6 +229,8 @@ export default function UsersTableView() {
       return pages;
     };
 
+    // If a filter/search is active and results fit on one page, hide the pager
+    if ((filters.length > 0 || (filterValue && filterValue.trim() !== '')) && total <= perPage) return null;
     // Do not render pager if there are no pages
     if (totalPages < 1) return null;
 
@@ -276,26 +282,30 @@ export default function UsersTableView() {
           }
         `}</style>
         <div className="moodle-top-row">
-          <h2 className="moodle-title h2">{total} Usuarios</h2>
+          <h2 className="moodle-title h2">
+            {(
+              filters.length > 0 || filterValue.trim() || lastNameVal.trim() || firstNameVal.trim() || usernameVal.trim() || emailVal.trim()
+            ) ? `${total} / ${fullTotal ?? total} Usuarios` : `${fullTotal ?? total} Usuarios`}
+          </h2>
         </div>
         
         <div style={{ marginTop: 8 }}>
           <Pagination position="top" />
         </div>
 
-        <div className="moodle-filter" style={{ borderBottom: 'none' }}>
-          <div className="filter-header" style={{ marginLeft: -18 }}>
+        <div className="moodle-filter" style={{ borderBottom: 'none', paddingLeft: 0, paddingBottom:0 }}>
+          <div className="filter-header" style={{ marginLeft: 0 }}>
             <button
               className={`filter-toggle moodle-chevron-toggle${showFilterSection ? '' : ' closed'}`}
               onClick={() => setShowFilterSection((v) => !v)}
               aria-expanded={showFilterSection}
               aria-controls="filter-body"
-              style={{ fontSize: 16, fontWeight: 400, color: '#333', display: 'flex', alignItems: 'center', gap: 12, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+              style={{ fontSize: 16, fontWeight: 400, color: '#333', display: 'flex', alignItems: 'center', gap: 0, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
             >
-              <span className="moodle-chevron-circle" tabIndex={-1} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: '50%', transition: 'background 0.15s', marginRight: 8 }}>
-                <svg className="chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"
+              <span className="moodle-chevron-circle" tabIndex={-1} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '50%', transition: 'background 0.15s', marginRight: 5 }}>
+                <svg className="chevron" width="30" height="30" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"
                   style={{ transform: showFilterSection ? 'rotate(0deg)' : 'rotate(-90deg)', transition: 'transform 0.2s' }}>
-                  <path d="M6 8L10 12L14 8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M6 8L10 12L14 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </span>
               <span className="filter-title" style={{ fontSize: 16, fontWeight: 400, color: '#333' }}>Nuevo filtro</span>
@@ -327,7 +337,7 @@ export default function UsersTableView() {
               <button
                 type="button"
                 onClick={() => setShowMoreFilters((v) => !v)}
-                style={{ background: 'none', border: 'none', color: '#39A900', fontSize: 14, textDecoration: 'none', cursor: 'pointer', marginLeft: 0 }}
+                style={{ background: 'none', border: 'none', color: '#39A900', fontSize: 14, textDecoration: 'none', cursor: 'pointer', marginLeft: 0, paddingLeft: 0 }}
               >
                 {showMoreFilters ? 'Mostrar menos...' : 'Mostrar más...'}
               </button>
@@ -400,7 +410,7 @@ export default function UsersTableView() {
                 </div>
               </>
             )}
-            <div className="filter-actions actions-aligned" style={{ marginTop: 12 }}>
+            <div className="filter-actions actions-aligned" style={{ marginTop: 15, marginLeft: 350 }}>
               <button className="btn-moodle" onClick={handleAddFilter}>Añadir filtro</button>
             </div>
           </div>
@@ -408,7 +418,7 @@ export default function UsersTableView() {
         </div>
 
         {filters.length > 0 && (
-          <div style={{ padding: '12px 0 0 0' }}>
+          <div style={{ padding: '15px 0 0 0' }}>
             <div style={{ borderTop: '1px solid #d6d6d6', marginBottom: 12 }}></div>
             <div className="filter-header">
               <button
@@ -416,12 +426,12 @@ export default function UsersTableView() {
                 onClick={() => setShowActiveFilters((v) => !v)}
                 aria-expanded={showActiveFilters}
                 aria-controls="active-filters-body"
-                style={{ fontSize: 16, fontWeight: 400, color: '#333', display: 'flex', alignItems: 'center', gap: 12, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                style={{ fontSize: 16, fontWeight: 400, color: '#333', display: 'flex', alignItems: 'center', gap: 0, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
               >
-                <span className="moodle-chevron-circle" tabIndex={-1} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: '50%', transition: 'background 0.15s', marginRight: 8 }}>
-                  <svg className="chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"
+                <span className="moodle-chevron-circle" tabIndex={-1} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '50%', transition: 'background 0.15s', marginRight: 5 }}>
+                  <svg className="chevron" width="30" height="30" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"
                     style={{ transform: showActiveFilters ? 'rotate(0deg)' : 'rotate(-90deg)', transition: 'transform 0.2s' }}>
-                    <path d="M6 8L10 12L14 8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M6 8L10 12L14 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </span>
                 <span className="filter-title" style={{ fontSize: 16, fontWeight: 400, color: '#333' }}>Filtros activos</span>
@@ -429,7 +439,7 @@ export default function UsersTableView() {
             </div>
             {showActiveFilters && (
             <div id="active-filters-body" style={{ marginTop: 10 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginLeft: 'calc(36px + 220px + 100px + 8px)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginLeft: '350px' }}>
                 {filters.map((f, idx) => (
                   <label
                     key={idx}
@@ -446,11 +456,11 @@ export default function UsersTableView() {
                       type="checkbox"
                       checked={selectedFiltersToRemove.includes(idx)}
                       onChange={() => handleToggleFilterSelection(idx)}
-                      style={{
-                        width: 16,
-                        height: 16,
+                        style={{
+                        width: 14,
+                        height: 14,
                         cursor: 'pointer',
-                        accentColor: '#39A900',
+                        accentColor: '#d32f2f',
                       }}
                     />
                     <span>
@@ -467,17 +477,14 @@ export default function UsersTableView() {
                   </label>
                 ))}
               </div>
-              <div style={{ display: 'flex', gap: 10, marginTop: 16, marginLeft: 'calc(36px + 220px + 100px + 8px)' }}>
+              <div style={{ display: 'flex', gap: 10, marginTop: 16, marginLeft: '350px' }}>
                 <button
                   className="btn-moodle"
                   style={{
-                    fontWeight: 500,
-                    fontSize: 15,
-                    padding: '10px 20px',
-                    borderRadius: 8,
-                    background: '#39A900',
-                    color: '#fff',
-                    border: 'none',
+                    fontWeight: 400,
+                    fontSize: 14,
+                    padding: '8px 17.6px',
+                    borderRadius: 12,
                     cursor: selectedFiltersToRemove.length === 0 ? 'not-allowed' : 'pointer',
                     opacity: selectedFiltersToRemove.length === 0 ? 0.5 : 1,
                   }}
@@ -489,13 +496,10 @@ export default function UsersTableView() {
                 <button
                   className="btn-moodle"
                   style={{
-                    fontWeight: 500,
-                    fontSize: 15,
-                    padding: '10px 20px',
-                    borderRadius: 8,
-                    background: '#39A900',
-                    color: '#fff',
-                    border: 'none',
+                    fontWeight: 400,
+                    fontSize: 14,
+                    padding: '8px 17.6px',
+                    borderRadius: 12,
                     cursor: 'pointer',
                   }}
                   onClick={handleClearFilters}
@@ -508,7 +512,7 @@ export default function UsersTableView() {
           </div>
         )}
 
-        <div style={{ borderTop: '1px solid #d6d6d6', marginTop: 20, marginBottom: 12 }}></div>
+        <div style={{ borderTop: '1px solid #d6d6d6', marginTop: 15, marginBottom: 10 }}></div>
 
         <table className="table-moodle" aria-label="Lista de usuarios" style={{ marginTop: 0 }}>
           <thead>
@@ -561,10 +565,10 @@ export default function UsersTableView() {
             style={{
               background: '#cfd4db',
               color: '#222',
-              fontWeight: 500,
-              fontSize: 15,
-              padding: '10px 24px',
-              borderRadius: 10,
+              fontWeight: 400,
+              fontSize: 14,
+              padding: '8px 17.6px',
+              borderRadius: 12,
               border: 'none',
               boxShadow: 'none',
               cursor: 'pointer',

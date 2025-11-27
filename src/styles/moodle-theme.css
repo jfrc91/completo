@@ -411,7 +411,7 @@ html,body,#root {
 .filter-header .moodle-chevron-toggle {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0;
   background: none;
   border: none;
   color: #1d1d1d;
@@ -423,35 +423,32 @@ html,body,#root {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   transition: background 0.15s;
-  margin-right: 8px;
+  margin-right: 5px;
 }
 .filter-header .moodle-chevron-toggle:hover .moodle-chevron-circle {
-  background: #f0f1f2;
-}
-.filter-header .moodle-chevron-toggle .chevron {
-  color: #222;
-  width: 20px;
-  height: 20px;
-  display: block;
-  transition: color 0.15s;
-}
-.filter-header .moodle-chevron-toggle:hover .chevron {
-  color: var(--moodle-green);
+  background: #e9ecef !important;
 }
 .filter-header .moodle-chevron-toggle .filter-title {
   color: #1d1d1d;
   font-size: 16px;
   font-weight: 400;
 }
+/* Ensure toggle SVG paths use a slightly thicker stroke for visibility */
+.filter-header .moodle-chevron-toggle .moodle-chevron-circle svg path,
+.mform-section-toggle .moodle-chevron-circle svg path,
+.mform-section-toggle .chevron svg path,
+.moodle-chevron-toggle .chevron svg path {
+  stroke-width: 1.5 !important;
+}
 .moodle-filter .filter-row {
   display: flex;
   gap: 8px !important; /* fixed gap to combine with label margin for total spacing */
   align-items: center;
-  padding-left: 36px; /* indentación para alinear con el botón 'Añadir filtro' */
+  padding-left: 26px; /* indentación ajustada a 26px según petición */
   margin-bottom: 12px; /* a bit more vertical space */
 }
 .moodle-filter label {
@@ -725,14 +722,16 @@ html,body,#root {
 }
 .btn-moodle {
   background: var(--moodle-green);
-  color:#fff;
-  border:1px solid var(--moodle-green);
-  padding:7px 12px;
-  border-radius:7px;
-  font-size:13px;
-  cursor:pointer;
+  color: #fff;
+  border: 1px solid var(--moodle-green);
+  padding: .5rem 1.1rem;
+  height: 37.6px;
+  border-radius: 12px;
+  font-size: .875em;
+  font-weight: 400;
+  cursor: pointer;
 }
-.btn-moodle:hover { background:#185a1a; }
+.btn-moodle:hover { background: #2f8a00; }
 
 
 
@@ -1254,7 +1253,7 @@ html,body,#root {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 0;
   line-height: 1;
   background: none;
   border: none;
@@ -1268,23 +1267,24 @@ html,body,#root {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   transition: background 0.15s;
+  margin-right: 5px;
 }
 .mform-section-toggle:hover .moodle-chevron-circle {
   background: #f0f1f2;
 }
 .mform-section-toggle .chevron {
-  color: #222;
-  width: 20px;
-  height: 20px;
+  color: #222 !important;
+  width: 30px;
+  height: 30px;
   display: block;
-  transition: color 0.15s;
+  transition: none;
 }
 .mform-section-toggle:hover .chevron {
-  color: var(--moodle-green);
+  color: #222 !important; /* keep chevron color unchanged on hover; only circle background changes */
 }
 .mform-section-toggle .section-title {
   display: inline-block;
@@ -1352,7 +1352,7 @@ html,body,#root {
 .mform-field .mform-check { margin-top: 12px !important; }
 .checkbox { display: inline-flex; align-items: center; gap: 8px; color: #333; font-size: 14px; width: 100%; }
 /* Checkbox active/ focus styles */
-.mform-field input[type="checkbox"] { accent-color: var(--moodle-green); }
+.mform-field input[type="checkbox"] { accent-color: #d32f2f; }
 .table-moodle input[type="checkbox"] {
   /* Table checkboxes should use red when checked per design request */
   accent-color: #d32f2f; /* material red 700 */

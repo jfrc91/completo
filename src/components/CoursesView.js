@@ -930,7 +930,13 @@ export default function CoursesView() {
                           ) : (
                             <>
                             <div className="create-controls" role="toolbar" aria-label="Crear cursos" ref={createControlsRef}>
-                              <button type="button" className="create-category-btn create-course-btn">Crear nuevo curso</button>
+                              <button
+                                type="button"
+                                className="create-category-btn create-course-btn"
+                                onClick={() => navigate('/courses/new', { state: { parentId: selectedCategory } })}
+                              >
+                                Crear nuevo curso
+                              </button>
 
                               <div className={`courses-order ${openMenu === 'order' ? 'open' : ''}`} style={{ position: 'relative' }}>
                                 <button
