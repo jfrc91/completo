@@ -121,7 +121,9 @@ export default function UsersTableView() {
         setUsers(pageSlice);
         setTotal(totalCount);
       } else {
-        // Sin filtros por campo: usar búsqueda general y aplicar fullname si corresponde
+        // Sin filtros por campo: usar búsqueda general. Usamos únicamente el filtro
+        // `fullname` si fue añadido mediante "Añadir filtro"; no realizamos
+        // búsquedas en vivo mientras el usuario escribe en el campo.
         let queryString = fullnameFilters[0]?.value || "";
         const data = await getUsers(queryString, currentPage, perPage, 0);
         let usersList = normalizeList(data);
@@ -140,8 +142,12 @@ export default function UsersTableView() {
         // Si el backend no nos da total, asumimos longitud
         const computedTotal = Array.isArray(data?.total) ? data.total : (data?.total ?? usersList.length);
         setTotal(computedTotal);
-        // Capture full dataset total when there are no filters active
-        setFullTotal((prev) => prev ?? computedTotal);
+        // Capture full dataset total only cuando no hay queryString (búsqueda en curso).
+        // Esto evita que el contador total completo sea sobrescrito mientras el usuario
+        // escribe en el campo de búsqueda (live-search).
+        if (!queryString) {
+          setFullTotal((prev) => prev ?? computedTotal);
+        }
       }
     } catch (error) {
       console.error("Error al cargar usuarios:", error);
@@ -283,12 +289,17 @@ export default function UsersTableView() {
         `}</style>
         <div className="moodle-top-row">
           <h2 className="moodle-title h2">
-            {(
-              filters.length > 0 || filterValue.trim() || lastNameVal.trim() || firstNameVal.trim() || usernameVal.trim() || emailVal.trim()
-            ) ? `${total} / ${fullTotal ?? total} Usuarios` : `${fullTotal ?? total} Usuarios`}
+            {filters.length > 0 ? `${total} / ${fullTotal ?? total} Usuarios` : `${fullTotal ?? total} Usuarios`}
           </h2>
         </div>
         
+        {/* Empty-state: when there are zero users, show message under the totals header */}
+        {!loading && users.length === 0 && (
+          <div style={{ marginTop: 8 }}>
+            <h2 className="users-empty-state">No se encuentran usuarios</h2>
+          </div>
+        )}
+
         <div style={{ marginTop: 8 }}>
           <Pagination position="top" />
         </div>
@@ -514,50 +525,66 @@ export default function UsersTableView() {
 
         <div style={{ borderTop: '1px solid #d6d6d6', marginTop: 15, marginBottom: 10 }}></div>
 
-        <table className="table-moodle" aria-label="Lista de usuarios" style={{ marginTop: 0 }}>
-          <thead>
-            <tr>
-              <th style={{ borderBottom: '2px solid #bbb', width: '26%' }}>Nombre / Apellido(s)</th>
-              <th style={{ borderBottom: '2px solid #bbb', width: '23%' }}>Dirección de correo</th>
-              <th style={{ borderBottom: '2px solid #bbb', width: '13%' }}>Ciudad</th>
-              <th style={{ borderBottom: '2px solid #bbb', width: '11%' }}>País</th>
-              <th style={{ borderBottom: '2px solid #bbb', width: '14%' }}>Último acceso</th>
-              <th className="table-icons" style={{ borderBottom: '2px solid #bbb', width: '13%' }}>Editar</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
+        {loading ? (
+          <table className="table-moodle" aria-label="Lista de usuarios" style={{ marginTop: 0 }}>
+            <thead>
+              <tr>
+                <th style={{ borderBottom: '2px solid #bbb', width: '26%' }}>Nombre / Apellido(s)</th>
+                <th style={{ borderBottom: '2px solid #bbb', width: '23%' }}>Dirección de correo</th>
+                <th style={{ borderBottom: '2px solid #bbb', width: '13%' }}>Ciudad</th>
+                <th style={{ borderBottom: '2px solid #bbb', width: '11%' }}>País</th>
+                <th style={{ borderBottom: '2px solid #bbb', width: '14%' }}>Último acceso</th>
+                <th className="table-icons" style={{ borderBottom: '2px solid #bbb', width: '13%' }}>Editar</th>
+              </tr>
+            </thead>
+            <tbody>
               <tr><td colSpan="6" style={{ padding: 24, textAlign: "center" }}>Cargando...</td></tr>
-            ) : users.length === 0 ? (
-              <tr><td colSpan="6" style={{ padding: 24, textAlign: "center" }}>No hay usuarios</td></tr>
-            ) : (
-              users.map((u) => (
-                <tr key={u.id}>
-                  <td className="user-name">{`${u.firstname || ""} ${u.lastname || ""}`}</td>
-                  <td>{u.email}</td>
-                  <td>{u.city}</td>
-                  <td>{u.country}</td>
-                  <td>{u.lastlogin || "Nunca"}</td>
-                  <td className="table-icons">
-                    <button title="Eliminar" onClick={() => handleDelete(u)} className="icon-btn">
-                      <FaTrash />
-                    </button>
-                    <button title="Ver" className="icon-btn gray" onClick={() => { }}>
-                      <FaEye />
-                    </button>
-                    <button title="Editar" className="icon-btn" onClick={() => navigate(`/users/${u.id}/edit`)}>
-                      <FaCog />
-                    </button>
-                  </td>
+            </tbody>
+          </table>
+        ) : users.length === 0 ? (
+          null
+        ) : (
+          <>
+            <table className="table-moodle" aria-label="Lista de usuarios" style={{ marginTop: 0 }}>
+              <thead>
+                <tr>
+                  <th style={{ borderBottom: '2px solid #bbb', width: '26%' }}>Nombre / Apellido(s)</th>
+                  <th style={{ borderBottom: '2px solid #bbb', width: '23%' }}>Dirección de correo</th>
+                  <th style={{ borderBottom: '2px solid #bbb', width: '13%' }}>Ciudad</th>
+                  <th style={{ borderBottom: '2px solid #bbb', width: '11%' }}>País</th>
+                  <th style={{ borderBottom: '2px solid #bbb', width: '14%' }}>Último acceso</th>
+                  <th className="table-icons" style={{ borderBottom: '2px solid #bbb', width: '13%' }}>Editar</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <td className="user-name">{`${u.firstname || ""} ${u.lastname || ""}`}</td>
+                    <td>{u.email}</td>
+                    <td>{u.city}</td>
+                    <td>{u.country}</td>
+                    <td>{u.lastlogin || "Nunca"}</td>
+                    <td className="table-icons">
+                      <button title="Eliminar" onClick={() => handleDelete(u)} className="icon-btn">
+                        <FaTrash />
+                      </button>
+                      <button title="Ver" className="icon-btn gray" onClick={() => { }}>
+                        <FaEye />
+                      </button>
+                      <button title="Editar" className="icon-btn" onClick={() => navigate(`/users/${u.id}/edit`)}>
+                        <FaCog />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
-        <div style={{ marginTop: 24, marginBottom: 8 }}>
-          <Pagination position="bottom" />
-        </div>
+            <div style={{ marginTop: 24, marginBottom: 8 }}>
+              <Pagination position="bottom" />
+            </div>
+          </>
+        )}
 
         <div style={{ marginTop: 18, display: 'flex', justifyContent: 'flex-start' }}>
           <button

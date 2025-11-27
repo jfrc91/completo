@@ -1382,6 +1382,13 @@ html,body,#root {
 .status-icons .icon { width: 16px; height: 16px; font-size: 16px; line-height: 16px; display: inline-flex; align-items: center; justify-content: center; color: var(--moodle-green) !important; }
 .status-icons .icon.fa-trash { color: var(--moodle-green) !important; }
 .mform-field input[type="checkbox"]:focus-visible { outline: 2px solid #000; outline-offset: 1px; }
+/* Empty-state title for users list */
+.users-empty-state {
+  font-size: 1.875rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-weight: 300;
+}
 .help-icon { margin-left: 6px; display: inline-flex; align-items: center; }
 .req-icon { margin-left: 6px; display: inline-flex; align-items: center; }
 .mform-hint { margin-top: 12px; color: #333; font-size: 12px; display: block; }
