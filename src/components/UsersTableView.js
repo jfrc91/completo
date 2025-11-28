@@ -345,6 +345,22 @@ export default function UsersTableView() {
               outline: none !important;
               box-shadow: 0 0 0 2px rgba(57,169,0,0.12) !important;
             }
+            /* Show-more button style + hover (cover both .filter-row and .filter-body placements) */
+            .moodle-filter .filter-row .show-more-btn,
+            .moodle-filter .filter-body .show-more-btn {
+              background: none !important;
+              border: none !important;
+              color: #39A900 !important;
+              font-size: .9375rem !important;
+              text-decoration: none !important;
+              cursor: pointer !important;
+              margin-left: 0 !important;
+              padding-left: 0 !important;
+            }
+            .moodle-filter .filter-row .show-more-btn:hover,
+            .moodle-filter .filter-body .show-more-btn:hover {
+              color: #1f5d00 !important;
+            }
 
             /* Use the bulk-action select caret (double-triangle) used in EnrolledUsersView.
               Apply it only to wrappers that have the bulk-caret class so we don't
@@ -413,10 +429,23 @@ export default function UsersTableView() {
               font-size: 16px !important;
               line-height: 1 !important;
             }
-            /* Ensure the 'Suspender cuenta de usuario' (eye) button shows green like other action icons */
+            /* Ensure the 'Suspender cuenta de usuario' (eye) button shows green by default */
             .table-icons .icon-btn.gray,
             .table-icons .icon-btn.gray .icon {
               color: var(--moodle-green) !important;
+            }
+            /* Ensure icons animate color changes smoothly */
+            .table-icons .icon,
+            .table-icons .icon-btn {
+              transition: color 120ms ease, opacity 120ms ease, transform 120ms ease;
+            }
+            /* Hover: change color of action icons (borrar, editar, suspender) */
+            .table-icons .icon-btn:hover .icon,
+            .table-icons .icon-btn:hover,
+            /* Extra specific rule so .icon-btn.gray hover can override the default !important color */
+            .table-icons .icon-btn.gray:hover .icon,
+            .table-icons .icon-btn.gray:hover {
+              color: #1f5d00 !important;
             }
             /* Force table cell height to 33.6px and center content vertically */
             .table-moodle th, .table-moodle td {
@@ -493,13 +522,13 @@ export default function UsersTableView() {
               />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', marginLeft: 0, marginTop: 0, marginBottom: 0 }}>
-              <button
-                type="button"
-                onClick={() => setShowMoreFilters((v) => !v)}
-                style={{ background: 'none', border: 'none', color: '#39A900', fontSize: 14, textDecoration: 'none', cursor: 'pointer', marginLeft: 0, paddingLeft: 0 }}
-              >
-                {showMoreFilters ? 'Mostrar menos...' : 'Mostrar más...'}
-              </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowMoreFilters((v) => !v)}
+                      className="show-more-btn"
+                    >
+                      {showMoreFilters ? 'Ver menos...' : 'Mostrar más...'}
+                    </button>
             </div>
             {showMoreFilters && (
               <>

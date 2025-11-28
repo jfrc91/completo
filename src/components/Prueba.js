@@ -256,3 +256,6 @@ let contribucionesComunidad89;
 let proyectosRealizados88;
 let evaluacionesPendientes88;
 let sesionesEnVivo90;
+let materialesAdicionales90;
+let tutoriasSolicitadas91;
+let actividadesCompletadas91;
