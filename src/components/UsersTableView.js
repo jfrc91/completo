@@ -2,6 +2,7 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 // using font-awesome <i> elements instead of react-icons
 import { getUsers, getUsersByField, deleteUsers } from "../services/usersService";
+import { coursesService } from "../services/coursesService";
 import "../styles/moodle-theme.css";
 import { useNavigate } from "react-router-dom";
 
@@ -26,6 +27,21 @@ export default function UsersTableView() {
   const [usernameVal, setUsernameVal] = useState("");
   const [emailOp, setEmailOp] = useState("contains");
   const [emailVal, setEmailVal] = useState("");
+  const [cityOp, setCityOp] = useState("contains");
+  const [cityVal, setCityVal] = useState("");
+  const [countryOp, setCountryOp] = useState("any");
+  const [countryVal, setCountryVal] = useState("Colombia");
+  const [confirmedOp, setConfirmedOp] = useState("any");
+  const [suspendedOp, setSuspendedOp] = useState("any");
+  const [profileFieldOp, setProfileFieldOp] = useState("contains");
+  const [profileFieldVal, setProfileFieldVal] = useState("");
+  const [profileFieldName, setProfileFieldName] = useState("any");
+  const [roleFieldOne, setRoleFieldOne] = useState("any");
+  const [roleFieldTwo, setRoleFieldTwo] = useState("any");
+  const [roleFieldVal, setRoleFieldVal] = useState("");
+  const [roleCategories, setRoleCategories] = useState([]);
+  const [enrolledOp, setEnrolledOp] = useState("any");
+  const [systemRoleOp, setSystemRoleOp] = useState("any");
   const [filterLogic] = useState("AND"); // AND | OR
   const [showActiveFilters, setShowActiveFilters] = useState(true);
   const [selectedFiltersToRemove, setSelectedFiltersToRemove] = useState([]);
@@ -34,12 +50,23 @@ export default function UsersTableView() {
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
+      // Si existe un filtro 'role' marcado como no encontrado, no mostrar datos
+      if (filters.some(f => f.field === 'role' && f.isNotFound)) {
+        setUsers([]);
+        setTotal(0);
+        setLoading(false);
+        return;
+      }
       // Predicados por operador
       const opMatch = (value, op, needle) => {
         const v = `${value ?? ""}`.toLowerCase();
         const n = `${needle ?? ""}`.toLowerCase();
         switch (op) {
           case "equals": return v === n;
+          case "notequals": return v !== n;
+            case "defined": return (v !== "" && v.trim() !== "");
+            case "notdefined": return (v === "" || v.trim() === "");
+          case "any": return (v !== "" && v.trim() !== "");
           case "starts": return v.startsWith(n);
           case "ends": return v.endsWith(n);
           case "notcontains": return !v.includes(n);
@@ -50,7 +77,7 @@ export default function UsersTableView() {
       };
 
       // Separar filtros por tipo
-      const fieldSet = new Set(["lastname", "firstname", "username", "email"]);
+      const fieldSet = new Set(["lastname", "firstname", "username", "email", "city", "country", "confirmed", "suspended", "profile", "enrolled", "systemrole"]);
       const fieldFilters = filters.filter((f) => fieldSet.has(f.field));
       const fullnameFilters = filters.filter((f) => f.field === "fullname");
 
@@ -165,7 +192,30 @@ export default function UsersTableView() {
     fetchUsers();
   }, [fetchUsers]);
 
-  const handleAddFilter = () => {
+  // Fetch course categories to populate the role second select
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await coursesService.getCategories();
+        const cats = Array.isArray(res) ? res : (res?.items || res?.categories || []);
+        if (mounted) setRoleCategories(cats);
+      } catch (err) {
+        console.error('Error fetching categories for role filter', err);
+        if (mounted) setRoleCategories([]);
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
+
+  // Ensure countryVal has a sensible default when operator requires a value
+  useEffect(() => {
+    if ((countryOp === 'equals' || countryOp === 'notequals') && (!countryVal || countryVal.trim() === '')) {
+      setCountryVal('Colombia');
+    }
+  }, [countryOp, countryVal]);
+
+  const handleAddFilter = async () => {
     const newFilters = [];
     if (filterValue.trim()) {
       newFilters.push({ field: "fullname", op: filterOp, value: filterValue.trim() });
@@ -181,6 +231,54 @@ export default function UsersTableView() {
     }
     if (emailVal.trim()) {
       newFilters.push({ field: "email", op: emailOp, value: emailVal.trim() });
+    }
+    if (cityVal.trim()) {
+      newFilters.push({ field: "city", op: cityOp, value: cityVal.trim() });
+    }
+    if ((countryOp === 'equals' || countryOp === 'notequals') && countryVal.trim()) {
+      newFilters.push({ field: "country", op: countryOp, value: countryVal.trim() });
+    }
+    if (confirmedOp !== 'any') {
+      newFilters.push({ field: "confirmed", op: "equals", value: confirmedOp });
+    }
+    if (suspendedOp !== 'any') {
+      newFilters.push({ field: "suspended", op: "equals", value: suspendedOp });
+    }
+    if (profileFieldVal.trim()) {
+      newFilters.push({ field: "profile", subfield: profileFieldName, op: profileFieldOp, value: profileFieldVal.trim() });
+    }
+    // Allow adding a role filter when either select is chosen even if the text input is empty
+    if (roleFieldOne !== 'any' || roleFieldTwo !== 'any' || roleFieldVal.trim()) {
+      // If user entered a roleFieldVal, validate it exists (search courses)
+      let skipNormalRolePush = false;
+      if (roleFieldVal.trim()) {
+        try {
+          const q = roleFieldVal.trim();
+          const res = await coursesService.search(q);
+          const list = Array.isArray(res) ? res : (res?.items || res?.courses || []);
+          // If category selected, filter by category id/name
+          const filtered = (roleFieldTwo && roleFieldTwo !== 'any') ? list.filter(c => {
+            return String(c.category ?? c.categoryid ?? c.category_id ?? c.catid ?? '') === String(roleFieldTwo) || String(c.categoryname ?? c.catname ?? c.name ?? '') === String(roleFieldTwo);
+          }) : list;
+          if (!filtered || filtered.length === 0) {
+            // push an active filter that indicates the course was not found
+            newFilters.push({ field: "role", subfield1: roleFieldOne, subfield2: roleFieldTwo, value: q, isNotFound: true });
+            skipNormalRolePush = true;
+          }
+        } catch (err) {
+          console.error('Error buscando curso para filtro role:', err);
+          // In case of error, allow user to proceed without marking not-found
+        }
+      }
+      if (!skipNormalRolePush) {
+        newFilters.push({ field: "role", subfield1: roleFieldOne, subfield2: roleFieldTwo, value: roleFieldVal.trim() });
+      }
+    }
+    if (enrolledOp !== 'any') {
+      newFilters.push({ field: 'enrolled', op: 'equals', value: enrolledOp });
+    }
+    if (systemRoleOp !== 'any') {
+      newFilters.push({ field: 'systemrole', op: 'equals', value: systemRoleOp });
     }
     if (newFilters.length > 0) {
       setFilters([...filters, ...newFilters]);
@@ -188,13 +286,25 @@ export default function UsersTableView() {
       setLastNameVal("");
       setFirstNameVal("");
       setUsernameVal("");
-      setEmailVal("");
+        setEmailVal("");
+          setCityVal("");
+          setCountryVal("");
+          setCountryOp("any");
+          setConfirmedOp("any");
+          setSuspendedOp("any");
+          setProfileFieldOp("contains");
+          setProfileFieldVal("");
+                  setRoleFieldOne("any");
+                    setRoleFieldTwo("any");
+                    setRoleFieldVal("");
+                    setEnrolledOp("any");
+                    setSystemRoleOp("any");
       setCurrentPage(1);
       setShowMoreFilters(false);
     }
   };
 
-  const handleReplaceFilters = () => {
+  const handleReplaceFilters = async () => {
     const newFilters = [];
     if (filterValue.trim()) {
       newFilters.push({ field: "fullname", op: filterOp, value: filterValue.trim() });
@@ -211,6 +321,40 @@ export default function UsersTableView() {
     if (emailVal.trim()) {
       newFilters.push({ field: "email", op: emailOp, value: emailVal.trim() });
     }
+    if (cityVal.trim()) {
+      newFilters.push({ field: "city", op: cityOp, value: cityVal.trim() });
+    }
+    if (confirmedOp !== 'any') {
+      newFilters.push({ field: "confirmed", op: "equals", value: confirmedOp });
+    }
+    if (suspendedOp !== 'any') {
+      newFilters.push({ field: "suspended", op: "equals", value: suspendedOp });
+    }
+      if (profileFieldVal.trim()) {
+        newFilters.push({ field: "profile", subfield: profileFieldName, op: profileFieldOp, value: profileFieldVal.trim() });
+      }
+      if (roleFieldOne !== 'any' || roleFieldTwo !== 'any' || roleFieldVal.trim()) {
+        if (roleFieldVal.trim()) {
+            try {
+              const q = roleFieldVal.trim();
+              const res = await coursesService.search(q);
+              const list = Array.isArray(res) ? res : (res?.items || res?.courses || []);
+              const filtered = (roleFieldTwo && roleFieldTwo !== 'any') ? list.filter(c => {
+                return String(c.category ?? c.categoryid ?? c.category_id ?? c.catid ?? '') === String(roleFieldTwo) || String(c.categoryname ?? c.catname ?? c.name ?? '') === String(roleFieldTwo);
+              }) : list;
+              if (!filtered || filtered.length === 0) {
+                newFilters.push({ field: "role", subfield1: roleFieldOne, subfield2: roleFieldTwo, value: q, isNotFound: true });
+              } else {
+                newFilters.push({ field: "role", subfield1: roleFieldOne, subfield2: roleFieldTwo, value: roleFieldVal.trim() });
+              }
+            } catch (err) {
+              console.error('Error buscando curso para filtro role:', err);
+              newFilters.push({ field: "role", subfield1: roleFieldOne, subfield2: roleFieldTwo, value: roleFieldVal.trim() });
+            }
+          } else {
+            newFilters.push({ field: "role", subfield1: roleFieldOne, subfield2: roleFieldTwo, value: roleFieldVal.trim() });
+          }
+      }
     // Replace existing filters instead of appending
     setFilters(newFilters);
     setFilterValue("");
@@ -218,7 +362,17 @@ export default function UsersTableView() {
     setFirstNameVal("");
     setUsernameVal("");
     setEmailVal("");
-    setCurrentPage(1);
+    setCityVal("");
+    setCountryVal("");
+    setCountryOp("any");
+    setConfirmedOp("any");
+    setSuspendedOp("any");
+      setProfileFieldOp("contains");
+      setProfileFieldVal("");
+      setRoleFieldOne("any");
+      setRoleFieldTwo("any");
+      setRoleFieldVal("");
+      setCurrentPage(1);
     setShowMoreFilters(false);
   };
 
@@ -241,6 +395,9 @@ export default function UsersTableView() {
     setFilters([]);
     setSelectedFiltersToRemove([]);
     setCurrentPage(1);
+    setCountryOp("any");
+    setConfirmedOp("any");
+    setSuspendedOp("any");
   };
 
   const handleDelete = async (user) => {
@@ -328,9 +485,44 @@ export default function UsersTableView() {
             border-radius: 12px !important;
             box-sizing: border-box;
           }
+          /* Country select: override width only for País select */
+          .moodle-filter .filter-row .moodle-select.country-select {
+            width: 343.133px !important;
+            min-width: 343.133px !important;
+          }
+          /* Profile field name select: specific width requested */
+          .moodle-filter .filter-row .moodle-select.profile-field-name-select {
+            width: 199.683px !important;
+            min-width: 199.683px !important;
+          }
+          /* Operator select for País should be slightly wider */
+          .moodle-filter .filter-row .moodle-select.operator-select {
+            width: 139.633px !important;
+            min-width: 139.633px !important;
+          }
+          /* Stronger selector to enforce width for the profile-field-name when it also has operator-select */
+          .moodle-filter .filter-row .moodle-select.operator-select.profile-field-name-select {
+            width: 199.683px !important;
+            min-width: 199.683px !important;
+          }
+          /* Enforce width for the first select of the 'Rol de curso' filter */
+          .moodle-filter .filter-row .moodle-select.operator-select.role-field-one-select {
+            width: 258.067px !important;
+            min-width: 258.067px !important;
+          }
+          /* Enforce width for the second select of the 'Rol de curso' filter */
+          .moodle-filter .filter-row .moodle-select.operator-select.role-field-two-select {
+            width: 306.417px !important;
+            min-width: 306.417px !important;
+          }
           .moodle-filter .filter-row .moodle-select:focus {
             outline: none !important;
             box-shadow: 0 0 0 2px rgba(57,169,0,0.12) !important;
+          }
+          /* Enforce width for the 'Rol del sistema' select */
+          .moodle-filter .filter-row .moodle-select.operator-select.system-role-select {
+            width: 157.983px !important;
+            min-width: 157.983px !important;
           }
             /* Tamaño solicitado para los inputs de búsqueda en la vista de usuarios */
             .moodle-filter .filter-row .moodle-search-input {
@@ -393,6 +585,14 @@ export default function UsersTableView() {
               -webkit-appearance: none !important;
               -moz-appearance: none !important;
               color: #495057 !important;
+            }
+            /* For the País select reduce right padding so the selected text fits */
+            .moodle-filter .filter-row .select-wrapper.bulk-caret .moodle-select.country-select {
+              padding-right: 20px !important;
+            }
+            /* Reduce padding-right for the operator select so its label fits (e.g. 'cualquier valor') */
+            .moodle-filter .filter-row .select-wrapper.bulk-caret .moodle-select.operator-select {
+              padding-right: 12px !important;
             }
             /* Ensure option text also uses the desired color */
             .moodle-filter .filter-row .select-wrapper.bulk-caret .moodle-select option {
@@ -490,7 +690,7 @@ export default function UsersTableView() {
                   <path d="M6 8L10 12L14 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </span>
-              <span className="filter-title" style={{ fontSize: 16, fontWeight: 400, color: '#333' }}>Nuevo filtro</span>
+              <h3 className="filter-title" style={{ fontSize: '1.17rem', fontWeight: 400, color: '#333', margin: 0 }}>Nuevo filtro</h3>
             </button>
           </div>
           {showFilterSection && (
@@ -518,7 +718,7 @@ export default function UsersTableView() {
                 type="text"
                 value={filterValue}
                 onChange={(e) => setFilterValue(e.target.value)}
-                placeholder="Buscar usuario..."
+                placeholder=""
               />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', marginLeft: 0, marginTop: 0, marginBottom: 0 }}>
@@ -549,7 +749,7 @@ export default function UsersTableView() {
                     type="text"
                     value={lastNameVal}
                     onChange={(e) => setLastNameVal(e.target.value)}
-                    placeholder="Buscar por apellidos..."
+                    placeholder=""
                   />
                 </div>
                 <div className="filter-row">
@@ -564,13 +764,13 @@ export default function UsersTableView() {
                       <option value="empty">está vacío</option>
                     </select>
                   </div>
-                  <input
-                    className="moodle-search-input"
-                    type="text"
-                    value={firstNameVal}
-                    onChange={(e) => setFirstNameVal(e.target.value)}
-                    placeholder="Buscar por nombre..."
-                  />
+                        <input
+                          className="moodle-search-input"
+                          type="text"
+                          value={firstNameVal}
+                          onChange={(e) => setFirstNameVal(e.target.value)}
+                          placeholder=""
+                        />
                 </div>
                 <div className="filter-row">
                   <label>Nombre de usuario</label>
@@ -584,13 +784,13 @@ export default function UsersTableView() {
                       <option value="empty">está vacío</option>
                     </select>
                   </div>
-                  <input
-                    className="moodle-search-input"
-                    type="text"
-                    value={usernameVal}
-                    onChange={(e) => setUsernameVal(e.target.value)}
-                    placeholder="Buscar por nombre de usuario..."
-                  />
+                        <input
+                          className="moodle-search-input"
+                          type="text"
+                          value={usernameVal}
+                          onChange={(e) => setUsernameVal(e.target.value)}
+                          placeholder=""
+                        />
                 </div>
                 <div className="filter-row">
                   <label>Dirección de correo</label>
@@ -604,13 +804,173 @@ export default function UsersTableView() {
                       <option value="empty">está vacío</option>
                     </select>
                   </div>
+                        <input
+                          className="moodle-search-input"
+                          type="text"
+                          value={emailVal}
+                          onChange={(e) => setEmailVal(e.target.value)}
+                          placeholder=""
+                        />
+                </div>
+                <div className="filter-row">
+                  <label>Ciudad</label>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select className="moodle-select" value={cityOp} onChange={(e) => setCityOp(e.target.value)}>
+                      <option value="contains">contiene</option>
+                      <option value="notcontains">no contiene</option>
+                      <option value="equals">es igual a</option>
+                      <option value="starts">comienza con</option>
+                      <option value="ends">termina en</option>
+                      <option value="empty">está vacío</option>
+                    </select>
+                  </div>
                   <input
                     className="moodle-search-input"
                     type="text"
-                    value={emailVal}
-                    onChange={(e) => setEmailVal(e.target.value)}
-                    placeholder="Buscar por correo..."
+                    value={cityVal}
+                    onChange={(e) => setCityVal(e.target.value)}
+                    placeholder=""
                   />
+                </div>
+                <div className="filter-row">
+                  <label>País</label>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select className="moodle-select operator-select" value={countryOp} onChange={(e) => setCountryOp(e.target.value)}>
+                      <option value="any">cualquier valor</option>
+                      <option value="equals">es igual a</option>
+                      <option value="notequals">no es igual a</option>
+                    </select>
+                  </div>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select
+                      className="select custom-select ml-2 country-select"
+                      value={countryVal}
+                      onChange={(e) => setCountryVal(e.target.value)}
+                      disabled={countryOp === 'any'}
+                      aria-disabled={countryOp === 'any'}
+                      style={{ display: 'inline-block', verticalAlign: 'middle', maxWidth: 480, marginLeft: 0 }}
+                    >
+                      <option value="Colombia">Colombia</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="filter-row">
+                  <label>Confirmado</label>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select
+                      className="moodle-select operator-select"
+                      value={confirmedOp}
+                      onChange={(e) => setConfirmedOp(e.target.value)}
+                    >
+                      <option value="any">cualquier valor</option>
+                      <option value="false">No</option>
+                      <option value="true">Sí</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="filter-row">
+                  <label>Cuenta suspendida</label>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select
+                      className="moodle-select operator-select"
+                      value={suspendedOp}
+                      onChange={(e) => setSuspendedOp(e.target.value)}
+                    >
+                      <option value="any">cualquier valor</option>
+                      <option value="false">No</option>
+                      <option value="true">Sí</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="filter-row">
+                  <label>Campos de perfil del usuario</label>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select className="moodle-select operator-select profile-field-name-select" value={profileFieldName} onChange={(e) => setProfileFieldName(e.target.value)}>
+                      <option value="any">cualquier campo</option>
+                      <option value="about">Acerca de mí</option>
+                      <option value="experience">Experiencia Profesional</option>
+                      <option value="profession">Profesión</option>
+                    </select>
+                  </div>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select className="moodle-select operator-select" value={profileFieldOp} onChange={(e) => setProfileFieldOp(e.target.value)}>
+                      <option value="contains">contiene</option>
+                      <option value="notcontains">no contiene</option>
+                      <option value="equals">es igual a</option>
+                      <option value="starts">comienza con</option>
+                      <option value="ends">termina en</option>
+                      <option value="empty">está vacío</option>
+                      <option value="notdefined">no está definido</option>
+                      <option value="defined">está definido</option>
+                    </select>
+                  </div>
+                  <input
+                    className="moodle-search-input"
+                    type="text"
+                    value={profileFieldVal}
+                    onChange={(e) => setProfileFieldVal(e.target.value)}
+                    placeholder=""
+                    style={{ display: 'inline-block', verticalAlign: 'middle', maxWidth: 480, marginLeft: 0 }}
+                  />
+                </div>
+                <div className="filter-row">
+                  <label>Rol de curso</label>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select className="moodle-select operator-select role-field-one-select" value={roleFieldOne} onChange={(e) => setRoleFieldOne(e.target.value)}>
+                      <option value="any">cualquier rol</option>
+                      <option value="learner">Aprendiz</option>
+                      <option value="instructor_no_edit">Instructor sin permiso de edición</option>
+                      <option value="instructor">Instructor</option>
+                      <option value="manager">Gestor</option>
+                    </select>
+                  </div>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select className="moodle-select operator-select role-field-two-select" value={roleFieldTwo} onChange={(e) => setRoleFieldTwo(e.target.value)}>
+                      <option value="any">cualquier categoría</option>
+                      {roleCategories && roleCategories.map((c) => (
+                        <option key={c.id ?? c.categoryid ?? c.name} value={c.id ?? c.categoryid ?? c.name}>
+                          {c.name || c.fullname || c.displayname || c.shortname || c.id}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                    <input
+                      className="moodle-search-input"
+                      type="text"
+                      value={roleFieldVal}
+                      onChange={(e) => setRoleFieldVal(e.target.value)}
+                      placeholder=""
+                      style={{ display: 'inline-block', verticalAlign: 'middle', maxWidth: 480, marginLeft: 0 }}
+                    />
+                  </div>
+                <div className="filter-row">
+                  <label>Matriculado en cualquier curso</label>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select
+                      className="moodle-select operator-select"
+                      value={enrolledOp}
+                      onChange={(e) => setEnrolledOp(e.target.value)}
+                    >
+                      <option value="any">cualquier valor</option>
+                      <option value="false">No</option>
+                      <option value="true">Sí</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="filter-row">
+                  <label>Rol del sistema</label>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select
+                      className="moodle-select operator-select system-role-select"
+                      style={{ width: '157.983px' }}
+                      value={systemRoleOp}
+                      onChange={(e) => setSystemRoleOp(e.target.value)}
+                    >
+                      <option value="any">cualquier rol</option>
+                      <option value="manager">Gestor</option>
+                      <option value="coursecreator">Creador de curso</option>
+                    </select>
+                  </div>
                 </div>
               </>
             )}
@@ -642,7 +1002,7 @@ export default function UsersTableView() {
                     <path d="M6 8L10 12L14 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </span>
-                <span className="filter-title" style={{ fontSize: 16, fontWeight: 400, color: '#333' }}>Filtros activos</span>
+                <h3 className="filter-title" style={{ fontSize: '1.17rem', fontWeight: 400, color: '#333', margin: 0 }}>Filtros activos</h3>
               </button>
             </div>
             {showActiveFilters && (
@@ -671,17 +1031,104 @@ export default function UsersTableView() {
                         accentColor: '#d32f2f',
                       }}
                     />
-                    <span>
-                      {f.field === 'fullname' ? 'Nombre completo'
-                        : f.field === 'lastname' ? 'Apellido(s)'
-                        : f.field === 'firstname' ? 'Nombre'
-                        : f.field === 'username' ? 'Nombre de usuario'
-                        : f.field === 'email' ? 'Dirección de correo'
-                        : f.field}
-                      {' '}
-                      {f.op === 'contains' ? 'contiene' : f.op === 'equals' ? 'es igual a' : f.op === 'starts' ? 'empieza por' : f.op === 'ends' ? 'termina en' : f.op}
-                      {' '}"{f.value}"
-                    </span>
+                      <span style={f.isNotFound ? { color: '#f0ad4e' } : undefined}>
+                        {(f.field === 'role' && f.isNotFound) ? '' : (
+                          f.field === 'fullname' ? 'Nombre completo'
+                          : f.field === 'lastname' ? 'Apellido(s)'
+                          : f.field === 'firstname' ? 'Nombre'
+                          : f.field === 'username' ? 'Nombre de usuario'
+                          : f.field === 'email' ? 'Dirección de correo'
+                          : f.field === 'city' ? 'Ciudad'
+                          : f.field === 'country' ? 'País'
+                          : f.field === 'confirmed' ? 'Confirmado'
+                          : f.field === 'suspended' ? 'Cuenta suspendida'
+                            : f.field === 'enrolled' ? 'Matriculado en cualquier curso'
+                          : f.field === 'systemrole' ? 'Rol del sistema'
+                          : f.field === 'profile' ? 'Campos de perfil del usuario'
+                          : f.field === 'role' ? 'Rol de curso'
+                          : f.field
+                        )}
+                        {f.field === 'profile' ? (
+                          // Profile filters: show 'Campos de perfil del usuario: <subfield> <op> <value>'
+                          <>
+                            {': '}
+                            {f.subfield === 'any' ? 'cualquier campo' : (
+                              f.subfield === 'about' ? 'Acerca de mí'
+                              : f.subfield === 'experience' ? 'Experiencia Profesional'
+                              : f.subfield === 'profession' ? 'Profesión'
+                              : f.subfield
+                            )}
+                            {' '}
+                            {f.op === 'contains' ? 'contiene' : null}
+                            {f.op === 'notcontains' ? 'no contiene' : null}
+                            {f.op === 'equals' ? 'es igual a' : null}
+                            {f.op === 'notequals' ? 'no es igual a' : null}
+                            {f.op === 'starts' ? 'comienza con' : null}
+                            {f.op === 'ends' ? 'termina en' : null}
+                            {f.op === 'empty' ? 'está vacío' : null}
+                            {f.op === 'defined' ? 'está definido' : null}
+                            {f.op === 'notdefined' ? 'no está definido' : null}
+                            {f.op === 'any' ? 'cualquier valor' : null}
+                            {' '}
+                            { (f.op === 'defined' || f.op === 'notdefined') ? null : (
+                              <>
+                                {`"${(f.subfield === 'any' ? f.value : f.value)}"`}
+                              </>
+                            ) }
+                          </>
+                          ) : f.field === 'systemrole' ? (
+                            <>
+                              {` es "${(f.value === 'manager' ? 'Gestor' : (f.value === 'coursecreator' ? 'Creador de curso' : f.value))}"`}
+                            </>
+                          ) : f.field === 'role' ? (
+                          // Role filters: if not found, show explicit error sentence; otherwise render normal sentence
+                          <>
+                            {f.isNotFound ? (
+                              /* Example: error Rol de curso: el curso "perro" no existe */
+                              `error Rol de curso: el curso "${f.value}" no existe`
+                            ) : (
+                              (() => {
+                                const roleLabel = (f.subfield1 === 'any') ? '' : (
+                                  f.subfield1 === 'learner' ? 'Aprendiz'
+                                  : f.subfield1 === 'instructor_no_edit' ? 'Instructor sin permiso de edición'
+                                  : f.subfield1 === 'instructor' ? 'Instructor'
+                                  : f.subfield1 === 'manager' ? 'Gestor'
+                                  : f.subfield1
+                                );
+                                const cat = (f.subfield2 === 'any' || !f.subfield2) ? '' : (
+                                  (() => {
+                                    const found = roleCategories.find(rc => String(rc.id) === String(f.subfield2) || String(rc.categoryid) === String(f.subfield2) || String(rc.name) === String(f.subfield2));
+                                    return found ? (found.name || found.fullname || found.displayname || found.shortname) : f.subfield2;
+                                  })()
+                                );
+                                return ` es "${roleLabel}"` + ` en cualquier curso de "${cat}"`;
+                              })()
+                            )}
+                          </>
+                        ) : (
+                          // Non-profile, non-role filters: original order (Field <op> <value>)
+                          <>
+                            {' '}
+                            {f.op === 'contains' ? 'contiene'
+                              : f.op === 'notcontains' ? 'no contiene'
+                              : f.op === 'equals' ? 'es igual a'
+                              : f.op === 'notequals' ? 'no es igual a'
+                              : f.op === 'starts' ? 'comienza con'
+                              : f.op === 'ends' ? 'termina en'
+                              : f.op === 'empty' ? 'está vacío'
+                              : f.op === 'defined' ? 'está definido'
+                              : f.op === 'notdefined' ? 'no está definido'
+                              : f.op === 'any' ? 'cualquier valor'
+                              : f.op}
+                            {' '}
+                            {(f.op === 'defined' || f.op === 'notdefined') ? null : (
+                              <>
+                                {`"${(f.field === 'confirmed' || f.field === 'suspended' || f.field === 'enrolled') ? (f.value === 'true' ? 'Sí' : (f.value === 'false' ? 'No' : f.value)) : (f.field === 'systemrole' ? (f.value === 'manager' ? 'Gestor' : (f.value === 'coursecreator' ? 'Creador de curso' : f.value)) : f.value)}"`}
+                              </>
+                            )}
+                          </>
+                        )}
+                      </span>
                   </label>
                 ))}
               </div>
