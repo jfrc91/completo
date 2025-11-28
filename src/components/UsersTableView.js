@@ -1,6 +1,6 @@
 // src/components/UsersTableView.js
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { FaTrash, FaEye, FaCog } from "react-icons/fa";
+// using font-awesome <i> elements instead of react-icons
 import { getUsers, getUsersByField, deleteUsers } from "../services/usersService";
 import "../styles/moodle-theme.css";
 import { useNavigate } from "react-router-dom";
@@ -12,7 +12,7 @@ export default function UsersTableView() {
   const [total, setTotal] = useState(0);
   const [fullTotal, setFullTotal] = useState(null); // total without filters (full dataset)
   const [currentPage, setCurrentPage] = useState(1);
-  const [perPage] = useState(25);
+  const [perPage] = useState(30);
   const [filters, setFilters] = useState([]);
   const [filterOp, setFilterOp] = useState("contains");
   const [filterValue, setFilterValue] = useState("");
@@ -42,6 +42,8 @@ export default function UsersTableView() {
           case "equals": return v === n;
           case "starts": return v.startsWith(n);
           case "ends": return v.endsWith(n);
+          case "notcontains": return !v.includes(n);
+          case "empty": return (v === "" || v.trim() === "");
           case "contains":
           default: return v.includes(n);
         }
@@ -315,6 +317,117 @@ export default function UsersTableView() {
             border-color: #39A900;
             box-shadow: 0 0 0 2px rgba(57,169,0,0.2);
           }
+          /* Tamaño solicitado para los select en la vista de usuarios.
+             Use la misma especificidad que la regla global y !important para
+             asegurarnos de que esta medida prevalezca. */
+          .moodle-filter .filter-row .moodle-select {
+            width: 134.617px !important;
+            height: 36.5px !important;
+            min-width: 134.617px !important;
+            min-height: 36.5px !important;
+            border-radius: 12px !important;
+            box-sizing: border-box;
+          }
+          .moodle-filter .filter-row .moodle-select:focus {
+            outline: none !important;
+            box-shadow: 0 0 0 2px rgba(57,169,0,0.12) !important;
+          }
+            /* Tamaño solicitado para los inputs de búsqueda en la vista de usuarios */
+            .moodle-filter .filter-row .moodle-search-input {
+              width: 218px !important;
+              height: 36.5px !important;
+              min-width: 218px !important;
+              min-height: 36.5px !important;
+              box-sizing: border-box;
+              padding: 6px 12px !important;
+            }
+            .moodle-filter .filter-row .moodle-search-input:focus {
+              outline: none !important;
+              box-shadow: 0 0 0 2px rgba(57,169,0,0.12) !important;
+            }
+
+            /* Use the bulk-action select caret (double-triangle) used in EnrolledUsersView.
+              Apply it only to wrappers that have the bulk-caret class so we don't
+              accidentally hide other pseudo-elements. */
+            .moodle-filter .filter-row .select-wrapper.bulk-caret {
+              position: relative;
+              display: inline-block;
+            }
+            .moodle-filter .filter-row .select-wrapper.bulk-caret::after {
+              content: "";
+              position: absolute;
+              right: 10px;
+              top: 50%;
+              transform: translateY(-50%);
+              width: 16px;
+              height: 18px;
+              pointer-events: none;
+              /* remove any border-based triangle from the original rule */
+              border-left: 0 !important;
+              border-right: 0 !important;
+              border-top: 0 !important;
+              background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3e%3cpath fill='%23343a40' d='M7 3L3 7h8L7 3z'/%3e%3cpath fill='%23343a40' d='M7 13l4-4H3l4 4z'/%3e%3c/svg%3e") !important;
+              background-size: 16px 18px;
+              background-repeat: no-repeat;
+            }
+            .moodle-filter .filter-row .select-wrapper.bulk-caret .moodle-select {
+              padding-right: 44px !important; /* reserve space for custom caret */
+              background-image: none !important;
+              appearance: none !important;
+              -webkit-appearance: none !important;
+              -moz-appearance: none !important;
+              color: #495057 !important;
+            }
+            /* Ensure option text also uses the desired color */
+            .moodle-filter .filter-row .select-wrapper.bulk-caret .moodle-select option {
+              color: #495057 !important;
+            }
+            /* Hide IE/Edge native expand glyph just in case */
+            .moodle-filter .filter-row .moodle-select::-ms-expand { display: none !important; }
+
+            /* Pager controls: force exact box size for pager buttons */
+            .moodle-pager button {
+              width: 34.35px !important;
+              min-width: 34.35px !important;
+              height: 36.75px !important;
+              line-height: 36.75px !important;
+              padding: 0 !important;
+              box-sizing: border-box !important;
+              font-size: .9375rem !important;
+            }
+            .moodle-pager button:first-child {
+              border-radius: .25rem 0 0 .25rem !important;
+              height: 36.75px !important;
+            }
+            .moodle-pager button:last-child {
+              border-radius: 0 .25rem .25rem 0 !important;
+              height: 36.75px !important;
+            }
+            /* Table headers and cells: enforce requested font size */
+            .table-moodle th, .table-moodle td {
+              font-size: .9375rem !important;
+            }
+            /* Icons inside action buttons: ensure consistent size */
+            .table-icons .icon,
+            .icon-btn .icon {
+              font-size: 16px !important;
+              line-height: 1 !important;
+            }
+            /* Ensure the 'Suspender cuenta de usuario' (eye) button shows green like other action icons */
+            .table-icons .icon-btn.gray,
+            .table-icons .icon-btn.gray .icon {
+              color: var(--moodle-green) !important;
+            }
+            /* Force table cell height to 33.6px and center content vertically */
+            .table-moodle th, .table-moodle td {
+              height: 33.6px !important;
+              min-height: 33.6px !important;
+              line-height: 33.6px !important;
+              padding-top: 0 !important;
+              padding-bottom: 0 !important;
+              vertical-align: middle !important;
+              box-sizing: border-box !important;
+            }
         `}</style>
         <div className="moodle-top-row">
           <h2 className="moodle-title h2">
@@ -356,16 +469,20 @@ export default function UsersTableView() {
             <form onSubmit={(e) => { e.preventDefault(); handleAddFilter(); if (filterInputRef.current) filterInputRef.current.blur(); }}>
             <div className="filter-row">
               <label>Nombre completo del usuario</label>
-              <select
-                value={filterOp}
-                onChange={(e) => setFilterOp(e.target.value)}
-                className="moodle-select"
-              >
-                <option value="contains">contiene</option>
-                <option value="equals">es igual a</option>
-                <option value="starts">empieza por</option>
-                <option value="ends">termina en</option>
-              </select>
+              <div className="select-wrap select-wrapper form-inline bulk-caret">
+                <select
+                  value={filterOp}
+                  onChange={(e) => setFilterOp(e.target.value)}
+                  className="moodle-select"
+                >
+                  <option value="contains">contiene</option>
+                  <option value="notcontains">no contiene</option>
+                  <option value="equals">es igual a</option>
+                  <option value="starts">comienza con</option>
+                  <option value="ends">termina en</option>
+                  <option value="empty">está vacío</option>
+                </select>
+              </div>
               <input
                 ref={filterInputRef}
                 className="moodle-search-input"
@@ -388,12 +505,16 @@ export default function UsersTableView() {
               <>
                 <div className="filter-row" style={{ marginTop: 12 }}>
                   <label>Apellido(s)</label>
-                  <select className="moodle-select" value={lastNameOp} onChange={(e) => setLastNameOp(e.target.value)}>
-                    <option value="contains">contiene</option>
-                    <option value="equals">es igual a</option>
-                    <option value="starts">empieza por</option>
-                    <option value="ends">termina en</option>
-                  </select>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select className="moodle-select" value={lastNameOp} onChange={(e) => setLastNameOp(e.target.value)}>
+                      <option value="contains">contiene</option>
+                      <option value="notcontains">no contiene</option>
+                      <option value="equals">es igual a</option>
+                      <option value="starts">comienza con</option>
+                      <option value="ends">termina en</option>
+                      <option value="empty">está vacío</option>
+                    </select>
+                  </div>
                   <input
                     className="moodle-search-input"
                     type="text"
@@ -404,12 +525,16 @@ export default function UsersTableView() {
                 </div>
                 <div className="filter-row">
                   <label>Nombre</label>
-                  <select className="moodle-select" value={firstNameOp} onChange={(e) => setFirstNameOp(e.target.value)}>
-                    <option value="contains">contiene</option>
-                    <option value="equals">es igual a</option>
-                    <option value="starts">empieza por</option>
-                    <option value="ends">termina en</option>
-                  </select>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select className="moodle-select" value={firstNameOp} onChange={(e) => setFirstNameOp(e.target.value)}>
+                      <option value="contains">contiene</option>
+                      <option value="notcontains">no contiene</option>
+                      <option value="equals">es igual a</option>
+                      <option value="starts">comienza con</option>
+                      <option value="ends">termina en</option>
+                      <option value="empty">está vacío</option>
+                    </select>
+                  </div>
                   <input
                     className="moodle-search-input"
                     type="text"
@@ -420,12 +545,16 @@ export default function UsersTableView() {
                 </div>
                 <div className="filter-row">
                   <label>Nombre de usuario</label>
-                  <select className="moodle-select" value={usernameOp} onChange={(e) => setUsernameOp(e.target.value)}>
-                    <option value="contains">contiene</option>
-                    <option value="equals">es igual a</option>
-                    <option value="starts">empieza por</option>
-                    <option value="ends">termina en</option>
-                  </select>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select className="moodle-select" value={usernameOp} onChange={(e) => setUsernameOp(e.target.value)}>
+                      <option value="contains">contiene</option>
+                      <option value="notcontains">no contiene</option>
+                      <option value="equals">es igual a</option>
+                      <option value="starts">comienza con</option>
+                      <option value="ends">termina en</option>
+                      <option value="empty">está vacío</option>
+                    </select>
+                  </div>
                   <input
                     className="moodle-search-input"
                     type="text"
@@ -436,12 +565,16 @@ export default function UsersTableView() {
                 </div>
                 <div className="filter-row">
                   <label>Dirección de correo</label>
-                  <select className="moodle-select" value={emailOp} onChange={(e) => setEmailOp(e.target.value)}>
-                    <option value="contains">contiene</option>
-                    <option value="equals">es igual a</option>
-                    <option value="starts">empieza por</option>
-                    <option value="ends">termina en</option>
-                  </select>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select className="moodle-select" value={emailOp} onChange={(e) => setEmailOp(e.target.value)}>
+                      <option value="contains">contiene</option>
+                      <option value="notcontains">no contiene</option>
+                      <option value="equals">es igual a</option>
+                      <option value="starts">comienza con</option>
+                      <option value="ends">termina en</option>
+                      <option value="empty">está vacío</option>
+                    </select>
+                  </div>
                   <input
                     className="moodle-search-input"
                     type="text"
@@ -600,14 +733,14 @@ export default function UsersTableView() {
                     <td>{u.country}</td>
                     <td>{u.lastlogin || "Nunca"}</td>
                     <td className="table-icons">
-                      <button title="Eliminar" onClick={() => handleDelete(u)} className="icon-btn">
-                        <FaTrash />
+                      <button title="Borrar" onClick={() => handleDelete(u)} className="icon-btn">
+                        <i className="icon fa fa-trash fa-fw" title="Borrar" role="img" aria-label="Borrar"></i>
                       </button>
-                      <button title="Ver" className="icon-btn gray" onClick={() => { }}>
-                        <FaEye />
+                      <button title="Suspender cuenta de usuario" className="icon-btn gray" onClick={() => { }}>
+                        <i className="icon fa fa-eye fa-fw" title="Suspender cuenta de usuario" role="img" aria-label="Suspender cuenta de usuario"></i>
                       </button>
                       <button title="Editar" className="icon-btn" onClick={() => navigate(`/users/${u.id}/edit`)}>
-                        <FaCog />
+                        <i className="icon fa fa-cog fa-fw" title="Editar" role="img" aria-label="Editar"></i>
                       </button>
                     </td>
                   </tr>
