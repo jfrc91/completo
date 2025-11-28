@@ -241,3 +241,6 @@ let evaluacionesPendientes87;
 let sesionesEnVivo89;
 let materialesAdicionales89;
 let tutoriasSolicitadas90;
+let actividadesCompletadas90;
+let tiempoInvertido90;
+let fechaUltimaActividad90;

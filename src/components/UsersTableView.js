@@ -1,5 +1,5 @@
 // src/components/UsersTableView.js
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { FaTrash, FaEye, FaCog } from "react-icons/fa";
 import { getUsers, getUsersByField, deleteUsers } from "../services/usersService";
 import "../styles/moodle-theme.css";
@@ -29,6 +29,7 @@ export default function UsersTableView() {
   const [filterLogic] = useState("AND"); // AND | OR
   const [showActiveFilters, setShowActiveFilters] = useState(true);
   const [selectedFiltersToRemove, setSelectedFiltersToRemove] = useState([]);
+  const filterInputRef = useRef(null);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -324,6 +325,7 @@ export default function UsersTableView() {
           </div>
           {showFilterSection && (
           <div id="filter-body" className="filter-body">
+            <form onSubmit={(e) => { e.preventDefault(); handleAddFilter(); if (filterInputRef.current) filterInputRef.current.blur(); }}>
             <div className="filter-row">
               <label>Nombre completo del usuario</label>
               <select
@@ -337,6 +339,7 @@ export default function UsersTableView() {
                 <option value="ends">termina en</option>
               </select>
               <input
+                ref={filterInputRef}
                 className="moodle-search-input"
                 type="text"
                 value={filterValue}
@@ -422,8 +425,9 @@ export default function UsersTableView() {
               </>
             )}
             <div className="filter-actions actions-aligned" style={{ marginTop: 15, marginLeft: 350 }}>
-              <button className="btn-moodle" onClick={handleAddFilter}>Añadir filtro</button>
+              <button type="submit" className="btn-moodle">Añadir filtro</button>
             </div>
+            </form>
           </div>
           )}
         </div>
