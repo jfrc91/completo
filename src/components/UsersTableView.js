@@ -192,6 +192,34 @@ export default function UsersTableView() {
     }
   };
 
+  const handleReplaceFilters = () => {
+    const newFilters = [];
+    if (filterValue.trim()) {
+      newFilters.push({ field: "fullname", op: filterOp, value: filterValue.trim() });
+    }
+    if (lastNameVal.trim()) {
+      newFilters.push({ field: "lastname", op: lastNameOp, value: lastNameVal.trim() });
+    }
+    if (firstNameVal.trim()) {
+      newFilters.push({ field: "firstname", op: firstNameOp, value: firstNameVal.trim() });
+    }
+    if (usernameVal.trim()) {
+      newFilters.push({ field: "username", op: usernameOp, value: usernameVal.trim() });
+    }
+    if (emailVal.trim()) {
+      newFilters.push({ field: "email", op: emailOp, value: emailVal.trim() });
+    }
+    // Replace existing filters instead of appending
+    setFilters(newFilters);
+    setFilterValue("");
+    setLastNameVal("");
+    setFirstNameVal("");
+    setUsernameVal("");
+    setEmailVal("");
+    setCurrentPage(1);
+    setShowMoreFilters(false);
+  };
+
   // individual filter removal is handled via selection and handleRemoveSelectedFilters
 
   const handleRemoveSelectedFilters = () => {
@@ -424,7 +452,10 @@ export default function UsersTableView() {
                 </div>
               </>
             )}
-            <div className="filter-actions actions-aligned" style={{ marginTop: 15, marginLeft: 350 }}>
+            <div className="filter-actions actions-aligned" style={{ marginTop: 15, marginLeft: 350, display: 'flex', gap: 8 }}>
+              {filters.length > 0 && (
+                <button type="button" className="btn-moodle" onClick={handleReplaceFilters}>Reemplazar filtros</button>
+              )}
               <button type="submit" className="btn-moodle">Añadir filtro</button>
             </div>
             </form>
