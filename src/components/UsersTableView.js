@@ -42,6 +42,8 @@ export default function UsersTableView() {
   const [roleCategories, setRoleCategories] = useState([]);
   const [enrolledOp, setEnrolledOp] = useState("any");
   const [systemRoleOp, setSystemRoleOp] = useState("any");
+  const [cohortOp, setCohortOp] = useState("equals");
+  const [cohortVal, setCohortVal] = useState("");
   const [filterLogic] = useState("AND"); // AND | OR
   const [showActiveFilters, setShowActiveFilters] = useState(true);
   const [selectedFiltersToRemove, setSelectedFiltersToRemove] = useState([]);
@@ -77,7 +79,7 @@ export default function UsersTableView() {
       };
 
       // Separar filtros por tipo
-      const fieldSet = new Set(["lastname", "firstname", "username", "email", "city", "country", "confirmed", "suspended", "profile", "enrolled", "systemrole"]);
+      const fieldSet = new Set(["lastname", "firstname", "username", "email", "city", "country", "confirmed", "suspended", "profile", "enrolled", "systemrole", "cohort"]);
       const fieldFilters = filters.filter((f) => fieldSet.has(f.field));
       const fullnameFilters = filters.filter((f) => f.field === "fullname");
 
@@ -280,6 +282,9 @@ export default function UsersTableView() {
     if (systemRoleOp !== 'any') {
       newFilters.push({ field: 'systemrole', op: 'equals', value: systemRoleOp });
     }
+    if (cohortVal.trim() || cohortOp !== 'any') {
+      newFilters.push({ field: 'cohort', op: cohortOp, value: cohortVal.trim() });
+    }
     if (newFilters.length > 0) {
       setFilters([...filters, ...newFilters]);
       setFilterValue("");
@@ -299,6 +304,8 @@ export default function UsersTableView() {
                     setRoleFieldVal("");
                     setEnrolledOp("any");
                     setSystemRoleOp("any");
+                    setCohortOp("equals");
+                    setCohortVal("");
       setCurrentPage(1);
       setShowMoreFilters(false);
     }
@@ -355,6 +362,9 @@ export default function UsersTableView() {
             newFilters.push({ field: "role", subfield1: roleFieldOne, subfield2: roleFieldTwo, value: roleFieldVal.trim() });
           }
       }
+        if (cohortVal.trim() || cohortOp !== 'any') {
+          newFilters.push({ field: 'cohort', op: cohortOp, value: cohortVal.trim() });
+        }
     // Replace existing filters instead of appending
     setFilters(newFilters);
     setFilterValue("");
@@ -372,6 +382,8 @@ export default function UsersTableView() {
       setRoleFieldOne("any");
       setRoleFieldTwo("any");
       setRoleFieldVal("");
+      setCohortOp("contains");
+      setCohortVal("");
       setCurrentPage(1);
     setShowMoreFilters(false);
   };
@@ -523,6 +535,11 @@ export default function UsersTableView() {
           .moodle-filter .filter-row .moodle-select.operator-select.system-role-select {
             width: 157.983px !important;
             min-width: 157.983px !important;
+          }
+          /* Enforce width for the profile field operator select (second select) */
+          .moodle-filter .filter-row .moodle-select.operator-select.profile-field-op-select {
+            width: 148px !important;
+            min-width: 148px !important;
           }
             /* Tamaño solicitado para los inputs de búsqueda en la vista de usuarios */
             .moodle-filter .filter-row .moodle-search-input {
@@ -893,7 +910,7 @@ export default function UsersTableView() {
                     </select>
                   </div>
                   <div className="select-wrap select-wrapper form-inline bulk-caret">
-                    <select className="moodle-select operator-select" value={profileFieldOp} onChange={(e) => setProfileFieldOp(e.target.value)}>
+                    <select className="moodle-select operator-select profile-field-op-select" value={profileFieldOp} onChange={(e) => setProfileFieldOp(e.target.value)}>
                       <option value="contains">contiene</option>
                       <option value="notcontains">no contiene</option>
                       <option value="equals">es igual a</option>
@@ -972,6 +989,27 @@ export default function UsersTableView() {
                     </select>
                   </div>
                 </div>
+                <div className="filter-row">
+                  <label>ID de la cohorte</label>
+                  <div className="select-wrap select-wrapper form-inline bulk-caret">
+                    <select className="moodle-select" value={cohortOp} onChange={(e) => setCohortOp(e.target.value)}>
+                      <option value="equals">es igual a</option>
+                      <option value="contains">contiene</option>
+                      <option value="notcontains">no contiene</option>
+                      <option value="starts">comienza con</option>
+                      <option value="ends">termina en</option>
+                      <option value="empty">está vacío</option>
+                    </select>
+                  </div>
+                  <input
+                    className="moodle-search-input"
+                    type="text"
+                    value={cohortVal}
+                    onChange={(e) => setCohortVal(e.target.value)}
+                    placeholder=""
+                    style={{ display: 'inline-block', verticalAlign: 'middle', maxWidth: 480, marginLeft: 0 }}
+                  />
+                </div>
               </>
             )}
             <div className="filter-actions actions-aligned" style={{ marginTop: 15, marginLeft: 350, display: 'flex', gap: 8 }}>
@@ -1044,6 +1082,7 @@ export default function UsersTableView() {
                           : f.field === 'suspended' ? 'Cuenta suspendida'
                             : f.field === 'enrolled' ? 'Matriculado en cualquier curso'
                           : f.field === 'systemrole' ? 'Rol del sistema'
+                          : f.field === 'cohort' ? 'ID de la cohorte'
                           : f.field === 'profile' ? 'Campos de perfil del usuario'
                           : f.field === 'role' ? 'Rol de curso'
                           : f.field
