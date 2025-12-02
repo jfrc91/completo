@@ -172,6 +172,23 @@ export default function UsersTableView() {
           /* Tamaño solicitado para los select en la vista de usuarios.
              Use la misma especificidad que la regla global y !important para
              asegurarnos de que esta medida prevalezca. */
+          /* Increase spacing between filter rows to 18px */
+          .moodle-filter .filter-row {
+            margin-bottom: 18px !important;
+          }
+          /* Set font size for all filter elements to 15px */
+          .moodle-filter .filter-row,
+          .moodle-filter .filter-row label,
+          .moodle-filter .filter-row .moodle-select,
+          .moodle-filter .filter-row .moodle-search-input {
+            font-size: 15px !important;
+          }
+          /* Active filters list: enforce the same font-size for visibility */
+          #active-filters-body,
+          #active-filters-body label,
+          #active-filters-body span {
+            font-size: 15px !important;
+          }
           .moodle-filter .filter-row .moodle-select {
             width: 134.617px !important;
             height: 36.5px !important;
@@ -1266,7 +1283,164 @@ export default function UsersTableView() {
   // individual filter removal is handled via selection and handleRemoveSelectedFilters
 
   const handleRemoveSelectedFilters = () => {
-    const newFilters = filters.filter((_, i) => !selectedFiltersToRemove.includes(i));
+    const removedIndexes = new Set(selectedFiltersToRemove);
+    const removedFilters = filters.filter((_, i) => removedIndexes.has(i));
+    const newFilters = filters.filter((_, i) => !removedIndexes.has(i));
+
+    // Reset UI state for each removed filter to its original default
+    removedFilters.forEach((f) => {
+      switch (f.field) {
+        case 'fullname':
+          setFilterOp('contains');
+          setFilterValue('');
+          if (filterInputRef.current) filterInputRef.current.value = '';
+          break;
+        case 'lastname':
+          setLastNameOp('contains');
+          setLastNameVal('');
+          if (lastNameRef.current) lastNameRef.current.value = '';
+          break;
+        case 'firstname':
+          setFirstNameOp('contains');
+          setFirstNameVal('');
+          if (firstNameRef.current) firstNameRef.current.value = '';
+          break;
+        case 'username':
+          setUsernameOp('contains');
+          setUsernameVal('');
+          if (usernameRef.current) usernameRef.current.value = '';
+          break;
+        case 'email':
+          setEmailOp('contains');
+          setEmailVal('');
+          if (emailRef.current) emailRef.current.value = '';
+          break;
+        case 'city':
+          setCityOp('contains');
+          setCityVal('');
+          if (cityRef.current) cityRef.current.value = '';
+          break;
+        case 'country':
+          setCountryOp('any');
+          setCountryVal('Colombia');
+          break;
+        case 'confirmed':
+          setConfirmedOp('any');
+          break;
+        case 'suspended':
+          setSuspendedOp('any');
+          break;
+        case 'profile':
+          setProfileFieldOp('contains');
+          setProfileFieldVal('');
+          setProfileFieldName('any');
+          if (profileFieldRef.current) profileFieldRef.current.value = '';
+          break;
+        case 'role':
+          setRoleFieldOne('any');
+          setRoleFieldTwo('any');
+          setRoleFieldVal('');
+          if (roleFieldRef.current) roleFieldRef.current.value = '';
+          break;
+        case 'enrolled':
+          setEnrolledOp('any');
+          break;
+        case 'systemrole':
+          setSystemRoleOp('any');
+          break;
+        case 'cohort':
+          setCohortOp('any');
+          setCohortVal('');
+          if (cohortRef.current) cohortRef.current.value = '';
+          break;
+        case 'identification':
+          setIdentificationOp('');
+          setIdentificationTouched(false);
+          break;
+        case 'mnet_provider':
+          setMnetProviderOp('');
+          setMnetProviderTouched(false);
+          break;
+        case 'idnumber':
+          setIdNumberOp('contains');
+          setIdNumberVal('');
+          if (idNumberRef.current) idNumberRef.current.value = '';
+          break;
+        case 'institution':
+          setInstitutionOp('contains');
+          setInstitutionVal('');
+          if (institutionRef.current) institutionRef.current.value = '';
+          break;
+        case 'department':
+          setDepartmentOp('contains');
+          setDepartmentVal('');
+          if (departmentRef.current) departmentRef.current.value = '';
+          break;
+        case 'lastip':
+          setLastIpOp('contains');
+          setLastIpVal('');
+          if (lastIpRef.current) lastIpRef.current.value = '';
+          break;
+        case 'firstaccess_after':
+          setFirstAfterEnabled(false);
+          setFirstAfterDay(String(new Date().getDate()));
+          setFirstAfterMonth(String(new Date().getMonth() + 1));
+          setFirstAfterYear(String(new Date().getFullYear()));
+          break;
+        case 'firstaccess_before':
+          setFirstBeforeEnabled(false);
+          setFirstBeforeDay(String(new Date().getDate()));
+          setFirstBeforeMonth(String(new Date().getMonth() + 1));
+          setFirstBeforeYear(String(new Date().getFullYear()));
+          break;
+        case 'lastaccess_after':
+          setLastAfterEnabled(false);
+          setLastAfterDay(String(new Date().getDate()));
+          setLastAfterMonth(String(new Date().getMonth() + 1));
+          setLastAfterYear(String(new Date().getFullYear()));
+          break;
+        case 'lastaccess_before':
+          setLastBeforeEnabled(false);
+          setLastBeforeDay(String(new Date().getDate()));
+          setLastBeforeMonth(String(new Date().getMonth() + 1));
+          setLastBeforeYear(String(new Date().getFullYear()));
+          break;
+        case 'lastaccess_never':
+          setLastNever(false);
+          break;
+        case 'timemodified_after':
+          setModifiedAfterEnabled(false);
+          setModifiedAfterDay(String(new Date().getDate()));
+          setModifiedAfterMonth(String(new Date().getMonth() + 1));
+          setModifiedAfterYear(String(new Date().getFullYear()));
+          break;
+        case 'timemodified_before':
+          setModifiedBeforeEnabled(false);
+          setModifiedBeforeDay(String(new Date().getDate()));
+          setModifiedBeforeMonth(String(new Date().getMonth() + 1));
+          setModifiedBeforeYear(String(new Date().getFullYear()));
+          break;
+        case 'timemodified_never':
+          setModifiedNever(false);
+          break;
+        case 'timecreated_after':
+          setCreatedAfterEnabled(false);
+          setCreatedAfterDay(String(new Date().getDate()));
+          setCreatedAfterMonth(String(new Date().getMonth() + 1));
+          setCreatedAfterYear(String(new Date().getFullYear()));
+          break;
+        case 'timecreated_before':
+          setCreatedBeforeEnabled(false);
+          setCreatedBeforeDay(String(new Date().getDate()));
+          setCreatedBeforeMonth(String(new Date().getMonth() + 1));
+          setCreatedBeforeYear(String(new Date().getFullYear()));
+          break;
+        default:
+          // no-op for unrecognized fields
+          break;
+      }
+    });
+
     setFilters(newFilters);
     setFiltersVersion(v => v + 1);
     setSelectedFiltersToRemove([]);
@@ -1284,9 +1458,74 @@ export default function UsersTableView() {
     setFiltersVersion(v => v + 1);
     setSelectedFiltersToRemove([]);
     setCurrentPage(1);
+    // Reset common UI controls to defaults
+    setFilterOp('contains');
+    setFilterValue('');
+    setLastNameOp('contains');
+    setLastNameVal('');
+    setFirstNameOp('contains');
+    setFirstNameVal('');
+    setUsernameOp('contains');
+    setUsernameVal('');
+    setEmailOp('contains');
+    setEmailVal('');
+    setCityOp('contains');
+    setCityVal('');
     setCountryOp("any");
+    setCountryVal('Colombia');
     setConfirmedOp("any");
     setSuspendedOp("any");
+    setProfileFieldOp('contains');
+    setProfileFieldVal('');
+    setProfileFieldName('any');
+    setRoleFieldOne('any');
+    setRoleFieldTwo('any');
+    setRoleFieldVal('');
+    setEnrolledOp('any');
+    setSystemRoleOp('any');
+    setCohortOp('any');
+    setCohortVal('');
+    setIdentificationOp('');
+    setIdentificationTouched(false);
+    setMnetProviderOp('');
+    setMnetProviderTouched(false);
+    setIdNumberOp('contains');
+    setIdNumberVal('');
+    setInstitutionOp('contains');
+    setInstitutionVal('');
+    setDepartmentOp('contains');
+    setDepartmentVal('');
+    setLastIpOp('contains');
+    setLastIpVal('');
+    setFirstAfterEnabled(false);
+    setFirstBeforeEnabled(false);
+    setLastAfterEnabled(false);
+    setLastBeforeEnabled(false);
+    setLastNever(false);
+    setModifiedAfterEnabled(false);
+    setModifiedBeforeEnabled(false);
+    setModifiedNever(false);
+    setCreatedAfterEnabled(false);
+    setCreatedBeforeEnabled(false);
+    setShowMoreFilters(false);
+    // Clear uncontrolled inputs (DOM)
+    try {
+      if (filterInputRef.current) filterInputRef.current.value = '';
+      if (lastNameRef.current) lastNameRef.current.value = '';
+      if (firstNameRef.current) firstNameRef.current.value = '';
+      if (usernameRef.current) usernameRef.current.value = '';
+      if (emailRef.current) emailRef.current.value = '';
+      if (cityRef.current) cityRef.current.value = '';
+      if (idNumberRef.current) idNumberRef.current.value = '';
+      if (institutionRef.current) institutionRef.current.value = '';
+      if (departmentRef.current) departmentRef.current.value = '';
+      if (lastIpRef.current) lastIpRef.current.value = '';
+      if (profileFieldRef.current) profileFieldRef.current.value = '';
+      if (roleFieldRef.current) roleFieldRef.current.value = '';
+      if (cohortRef.current) cohortRef.current.value = '';
+    } catch (e) {
+      // ignore DOM clearing errors
+    }
   };
 
   const handleDelete = useCallback(async (user) => {
@@ -1533,7 +1772,7 @@ export default function UsersTableView() {
         </div>
 
         {filters.length > 0 && (
-          <div style={{ padding: '15px 0 0 0' }}>
+          <div style={{ padding: '18px 0 0 0' }}>
             <div style={{ borderTop: '1px solid #d6d6d6', marginBottom: 12 }}></div>
             <div className="filter-header">
               <button
@@ -1773,7 +2012,7 @@ export default function UsersTableView() {
           </div>
         )}
 
-        <div style={{ borderTop: '1px solid #d6d6d6', marginTop: 15, marginBottom: 10 }}></div>
+        <div style={{ borderTop: '1px solid #d6d6d6', marginTop: 18, marginBottom: 10 }}></div>
 
         {usersTable}
 

@@ -37,7 +37,7 @@ function MoreUserFilters(props) {
     <div style={{ display: visible ? 'block' : 'none' }} aria-hidden={!visible}>
       {/* The content below was extracted from UsersTableView.js to reduce mount cost on open */}
       <div>
-        <div className="filter-row" style={{ marginTop: 12 }}>
+        <div className="filter-row" style={{ marginTop: 0 }}>
           <label>Apellido(s)</label>
           <div className="select-wrap select-wrapper form-inline bulk-caret">
             <select className="moodle-select" value={lastNameOp} onChange={(e) => setLastNameOp(e.target.value)}>

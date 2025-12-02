@@ -323,3 +323,7 @@ let nivelParticipacion94;
 let contribucionesComunidad94;
 let proyectosRealizados92; 
 let evaluacionesPendientes92;
+let sesionesEnVivo94;
+let materialesAdicionales94;
+let tutoriasSolicitadas95;
+let actividadesCompletadas95;
