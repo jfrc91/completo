@@ -148,6 +148,83 @@ export default function UsersTableView() {
   const createdBeforeCalendarIconRef = useRef(null);
   const modifiedAfterCalendarIconRef = useRef(null);
   const modifiedBeforeCalendarIconRef = useRef(null);
+  const currentRequestId = useRef(0); // request id to avoid applying stale responses
+  const resultsCache = useRef(new Map());
+  const containerRef = useRef(null);
+
+  const headerHeightRef = useRef(null);
+
+  const detectHeaderHeight = () => {
+    if (headerHeightRef.current != null) return headerHeightRef.current;
+    try {
+      // Try to find a sticky or fixed header at the top of the document
+      const candidates = Array.from(document.querySelectorAll('body *'));
+      let found = null;
+      for (const el of candidates) {
+        try {
+          const style = window.getComputedStyle(el);
+          if ((style.position === 'sticky' || style.position === 'fixed') && (style.top === '0px' || style.top === '0')) {
+            const rect = el.getBoundingClientRect();
+            if (rect.height > 0) { found = rect.height; break; }
+          }
+        } catch (_) {
+          // ignore computed style access errors for some nodes
+        }
+      }
+      headerHeightRef.current = Number(found || 0);
+      return headerHeightRef.current;
+    } catch (e) {
+      headerHeightRef.current = 0;
+      return 0;
+    }
+  };
+
+  const scrollToTop = (smooth = true) => {
+    const doScroll = () => {
+      try {
+        const targetEl = containerRef.current || document.documentElement || document.body;
+
+        // Find nearest scrollable ancestor (including document scrolling)
+        const findScrollParent = (node) => {
+          let el = node;
+          while (el && el !== document.body) {
+            try {
+              const style = window.getComputedStyle(el);
+              const overflowY = style.overflowY;
+              if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight) return el;
+            } catch (_) {}
+            el = el.parentElement;
+          }
+          return null;
+        };
+
+        const scrollParent = findScrollParent(targetEl);
+        if (scrollParent) {
+          if (process.env.NODE_ENV !== 'production') console.debug('scrollToTop -> scrollParent.top=0');
+          if (smooth && 'scrollTo' in scrollParent) {
+            scrollParent.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            scrollParent.scrollTop = 0;
+          }
+        } else {
+          if (process.env.NODE_ENV !== 'production') console.debug('scrollToTop -> window.top=0');
+          window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+        }
+      } catch (e) {
+        // fallback
+        window.scrollTo(0, 0);
+      }
+    };
+
+    // Ensure we execute after layout/paint. Use rAF twice and a timeout fallback.
+    try {
+      requestAnimationFrame(() => requestAnimationFrame(() => doScroll()));
+      // Fallback in case rAF doesn't run (rare in test envs)
+      setTimeout(doScroll, 50);
+    } catch (e) {
+      doScroll();
+    }
+  };
 
   const [calendarState, setCalendarState] = useState({ visible: false, which: null, x: 0, y: 0, placement: 'bottom', month: null, year: null });
 
@@ -435,8 +512,10 @@ export default function UsersTableView() {
     const days = useMemo(() => Array.from({ length: 31 }, (_, i) => i + 1), []);
     const months = useMemo(() => ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], []);
     const years = useMemo(() => Array.from({ length: 2050 - 1900 + 1 }, (_, i) => 1900 + i), []);
-  const fetchUsers = useCallback(async () => {
-    setLoading(true);
+  const fetchUsers = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    // generate a request id to ignore stale responses
+    const reqId = ++currentRequestId.current;
     try {
       // Si existe un filtro 'role' marcado como no encontrado, no mostrar datos
       if (filters.some(f => f.field === 'role' && f.isNotFound)) {
@@ -538,6 +617,10 @@ export default function UsersTableView() {
         const totalCount = finalFiltered.length;
         const start = (currentPage - 1) * perPage;
         const pageSlice = finalFiltered.slice(start, start + perPage);
+        // cache the result for this filter set
+        try { resultsCache.current.set(JSON.stringify(filters), { users: finalFiltered, total: totalCount, fullTotal: fullTotal ?? totalCount }); } catch (e) { /* ignore cache errors */ }
+        // ignore if a newer request started
+        if (reqId !== currentRequestId.current) return;
         setUsers(pageSlice);
         setTotal(totalCount);
       } else {
@@ -558,9 +641,12 @@ export default function UsersTableView() {
           usersList = usersList.filter(combinedPred);
         }
 
+        try { resultsCache.current.set(JSON.stringify(filters), { users: usersList, total: computedTotal, fullTotal: fullTotal ?? computedTotal }); } catch (e) { /* ignore */ }
+        if (reqId !== currentRequestId.current) return;
         setUsers(usersList);
         // Si el backend no nos da total, asumimos longitud
         const computedTotal = Array.isArray(data?.total) ? data.total : (data?.total ?? usersList.length);
+        if (reqId !== currentRequestId.current) return;
         setTotal(computedTotal);
         // Capture full dataset total only cuando no hay queryString (búsqueda en curso).
         // Esto evita que el contador total completo sea sobrescrito mientras el usuario
@@ -574,7 +660,7 @@ export default function UsersTableView() {
       setUsers([]);
       setTotal(0);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [currentPage, perPage, filterLogic, filtersVersion]);
 
@@ -582,6 +668,82 @@ export default function UsersTableView() {
   useEffect(() => {
     fetchUsers();
   }, [fetchUsers]);
+
+  // Scroll to top when entering the view and when page/filters change.
+  useEffect(() => {
+    // On initial mount, jump to top (no animation) so view behaves like "first entry"
+    scrollToTop(false);
+  }, []);
+
+  useEffect(() => {
+    // When page or filters change (add/remove/clear) bring header into view.
+    scrollToTop(true);
+  }, [currentPage, filtersVersion]);
+
+  // When the user changes page, close the "mostrar más" advanced filters
+  // and reset their UI controls to initial defaults so the panel opens fresh.
+  useEffect(() => {
+    // close advanced filters
+    setShowMoreFilters(false);
+
+    // reset advanced filters state to initial defaults
+    setLastNameOp("contains"); setLastNameVal("");
+    setFirstNameOp("contains"); setFirstNameVal("");
+    setUsernameOp("contains"); setUsernameVal("");
+    setEmailOp("contains"); setEmailVal("");
+    setCityOp("contains"); setCityVal("");
+    setCountryOp("any"); setCountryVal("Colombia");
+    setConfirmedOp("any"); setSuspendedOp("any");
+    setProfileFieldName("any"); setProfileFieldOp("contains"); setProfileFieldVal("");
+    setRoleFieldOne("any"); setRoleFieldTwo("any"); setRoleFieldVal("");
+    setEnrolledOp("any"); setSystemRoleOp("any");
+    setCohortOp("any"); setCohortVal("");
+
+    setFirstAfterEnabled(false);
+    setFirstAfterDay(String(new Date().getDate()));
+    setFirstAfterMonth(String(new Date().getMonth() + 1));
+    setFirstAfterYear(String(new Date().getFullYear()));
+    setFirstBeforeEnabled(false);
+    setFirstBeforeDay(String(new Date().getDate()));
+    setFirstBeforeMonth(String(new Date().getMonth() + 1));
+    setFirstBeforeYear(String(new Date().getFullYear()));
+
+    setLastAfterEnabled(false);
+    setLastAfterDay(String(new Date().getDate()));
+    setLastAfterMonth(String(new Date().getMonth() + 1));
+    setLastAfterYear(String(new Date().getFullYear()));
+    setLastBeforeEnabled(false);
+    setLastBeforeDay(String(new Date().getDate()));
+    setLastBeforeMonth(String(new Date().getMonth() + 1));
+    setLastBeforeYear(String(new Date().getFullYear()));
+    setLastNever(false);
+
+    setCreatedAfterEnabled(false);
+    setCreatedAfterDay(String(new Date().getDate()));
+    setCreatedAfterMonth(String(new Date().getMonth() + 1));
+    setCreatedAfterYear(String(new Date().getFullYear()));
+    setCreatedBeforeEnabled(false);
+    setCreatedBeforeDay(String(new Date().getDate()));
+    setCreatedBeforeMonth(String(new Date().getMonth() + 1));
+    setCreatedBeforeYear(String(new Date().getFullYear()));
+
+    setModifiedAfterEnabled(false);
+    setModifiedAfterDay(String(new Date().getDate()));
+    setModifiedAfterMonth(String(new Date().getMonth() + 1));
+    setModifiedAfterYear(String(new Date().getFullYear()));
+    setModifiedBeforeEnabled(false);
+    setModifiedBeforeDay(String(new Date().getDate()));
+    setModifiedBeforeMonth(String(new Date().getMonth() + 1));
+    setModifiedBeforeYear(String(new Date().getFullYear()));
+    setModifiedNever(false);
+
+    setIdentificationOp(''); setIdentificationTouched(false);
+    setMnetProviderOp(''); setMnetProviderTouched(false);
+    setIdNumberOp('contains'); setIdNumberVal("");
+    setInstitutionOp('contains'); setInstitutionVal("");
+    setDepartmentOp('contains'); setDepartmentVal("");
+    setLastIpOp('contains'); setLastIpVal("");
+  }, [currentPage]);
 
   // Fetch course categories to populate the role second select
   useEffect(() => {
@@ -607,6 +769,7 @@ export default function UsersTableView() {
   }, [countryOp, countryVal]);
 
   const handleAddFilter = async () => {
+    // Do not set loading unless we're actually adding filters (avoid needless fetch)
     const newFilters = [];
     const currentFilterValue = filterInputRef.current ? (filterInputRef.current.value || '').trim() : filterValue.trim();
     if (currentFilterValue) {
@@ -763,6 +926,8 @@ export default function UsersTableView() {
       newFilters.push({ field: 'timecreated_before', value: `${createdBeforeYear}-${m2}-${d2}` });
     }
     if (newFilters.length > 0) {
+      // show loading immediately to hide pager while fetching new results
+      setLoading(true);
       setFilters([...filters, ...newFilters]);
       setFiltersVersion(v => v + 1);
       // clear uncontrolled input (avoid setting value on every keystroke)
@@ -1441,6 +1606,27 @@ export default function UsersTableView() {
       }
     });
 
+    // Check cache for immediate display
+    const newKey = JSON.stringify(newFilters);
+    if (resultsCache.current.has(newKey)) {
+      const cached = resultsCache.current.get(newKey);
+      setFilters(newFilters);
+      setFiltersVersion(v => v + 1);
+      setSelectedFiltersToRemove([]);
+      setCurrentPage(1);
+      // show cached page 1
+      setUsers((cached.users || []).slice(0, perPage));
+      setTotal(cached.total || 0);
+      if (cached.fullTotal !== undefined) setFullTotal(cached.fullTotal);
+      // refresh in background without toggling loading
+      fetchUsers(true);
+      return;
+    }
+
+    // No cache: set loading and apply filter changes (will trigger fetch)
+    setLoading(true);
+
+    // apply filters state and trigger fetch
     setFilters(newFilters);
     setFiltersVersion(v => v + 1);
     setSelectedFiltersToRemove([]);
@@ -1454,6 +1640,23 @@ export default function UsersTableView() {
   };
 
   const handleClearFilters = () => {
+    // If we have cached full-results for empty filters, show them immediately
+    const emptyKey = JSON.stringify([]);
+    if (resultsCache.current.has(emptyKey)) {
+      const cached = resultsCache.current.get(emptyKey);
+      setFilters([]);
+      setFiltersVersion(v => v + 1);
+      setSelectedFiltersToRemove([]);
+      setCurrentPage(1);
+      setUsers((cached.users || []).slice(0, perPage));
+      setTotal(cached.total || 0);
+      if (cached.fullTotal !== undefined) setFullTotal(cached.fullTotal);
+      // refresh in background
+      fetchUsers(true);
+      return;
+    }
+    // ensure UI reflects loading immediately to avoid pager flicker
+    setLoading(true);
     setFilters([]);
     setFiltersVersion(v => v + 1);
     setSelectedFiltersToRemove([]);
@@ -1651,7 +1854,7 @@ export default function UsersTableView() {
   return (
     <div style={{ position: "relative" }}>
       <div className="moodle-side-marker" aria-hidden="true" />
-      <div className="moodle-container" style={{ position: "relative" }}>
+      <div ref={containerRef} className="moodle-container" style={{ position: "relative" }}>
         <style>{staticStyles}</style>
         <div className="moodle-top-row">
           <h2 className="moodle-title h2">
@@ -2035,7 +2238,7 @@ export default function UsersTableView() {
             onMouseOut={e => e.currentTarget.style.background = '#cfd4db'}
             onClick={() => navigate('/users/new')}
           >
-            Añade un nuevo usuario
+            Crear un nuevo usuario
           </button>
         </div>
 
