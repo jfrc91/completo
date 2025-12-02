@@ -460,7 +460,20 @@ html,body,#root {
   font-weight: 400;
   margin-right: 100px !important; /* Final spacing: 100px + 8px gap */
 }
-.moodle-filter select, .moodle-filter input {
+.moodle-filter select {
+  height: 32px;
+  padding: 6px 12px 6px 10px; /* unified select padding for all filter selects */
+  border-radius: 6px;
+  border: 1px solid #8f959e;
+  font-size: 14px;
+  background: #fff;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.moodle-filter input {
   height: 32px;
   padding: 4px 10px;
   border-radius: 6px;
@@ -533,7 +546,7 @@ html,body,#root {
 /* Select with same visual style/effect as search input */
 .moodle-select {
   height: 34px !important; /* control height */
-  padding: 6px 22px 6px 10px !important; /* tighter padding, keep arrow space */
+  padding: 6px 12px 6px 10px !important; /* unified padding for moodle selects */
   border-radius: 10px !important; /* even less rounded */
   border: 1px solid #8f959e !important;
   font-size: 14px;
@@ -686,7 +699,7 @@ html,body,#root {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  padding-right: 34px; /* room for the arrow */
+  padding-right: 34px; /* keep room for the arrow; visual padding for select is enforced in filter rules */
 }
 .select-wrapper::after {
   content: '';
@@ -705,6 +718,33 @@ html,body,#root {
 /* Reduce arrow contrast in disabled/readonly states */
 .select-wrapper::after { z-index: 2; }
 .select-wrapper select { z-index: 1; }
+
+/* Force unified padding for filter selects (increase specificity to override
+   component-level rules and inline style tags). This targets common select
+   class combinations used in the filters including custom-select and country-select. */
+.moodle-filter.moodle-filter .filter-row select,
+.moodle-filter.moodle-filter .filter-row .moodle-select,
+.moodle-filter.moodle-filter .filter-row .select-wrapper.bulk-caret select,
+.moodle-filter.moodle-filter .filter-row .select-wrapper.bulk-caret .moodle-select,
+.moodle-filter.moodle-filter .filter-row select.custom-select,
+.moodle-filter.moodle-filter .filter-row .moodle-select.primer-acceso-day-select {
+  padding: 6px 12px 6px 10px !important;
+  box-sizing: border-box !important;
+  text-align: left !important;
+}
+
+/* Month select (enero-diciembre) in Primer acceso: fixed width requested */
+.moodle-filter.moodle-filter .filter-row .moodle-select.primer-acceso-select:not(.primer-acceso-day-select) {
+  width: 116.267px !important;
+  min-width: 116.267px !important;
+}
+
+/* Year select (e.g. 2025) in Primer acceso: fixed width requested */
+.moodle-filter.moodle-filter .filter-row .moodle-select.primer-acceso-year-select,
+.moodle-filter.moodle-filter .filter-row .select-wrapper.bulk-caret .moodle-select.primer-acceso-year-select {
+  width: 75.4166px !important;
+  min-width: 75.4166px !important;
+}
 .select-wrapper select:disabled + .select-wrapper::after {
   border-top-color: #999;
 }
@@ -1356,6 +1396,20 @@ html,body,#root {
 .table-moodle input[type="checkbox"] {
   /* Table checkboxes should use red when checked per design request */
   accent-color: #d32f2f; /* material red 700 */
+}
+
+/* Ensure filter checkboxes (Primer acceso, etc.) also use the red accent color
+   so their checked state matches the active-filter visual language. */
+.moodle-filter input[type="checkbox"],
+.moodle-filter .filter-row input[type="checkbox"] {
+  accent-color: #d32f2f;
+}
+
+/* Focus ring for filter checkboxes should also match the red accent */
+.moodle-filter input[type="checkbox"]:focus-visible,
+.moodle-filter .filter-row input[type="checkbox"]:focus-visible {
+  outline: 2px solid rgba(211,47,47,0.18);
+  outline-offset: 1px;
 }
 
 /* Badge styles for status labels */
@@ -4222,6 +4276,114 @@ html,body,#root {
    when the select inside is disabled (covers the pseudo-element / padding area). */
 .moodle-filter .filter-row .select-wrapper.bulk-caret:hover {
   cursor: default !important;
+}
+
+/* Calendar icon styles: enabled = green (moodle green), disabled = muted */
+.moodle-filter .filter-row .calendar-icon { color: #6a737b; cursor: default; }
+.moodle-filter .filter-row .calendar-icon.enabled { color: var(--moodle-green); cursor: pointer; }
+.moodle-filter .filter-row .calendar-icon.disabled { color: #6a737b; cursor: default; }
+
+/* Calendar popup styles to resemble the provided image */
+#zajuna-calendar-popup.zajuna-cal, .zajuna-cal {
+  background: #fff !important;
+  border: 1px solid #bfbfbf !important;
+  border-radius: 6px !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.16) !important;
+  padding: 8px !important;
+  width: 260px !important;
+  height: 260px !important;
+  font-family: Arial, sans-serif;
+}
+.zajuna-cal__header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding: 4px 8px;
+  margin-bottom: 6px;
+}
+.zajuna-cal__title {
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+  flex: 1 1 auto;
+}
+.zajuna-cal__nav {
+  background: none;
+  border: none;
+  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  color: #222;
+}
+.zajuna-cal__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.zajuna-cal__weekday { font-weight: 700; }
+.zajuna-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0; /* cells are joined without gap */
+}
+.zajuna-cal__cell {
+  height: 33.5px !important;
+  line-height: 33.5px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #fff;
+  color: #111;
+  border: 1px solid #e6e6e6;
+  box-sizing: border-box !important;
+  border-radius: 0 !important; /* joined squares */
+  cursor: pointer;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.zajuna-cal__cell:hover { background: #f2f4f6; }
+.zajuna-cal__cell--muted {
+  color: #c2c2c2;
+  background: #f8f9fa;
+  cursor: default;
+}
+.zajuna-cal__cell--selected {
+  background: var(--moodle-green) !important; /* use Moodle green for selected day */
+  color: #fff !important;
+  border-color: var(--moodle-green) !important;
+}
+
+/* Show Primer acceso selects as blocked only when they are disabled (match País disabled style) */
+.moodle-filter .filter-row .moodle-select.primer-acceso-select:disabled,
+.moodle-filter .filter-row .moodle-select.primer-acceso-select[disabled],
+.moodle-filter .filter-row .select-wrapper.bulk-caret .moodle-select.primer-acceso-select:disabled,
+.moodle-filter .filter-row .select-wrapper.bulk-caret .moodle-select.primer-acceso-select[disabled] {
+  color: #6a737b !important;
+  background-color: #e9ecef !important;
+  border: 1px solid #8f959e !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6) !important;
+  cursor: default !important;
+  opacity: 1 !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+
+/* Ensure the wrapper doesn't show blocked cursor when hovering around caret area */
+.moodle-filter .filter-row .select-wrapper.bulk-caret:hover {
+  cursor: default !important;
+}
+
+/* Make option text appear muted when the select is disabled */
+.moodle-filter .filter-row .moodle-select.primer-acceso-select:disabled option,
+.moodle-filter .filter-row .moodle-select.primer-acceso-select[disabled] option,
+.moodle-filter .filter-row .select-wrapper.bulk-caret .moodle-select.primer-acceso-select:disabled option,
+.moodle-filter .filter-row .select-wrapper.bulk-caret .moodle-select.primer-acceso-select[disabled] option {
+  color: #6a737b !important;
 }
 
 /* Stronger override: ensure no 'not-allowed' cursor appears even on very quick
