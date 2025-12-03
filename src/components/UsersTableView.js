@@ -229,6 +229,92 @@ export default function UsersTableView() {
   const [calendarState, setCalendarState] = useState({ visible: false, which: null, x: 0, y: 0, placement: 'bottom', month: null, year: null });
 
   const [filtersVersion, setFiltersVersion] = useState(0);
+  
+  // Reset advanced filter controls (used in multiple places: add, replace, page-change)
+  const resetAdvancedFilters = useCallback(() => {
+    const now = new Date();
+    setFilterOp('contains');
+    setFilterValue('');
+
+    setLastNameOp("contains"); setLastNameVal("");
+    setFirstNameOp("contains"); setFirstNameVal("");
+    setUsernameOp("contains"); setUsernameVal("");
+    setEmailOp("contains"); setEmailVal("");
+    setCityOp("contains"); setCityVal("");
+    setCountryOp("any"); setCountryVal('Colombia');
+    setConfirmedOp("any"); setSuspendedOp("any");
+    setProfileFieldName('any'); setProfileFieldOp("contains"); setProfileFieldVal("");
+    setRoleFieldOne("any"); setRoleFieldTwo("any"); setRoleFieldVal("");
+    setEnrolledOp("any"); setSystemRoleOp("any");
+    setCohortOp("any"); setCohortVal("");
+
+    setFirstAfterEnabled(false);
+    setFirstAfterDay(String(now.getDate()));
+    setFirstAfterMonth(String(now.getMonth() + 1));
+    setFirstAfterYear(String(now.getFullYear()));
+    setFirstBeforeEnabled(false);
+    setFirstBeforeDay(String(now.getDate()));
+    setFirstBeforeMonth(String(now.getMonth() + 1));
+    setFirstBeforeYear(String(now.getFullYear()));
+
+    setLastAfterEnabled(false);
+    setLastAfterDay(String(now.getDate()));
+    setLastAfterMonth(String(now.getMonth() + 1));
+    setLastAfterYear(String(now.getFullYear()));
+    setLastBeforeEnabled(false);
+    setLastBeforeDay(String(now.getDate()));
+    setLastBeforeMonth(String(now.getMonth() + 1));
+    setLastBeforeYear(String(now.getFullYear()));
+    setLastNever(false);
+
+    setModifiedAfterEnabled(false);
+    setModifiedAfterDay(String(now.getDate()));
+    setModifiedAfterMonth(String(now.getMonth() + 1));
+    setModifiedAfterYear(String(now.getFullYear()));
+    setModifiedBeforeEnabled(false);
+    setModifiedBeforeDay(String(now.getDate()));
+    setModifiedBeforeMonth(String(now.getMonth() + 1));
+    setModifiedBeforeYear(String(now.getFullYear()));
+    setModifiedNever(false);
+
+    setCreatedAfterEnabled(false);
+    setCreatedAfterDay(String(now.getDate()));
+    setCreatedAfterMonth(String(now.getMonth() + 1));
+    setCreatedAfterYear(String(now.getFullYear()));
+    setCreatedBeforeEnabled(false);
+    setCreatedBeforeDay(String(now.getDate()));
+    setCreatedBeforeMonth(String(now.getMonth() + 1));
+    setCreatedBeforeYear(String(now.getFullYear()));
+
+    setIdentificationOp(''); setIdentificationTouched(false);
+    setMnetProviderOp(''); setMnetProviderTouched(false);
+    setIdNumberOp('contains'); setIdNumberVal('');
+    setInstitutionOp('contains'); setInstitutionVal('');
+    setDepartmentOp('contains'); setDepartmentVal('');
+    setLastIpOp('contains'); setLastIpVal('');
+
+    setSelectedFiltersToRemove([]);
+    setShowMoreFilters(false);
+
+    // Clear uncontrolled DOM inputs
+    try {
+      if (filterInputRef.current) filterInputRef.current.value = '';
+      if (lastNameRef.current) lastNameRef.current.value = '';
+      if (firstNameRef.current) firstNameRef.current.value = '';
+      if (usernameRef.current) usernameRef.current.value = '';
+      if (emailRef.current) emailRef.current.value = '';
+      if (cityRef.current) cityRef.current.value = '';
+      if (idNumberRef.current) idNumberRef.current.value = '';
+      if (institutionRef.current) institutionRef.current.value = '';
+      if (departmentRef.current) departmentRef.current.value = '';
+      if (lastIpRef.current) lastIpRef.current.value = '';
+      if (profileFieldRef.current) profileFieldRef.current.value = '';
+      if (roleFieldRef.current) roleFieldRef.current.value = '';
+      if (cohortRef.current) cohortRef.current.value = '';
+    } catch (e) {
+      // ignore DOM clearing errors
+    }
+  }, []);
  
   const staticStyles = useMemo(() => `
           .moodle-filter select.moodle-search-input {
@@ -683,83 +769,25 @@ export default function UsersTableView() {
   // When the user changes page, close the "mostrar más" advanced filters
   // and reset their UI controls to initial defaults so the panel opens fresh.
   useEffect(() => {
-    // close advanced filters
-    setShowMoreFilters(false);
-
-    // reset advanced filters state to initial defaults
-    setLastNameOp("contains"); setLastNameVal("");
-    setFirstNameOp("contains"); setFirstNameVal("");
-    setUsernameOp("contains"); setUsernameVal("");
-    setEmailOp("contains"); setEmailVal("");
-    setCityOp("contains"); setCityVal("");
-    setCountryOp("any"); setCountryVal("Colombia");
-    setConfirmedOp("any"); setSuspendedOp("any");
-    setProfileFieldName("any"); setProfileFieldOp("contains"); setProfileFieldVal("");
-    setRoleFieldOne("any"); setRoleFieldTwo("any"); setRoleFieldVal("");
-    setEnrolledOp("any"); setSystemRoleOp("any");
-    setCohortOp("any"); setCohortVal("");
-
-    setFirstAfterEnabled(false);
-    setFirstAfterDay(String(new Date().getDate()));
-    setFirstAfterMonth(String(new Date().getMonth() + 1));
-    setFirstAfterYear(String(new Date().getFullYear()));
-    setFirstBeforeEnabled(false);
-    setFirstBeforeDay(String(new Date().getDate()));
-    setFirstBeforeMonth(String(new Date().getMonth() + 1));
-    setFirstBeforeYear(String(new Date().getFullYear()));
-
-    setLastAfterEnabled(false);
-    setLastAfterDay(String(new Date().getDate()));
-    setLastAfterMonth(String(new Date().getMonth() + 1));
-    setLastAfterYear(String(new Date().getFullYear()));
-    setLastBeforeEnabled(false);
-    setLastBeforeDay(String(new Date().getDate()));
-    setLastBeforeMonth(String(new Date().getMonth() + 1));
-    setLastBeforeYear(String(new Date().getFullYear()));
-    setLastNever(false);
-
-    setCreatedAfterEnabled(false);
-    setCreatedAfterDay(String(new Date().getDate()));
-    setCreatedAfterMonth(String(new Date().getMonth() + 1));
-    setCreatedAfterYear(String(new Date().getFullYear()));
-    setCreatedBeforeEnabled(false);
-    setCreatedBeforeDay(String(new Date().getDate()));
-    setCreatedBeforeMonth(String(new Date().getMonth() + 1));
-    setCreatedBeforeYear(String(new Date().getFullYear()));
-
-    setModifiedAfterEnabled(false);
-    setModifiedAfterDay(String(new Date().getDate()));
-    setModifiedAfterMonth(String(new Date().getMonth() + 1));
-    setModifiedAfterYear(String(new Date().getFullYear()));
-    setModifiedBeforeEnabled(false);
-    setModifiedBeforeDay(String(new Date().getDate()));
-    setModifiedBeforeMonth(String(new Date().getMonth() + 1));
-    setModifiedBeforeYear(String(new Date().getFullYear()));
-    setModifiedNever(false);
-
-    setIdentificationOp(''); setIdentificationTouched(false);
-    setMnetProviderOp(''); setMnetProviderTouched(false);
-    setIdNumberOp('contains'); setIdNumberVal("");
-    setInstitutionOp('contains'); setInstitutionVal("");
-    setDepartmentOp('contains'); setDepartmentVal("");
-    setLastIpOp('contains'); setLastIpVal("");
+    // central reset for advanced controls when page changes
+    resetAdvancedFilters();
   }, [currentPage]);
 
-  // Fetch course categories to populate the role second select
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const res = await coursesService.getCategories();
-        const cats = Array.isArray(res) ? res : (res?.items || res?.categories || []);
-        if (mounted) setRoleCategories(cats);
-      } catch (err) {
-        console.error('Error fetching categories for role filter', err);
-        if (mounted) setRoleCategories([]);
-      }
-    })();
-    return () => { mounted = false; };
-  }, []);
+    // Fetch course categories to populate the role second select
+    useEffect(() => {
+      let mounted = true;
+      (async () => {
+        try {
+          const res = await coursesService.getCategories();
+          const cats = Array.isArray(res) ? res : (res?.items || res?.categories || []);
+          if (mounted) setRoleCategories(cats);
+        } catch (err) {
+          console.error('Error fetching categories for role filter', err);
+          if (mounted) setRoleCategories([]);
+        }
+      })();
+      return () => { mounted = false; };
+    }, []);
 
   // Ensure countryVal has a sensible default when operator requires a value
   useEffect(() => {
@@ -930,98 +958,9 @@ export default function UsersTableView() {
       setLoading(true);
       setFilters([...filters, ...newFilters]);
       setFiltersVersion(v => v + 1);
-      // clear uncontrolled input (avoid setting value on every keystroke)
-      if (filterInputRef.current) filterInputRef.current.value = '';
-      setFilterValue("");
-      setLastNameVal("");
-      setFirstNameVal("");
-      setUsernameVal("");
-        setEmailVal("");
-          setCityVal("");
-          setCountryVal("");
-          setCountryOp("any");
-          setConfirmedOp("any");
-          setSuspendedOp("any");
-          setProfileFieldOp("contains");
-          setProfileFieldVal("");
-                  setRoleFieldOne("any");
-                    setRoleFieldTwo("any");
-                    setRoleFieldVal("");
-                    setEnrolledOp("any");
-                    setSystemRoleOp("any");
-                    setCohortOp("any");
-                    setCohortVal("");
-                    setFirstAfterEnabled(false);
-                    setFirstAfterDay(String(new Date().getDate()));
-                    setFirstAfterMonth(String(new Date().getMonth() + 1));
-                    setFirstAfterYear(String(new Date().getFullYear()));
-                                  setFirstBeforeEnabled(false);
-                    setFirstBeforeDay(String(new Date().getDate()));
-                    setFirstBeforeMonth(String(new Date().getMonth() + 1));
-                    setFirstBeforeYear(String(new Date().getFullYear()));
-                                  // reset Último acceso
-                                  setLastAfterEnabled(false);
-                                  setLastAfterDay(String(new Date().getDate()));
-                                  setLastAfterMonth(String(new Date().getMonth() + 1));
-                                  setLastAfterYear(String(new Date().getFullYear()));
-                                  setLastBeforeEnabled(false);
-                                  setLastBeforeDay(String(new Date().getDate()));
-                                  setLastBeforeMonth(String(new Date().getMonth() + 1));
-                                  setLastBeforeYear(String(new Date().getFullYear()));
-                                  setLastNever(false);
-                    // reset Última modificación
-                    setModifiedAfterEnabled(false);
-                    setModifiedAfterDay(String(new Date().getDate()));
-                    setModifiedAfterMonth(String(new Date().getMonth() + 1));
-                    setModifiedAfterYear(String(new Date().getFullYear()));
-                    setModifiedBeforeEnabled(false);
-                    setModifiedBeforeDay(String(new Date().getDate()));
-                    setModifiedBeforeMonth(String(new Date().getMonth() + 1));
-                    setModifiedBeforeYear(String(new Date().getFullYear()));
-                    setModifiedNever(false);
-                    // reset Tiempo de creado
-                    setCreatedAfterEnabled(false);
-                    setCreatedAfterDay(String(new Date().getDate()));
-                    setCreatedAfterMonth(String(new Date().getMonth() + 1));
-                    setCreatedAfterYear(String(new Date().getFullYear()));
-                    setCreatedBeforeEnabled(false);
-                    setCreatedBeforeDay(String(new Date().getDate()));
-                    setCreatedBeforeMonth(String(new Date().getMonth() + 1));
-                    setCreatedBeforeYear(String(new Date().getFullYear()));
-                    // reset Identificación select state
-                    setIdentificationOp('');
-                    setIdentificationTouched(false);
-                                    // reset MNET provider select state
-                                    setMnetProviderOp('');
-                                    setMnetProviderTouched(false);
-                    // reset Número de ID state
-                    setIdNumberOp('contains');
-                    setIdNumberVal('');
-                    // reset Institución state
-                    setInstitutionOp('contains');
-                    setInstitutionVal('');
-                                    // reset Departamento state
-                                    setDepartmentOp('contains');
-                                    setDepartmentVal('');
-                                    // reset Última dirección IP state
-                                                  setLastIpOp('contains');
-                                                  setLastIpVal('');
+      // central reset for advanced controls
+      resetAdvancedFilters();
       setCurrentPage(1);
-                                    setShowMoreFilters(false);
-                                    // Clear uncontrolled inputs (DOM) so the UI shows cleared values without controlled re-renders
-                                    try {
-                                      if (lastNameRef.current) lastNameRef.current.value = '';
-                                      if (firstNameRef.current) firstNameRef.current.value = '';
-                                      if (usernameRef.current) usernameRef.current.value = '';
-                                      if (emailRef.current) emailRef.current.value = '';
-                                      if (cityRef.current) cityRef.current.value = '';
-                                      if (idNumberRef.current) idNumberRef.current.value = '';
-                                      if (institutionRef.current) institutionRef.current.value = '';
-                                      if (departmentRef.current) departmentRef.current.value = '';
-                                      if (lastIpRef.current) lastIpRef.current.value = '';
-                                    } catch (e) {
-                                      // ignore
-                                    }
     }
   };
 
@@ -1392,51 +1331,20 @@ export default function UsersTableView() {
     setFilters(newFilters);
     setFiltersVersion(v => v + 1);
     if (filterInputRef.current) filterInputRef.current.value = '';
-    setFilterValue("");
-    setLastNameVal("");
-    setFirstNameVal("");
-    setUsernameVal("");
-    setEmailVal("");
-    setCityVal("");
-    setCountryVal("");
-    setCountryOp("any");
-    setConfirmedOp("any");
-    setSuspendedOp("any");
-      setProfileFieldOp("contains");
-      setProfileFieldVal("");
-      setRoleFieldOne("any");
-      setRoleFieldTwo("any");
-      setRoleFieldVal("");
-      setCohortOp("any");
-      setCohortVal("");
-      // reset identification select state
-      setIdentificationOp('');
-      setIdentificationTouched(false);
-      // reset MNET provider select state
-      setMnetProviderOp('');
-      setMnetProviderTouched(false);
-      // reset Institución state
-      setInstitutionOp('contains');
-      setInstitutionVal('');
-      // reset Departamento state
-      setDepartmentOp('contains');
-      setDepartmentVal('');
-      // reset Última dirección IP state
-      setLastIpOp('contains');
-      setLastIpVal('');
-      setCurrentPage(1);
-      setShowMoreFilters(false);
-      // Clear uncontrolled inputs (DOM) to reflect reset without causing controlled re-renders
-      try {
-        if (lastNameRef.current) lastNameRef.current.value = '';
-        if (firstNameRef.current) firstNameRef.current.value = '';
-        if (usernameRef.current) usernameRef.current.value = '';
-        if (emailRef.current) emailRef.current.value = '';
-        if (cityRef.current) cityRef.current.value = '';
-        if (idNumberRef.current) idNumberRef.current.value = '';
-        if (institutionRef.current) institutionRef.current.value = '';
-        if (departmentRef.current) departmentRef.current.value = '';
-        if (lastIpRef.current) lastIpRef.current.value = '';
+    // central reset for advanced controls (align with add/page-change)
+    resetAdvancedFilters();
+    setCurrentPage(1);
+    // Clear uncontrolled inputs (DOM) to reflect reset without causing controlled re-renders
+    try {
+      if (lastNameRef.current) lastNameRef.current.value = '';
+      if (firstNameRef.current) firstNameRef.current.value = '';
+      if (usernameRef.current) usernameRef.current.value = '';
+      if (emailRef.current) emailRef.current.value = '';
+      if (cityRef.current) cityRef.current.value = '';
+      if (idNumberRef.current) idNumberRef.current.value = '';
+      if (institutionRef.current) institutionRef.current.value = '';
+      if (departmentRef.current) departmentRef.current.value = '';
+      if (lastIpRef.current) lastIpRef.current.value = '';
         if (profileFieldRef.current) profileFieldRef.current.value = '';
         if (roleFieldRef.current) roleFieldRef.current.value = '';
         if (cohortRef.current) cohortRef.current.value = '';
