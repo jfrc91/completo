@@ -573,7 +573,7 @@ export default function CoursesView() {
   const visibleSearchResults = (Number(perPage) > 0) ? searchResultsArray.slice(searchStart, Math.min(searchEnd, searchTotalItems)) : searchResultsArray;
 
   return (
-    <div className="courses-page-root courses-page-left" style={{ paddingTop: 0 }}>
+    <div className="courses-page-root courses-page-left" style={{ paddingTop: 0, paddingLeft: 0 }}>
   <div className="courses-manage-top">
         {searchResults === null && (
           <select

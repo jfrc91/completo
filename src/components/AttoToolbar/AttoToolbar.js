@@ -334,7 +334,7 @@ export default function AttoToolbar({ value, onChange, placeholder }) {
         contentEditable
         onInput={handleInput}
         data-placeholder={placeholder || ''}
-        style={{ whiteSpace: 'pre-wrap' }}
+        style={{ whiteSpace: 'pre-wrap', height: 308, minHeight: 308 }}
         suppressContentEditableWarning
       />
     </div>

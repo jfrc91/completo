@@ -64,18 +64,18 @@ export default function CategoryCreatePage() {
       <div style={{ display: 'flex', alignItems: 'stretch' }}>
         <div style={{ flex: 1 }}>
           {/* reduce left padding to align with other content (Users table) */}
-          <div className="mform-user-title" style={{ padding: '18px 16px' }}>
-            <h2 style={{ margin: 0, fontSize: 32, fontWeight: 400 }}>Crear nueva categoría</h2>
+          <div className="mform-user-title" style={{ padding: '0px' }}>
+            <h2 style={{ margin: 0, fontSize: 30, fontWeight: 300 }}>Crear nueva categoría</h2>
           </div>
 
           {/* use the standard mform-body padding so content sits closer to the left gutter */}
-          <div className="mform-body" style={{ padding: '16px' }}>
+          <div className="mform-body" style={{ padding: '16px 0px' }}>
               {/* Use the same container used by other pages so horizontal gutters align */}
               <div className="moodle-side-marker" aria-hidden="true" />
               <div className="moodle-container" style={{ position: 'relative' }}>
             <form className="moodle-userform" onSubmit={handleCreate}>
               <div className="mform-row">
-                <div className="mform-label" style={{ gap: 2 }}>
+                <div className="mform-label" style={{ gap: 2, width: 330 }}>
                   <span>Categoría padre</span>
                   <span className="req-icon" title="Requerido" style={{ marginLeft: 2, display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#c62828"/><text x="12" y="14" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">!</text></svg>
@@ -89,7 +89,7 @@ export default function CategoryCreatePage() {
                       {parent ? (
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#d8d8d8', border: '3px solid var(--moodle-green)', height: 34, padding: '0 10px', borderRadius: 6, color: '#000' }}>
                             <button type="button" aria-label="Eliminar categoría padre" onClick={() => { setParent(''); setParentError('Debe suministrar un valor aquí'); }} style={{ background: 'transparent', border: 'none', color: '#000', fontWeight: 400, cursor: 'pointer', padding: 0, margin: 0 }}>×</button>
-                            <span style={{ lineHeight: '34px', color: '#000', fontWeight: 400 }}>{selectedName || parent}</span>
+                            <span style={{ lineHeight: '34px', color: '#000', fontWeight: 700, fontSize: 15 }}>{selectedName || parent}</span>
                           </div>
                       ) : null}
 
@@ -111,7 +111,7 @@ export default function CategoryCreatePage() {
                             setSelectValue('');
                             if (v) setParentError('');
                           }}
-                          style={{ width: 220, color: '#777' }}
+                          style={{ width: 218, height: 36.5, color: '#777' }}
                         >
                           {/* Placeholder shown in control but hidden from the dropdown */}
                           <option value="" hidden>Buscar</option>
@@ -128,31 +128,31 @@ export default function CategoryCreatePage() {
               </div>
 
               <div className="mform-row">
-                <div className="mform-label" style={{ gap: 2 }}>
+                <div className="mform-label" style={{ gap: 2, width: 330 }}>
                   <span>Nombre de la categoría</span>
                   <span className="req-icon" title="Requerido" style={{ marginLeft: 2, display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#c62828"/><text x="12" y="14" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">!</text></svg>
                   </span>
                 </div>
                 <div className="mform-field">
-                  <input className="mform-input" value={name} onChange={(e) => setName(e.target.value)} />
+                  <input className="mform-input" value={name} onChange={(e) => setName(e.target.value)} style={{ width: 308, height: 36.5 }} />
                 </div>
               </div>
 
               <div className="mform-row">
-                <div className="mform-label">
+                <div className="mform-label" style={{width:330}}>
                   <span>Número ID de la categoría</span>
                   <span className="help-icon" title="Ayuda" style={{ marginLeft: 8, display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
                     <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#17a2b8"/><text x="12" y="14" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">?</text></svg>
                   </span>
                 </div>
                 <div className="mform-field">
-                  <input className="mform-input" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} style={{ width: 120 }} />
+                  <input className="mform-input" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} style={{ width: 128, height: 36.5 }} />
                 </div>
               </div>
 
               <div className="mform-row">
-                <div className="mform-label"><span>Descripción</span></div>
+                <div className="mform-label" style={{width:330}}><span>Descripción</span></div>
                 <div className="mform-field">
                   {/* Atto-like editor toolbar (visual replica) */}
                   <AttoToolbar value={description} onChange={(html) => setDescription(html)} placeholder="Introduce la descripción..." />
@@ -161,7 +161,7 @@ export default function CategoryCreatePage() {
 
               {/* Actions row moved out so buttons align with inputs */}
               <div className="mform-row">
-                <div className="mform-label" />
+                <div className="mform-label" style={{width:330}}/>
                 <div className="mform-field">
                   <div className="mform-actions">
                     <button type="submit" className="btn-primary">Crear categoría</button>

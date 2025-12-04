@@ -37,7 +37,7 @@ function ZajunaLayout({ children }) {
             flex: 1,
             minWidth: 0,
             pt: "12px", /* reduced top padding */
-            pr: 2,      /* reduced right padding */
+            pr: "31px", /* right padding set to 31px as requested */
             pb: 2,      /* reduced bottom padding */
             pl: 2,      /* reduced left padding */
             backgroundColor: "white",

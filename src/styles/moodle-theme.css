@@ -26,6 +26,40 @@
   --mform-row-gap: 64px;
 }
 
+/* Ensure consistent visual width: reserve scrollbar gutter and hide native scrollbar visually
+   so the main content can display as 1850px without the native scrollbar reducing visible width. */
+html {
+  /* reserve the scrollbar gutter in modern browsers */
+  scrollbar-gutter: stable;
+  /* hide the Firefox native scrollbar visuals (still scrollable) */
+  scrollbar-width: none;
+}
+
+/* WebKit-based browsers: hide scrollbar track/thumb but keep scrolling functional */
+::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Force the main container to be 1850px so content renders at that width */
+.moodle-container {
+  /* Global container: fixed max width for all views */
+  max-width: 1432px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  /* Left-align the container content instead of centering */
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
 /* ==========================
    SIDEBAR NAVIGATION
    ========================== */
@@ -1553,6 +1587,27 @@ html,body,#root {
 .users-category-page .mform-row {
   gap: 32px !important; /* bring inputs closer to labels for this page */
 }
+
+/* Make the primary action button on the Create Category page an exact size. */
+.users-category-page .mform-actions .btn-primary {
+  min-width: 128.45px !important;
+  min-height: 37.6833px !important;
+  box-sizing: border-box !important; /* include padding/border in the dimensions */
+  padding: .5rem 1.1rem !important; /* ensure consistent padding */
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important; /* prevent text wrapping onto multiple lines */
+  justify-content: center !important;
+}
+
+.users-category-page .mform-actions .btn-primary {
+  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans","Liberation Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+  font-size: .875em;
+  font-weight: 400;
+  border-radius: 12px !important;
+  padding: .5rem 1.1rem !important;
+}
 .users-category-page .req-icon,
 .users-category-page .help-icon {
   margin-left: 2px !important; /* explicit 2px spacing requested */
@@ -1570,6 +1625,41 @@ html,body,#root {
   width: 18px !important;
   height: 18px !important;
   display: block;
+}
+
+/* Labels and hints on the Create Category page should be 15px */
+.users-category-page .mform-label span,
+.users-category-page .mform-hint {
+  font-size: 15px !important;
+}
+
+/* Make the secondary action (Cancelar) match requested dimensions and visual rules */
+.users-category-page .mform-actions .btn-secondary {
+  min-width: 89.75px !important;
+  min-height: 37.6833px !important;
+  padding: .5rem 1.1rem !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+
+  /* colors and borders as requested */
+  color: #1d2125 !important;
+  background-color: #ced4da !important;
+  border-color: #ced4da !important;
+
+  /* typography and shape */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" !important;
+  font-size: .875em !important;
+  font-weight: 400 !important;
+  border-radius: 12px !important;
+  cursor: pointer !important;
+}
+.users-category-page .mform-actions .btn-secondary:hover {
+  color: #1d2125 !important;
+  background-color: #b8c1ca !important;
+  border-color: #b1bbc4 !important;
 }
 
 /* If a field uses .field-with-icons stacked column (category select), ensure
@@ -3439,6 +3529,8 @@ html,body,#root {
   background: #ffffff; /* white background for the whole editor box */
   overflow: visible;
   padding: 0; /* toolbar row will provide its own padding and background */
+  box-sizing: border-box; /* make width include borders/padding */
+  width: 1066.5px;
   box-shadow: none !important; /* remove any inherited shadow from parent panels */
 }
 .atto-toolbar-row {
