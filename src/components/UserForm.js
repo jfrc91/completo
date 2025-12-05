@@ -147,7 +147,7 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
             <div className="mform-field">
               <div className="field-with-icons">
                 <span className="field-icons">
-                  <FaExclamationCircle color="#c62828" title="Campo obligatorio" />
+                  <FaExclamationCircle className="icon fa fa-exclamation-circle text-danger fa-fw" title="Obligatorio" role="img" aria-label="Obligatorio" size={16} />
                 </span>
                 <input
                   type="text"
@@ -169,7 +169,7 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
             <div className="mform-field">
               <div className="field-with-icons">
                 <span className="field-icons">
-                  <FaQuestionCircle color="#0D47A1" title="Seleccione el método de autenticación del usuario." />
+                  <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Seleccione el método de autenticación del usuario." role="img" aria-label="Seleccione el método de autenticación del usuario." size={16} />
                 </span>
                 <select name="auth" value={formData.auth} onChange={handleChange} className="mform-select">
                   <option value="manual">Cuentas manuales</option>
@@ -217,9 +217,9 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
                   <div className="field-with-icons">
                     <span className="field-icons">
                       {(!formData.createpassword) ? (
-                        <FaExclamationCircle color="#c62828" title="Campo obligatorio" />
+                        <FaExclamationCircle className="icon fa fa-exclamation-circle text-danger fa-fw" title="Obligatorio" role="img" aria-label="Obligatorio" size={16} />
                       ) : (
-                        <FaQuestionCircle color="#0D47A1" title="Establezca una contraseña para el usuario." />
+                        <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Establezca una contraseña para el usuario." role="img" aria-label="Establezca una contraseña para el usuario." size={16} />
                       )}
                     </span>
                     <input
@@ -258,7 +258,7 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
             <div className="mform-field">
               <div className="field-with-icons">
                 <span className="field-icons">
-                  <FaExclamationCircle color="#c62828" title="Campo obligatorio" />
+                  <FaExclamationCircle className="icon fa fa-exclamation-circle text-danger fa-fw" title="Obligatorio" role="img" aria-label="Obligatorio" size={16} />
                 </span>
                 <input
                   type="text"
@@ -279,7 +279,7 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
             <div className="mform-field">
               <div className="field-with-icons">
                 <span className="field-icons">
-                  <FaExclamationCircle color="#c62828" title="Campo obligatorio" />
+                  <FaExclamationCircle className="icon fa fa-exclamation-circle text-danger fa-fw" title="Obligatorio" role="img" aria-label="Obligatorio" size={16} />
                 </span>
                 <input
                   type="text"
@@ -300,7 +300,7 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
             <div className="mform-field">
               <div className="field-with-icons">
                 <span className="field-icons">
-                  <FaExclamationCircle color="#c62828" title="Campo obligatorio" />
+                  <FaExclamationCircle className="icon fa fa-exclamation-circle text-danger fa-fw" title="Obligatorio" role="img" aria-label="Obligatorio" size={16} />
                 </span>
                 <input
                   type="email"
@@ -321,7 +321,7 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
             <div className="mform-field">
               <div className="field-with-icons">
                 <span className="field-icons">
-                  <FaQuestionCircle color="#0D47A1" title="Controla quién puede ver la dirección de correo." />
+                  <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Controla quién puede ver la dirección de correo." role="img" aria-label="Controla quién puede ver la dirección de correo." size={16} />
                 </span>
                 <select name="maildisplay" value={formData.maildisplay} onChange={handleChange} className="mform-select">
                   <option value={0}>Ocultar mi dirección a todos</option>
