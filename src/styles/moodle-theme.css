@@ -1728,7 +1728,120 @@ html,body,#root {
    - force the wrapper to the expected fixed width and make the select fill it
    - apply same label/hint sizing as the category page
 */
-.course-create-page .field-with-icons { align-items: flex-start !important; }
+.course-create-page .field-with-icons { align-items: center !important; }
+
+/* Special case: when field-with-icons contains a column layout (like category select),
+   align icons to match the label line height */
+.course-create-page .field-with-icons:has(> div[style*="flex-direction: column"]) {
+  align-items: flex-start !important;
+}
+.course-create-page .field-with-icons:has(> div[style*="flex-direction: column"]) .field-icons {
+  margin-top: 2px !important; /* Adjust to center with label text line */
+}
+
+/* File manager help row: align icon to top like label text */
+.course-create-page .filemanager-field-with-icons {
+  align-items: flex-start !important;
+}
+.course-create-page .filemanager-field-with-icons .field-icons {
+  margin-top: 2px !important;
+}
+
+.course-create-page .filemanager-meta {
+  text-align: right !important;
+  width: 100%;
+  display: block;
+}
+
+.course-create-page .filemanager-top-container,
+.course-create-page .filemanager-container {
+  width: 1066.5px !important;
+  max-width: 100%;
+}
+
+/* File manager add button styles */
+.course-create-page .filemanager-top-container .btn-secondary {
+  color: #1d2125;
+  background-color: #ced4da;
+  border-color: #ced4da;
+  display: inline-block;
+  font-weight: 400;
+  text-align: center;
+  vertical-align: middle;
+  user-select: none;
+  padding: .25rem .5rem;
+  font-size: .8203125rem;
+  line-height: 1.5;
+  border-radius: 12px;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.course-create-page .filemanager-top-container .btn-secondary:hover {
+  color: #1d2125;
+  background-color: #b8c1ca;
+  border-color: #b1bbc4;
+  text-decoration: none;
+}
+
+.course-create-page .filemanager-top-container .btn-secondary:not(:disabled):not(.disabled) {
+  cursor: pointer;
+}
+
+/* File manager breadcrumb path */
+.course-create-page .filemanager-top-container .fp-path-folder {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%23000000' stroke='none'%3E%3Cpath d='M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/%3E%3C/svg%3E") left top no-repeat;
+  background-size: 12px 12px;
+  height: 12px;
+  padding-left: 18px;
+  display: inline-block;
+  line-height: 12px;
+}
+
+/* File manager view buttons */
+.course-create-page .filemanager-top-container .btn-group {
+  display: inline-flex;
+}
+
+.course-create-page .filemanager-top-container .btn-group .btn {
+  border-radius: 0;
+  margin-left: -1px;
+}
+
+.course-create-page .filemanager-top-container .btn-group .btn:first-child {
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+  margin-left: 0;
+}
+
+.course-create-page .filemanager-top-container .btn-group .btn:last-child {
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.course-create-page .filemanager-top-container .btn-group .btn.checked {
+  background-color: #b8c1ca;
+  border-color: #b1bbc4;
+}
+
+.course-create-page .filemanager-top-container .fp-path-folder-name {
+  color: #39a900;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.course-create-page .filemanager-top-container .fp-path-folder-name:hover {
+  color: #1f5d00;
+  text-decoration: underline;
+}
+
+/* Special case: atto editor - align icons with the top of the editor */
+.course-create-page .field-with-icons.atto-field-icons {
+  align-items: flex-start !important;
+}
+.course-create-page .field-with-icons.atto-field-icons .field-icons {
+  margin-top: 2px !important;
+}
+
 .course-create-page .mform-label span,
 .course-create-page .mform-hint {
   font-size: 15px !important;
@@ -1753,6 +1866,133 @@ html,body,#root {
 .course-create-page .general-section .category-pill-label {
   font-size: 15px !important;
 }
+
+/* Align inputs/selects in general section with the description editor */
+.course-create-page .general-section .mform-field {
+  margin-left: -26px !important;
+}
+
+/* File manager container styles */
+.filemanager-top-container {
+  width: 100%;
+  border: 1px solid #8f8f8f;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  background-color: #fff;
+  margin-bottom: -1px;
+}
+
+.filemanager-container, .filepicker-filelist {
+  overflow: hidden;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.filepicker-filelist, .filemanager-container {
+  width: 100%;
+  height: 140px;
+  border: 1px solid #8f8f8f;
+  border-radius: 6px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  word-wrap: break-word;
+  background-color: #fff;
+  background-clip: border-box;
+  border: 1px solid #8f8f8f;
+  border-radius: 12px;
+}
+
+.fm-content-wrapper {
+  position: relative;
+  height: 140px;
+}
+
+.fp-content {
+  height: 100%;
+}
+
+.fm-empty-container {
+  display: block;
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  border: 2px dashed #bbb;
+  padding-top: 25px;
+  text-align: center;
+}
+
+.dndupload-message {
+  text-align: center;
+  color: #1d2125;
+  font-size: 15px;
+}
+
+.dndupload-arrow {
+  margin-bottom: 10px;
+}
+
+.dndupload-arrow i {
+  font-size: 45px !important;
+  width: 45px;
+  height: 45px;
+  color: rgb(143, 149, 158);
+}
+
+.d-flex {
+  display: flex !important;
+}
+
+.m-auto {
+  margin: auto !important;
+}
+
+.fa-3x {
+  font-size: 3em;
+}
+
+.dndupload-target {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #6c757d;
+  font-size: 1.2em;
+  z-index: 10;
+}
+
+.dndupload-progressbars,
+.dndupload-uploadinprogress,
+.filemanager-updating {
+  display: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .course-create-page .field-with-icons .select-wrapper select,
 .course-create-page .field-with-icons .select-wrapper .moodle-select,
 .course-create-page .select-wrapper select,
@@ -1823,10 +2063,49 @@ html,body,#root {
 }
 .course-create-page .select-wrap.form-inline.bulk-caret select,
 .course-create-page .select-wrap.form-inline.bulk-caret .moodle-select {
-  width: auto !important; /* let inline width or more specific rules take effect */
   height: 36.5px !important;
   border-radius: 12px !important; /* override the general 6px */
   padding-right: 44px !important;
+  box-sizing: border-box !important;
+}
+
+/* Force exact width for Visibilidad select (92.8833px) in all states */
+.course-create-page .select-wrap.form-inline.bulk-caret .moodle-select[style*="92.88"],
+.course-create-page .select-wrap.form-inline.bulk-caret .moodle-select[style*="width: 92"] {
+  width: 92.8833px !important;
+  min-width: 92.8833px !important;
+  max-width: 92.8833px !important;
+  padding-left: 10px !important;
+  padding-right: 28px !important;
+  font-size: 14px !important;
+}
+
+/* Force exact widths for Fecha de inicio selects in all states */
+.course-create-page .select-wrap.form-inline.bulk-caret .moodle-select[style*="58.71"] {
+  width: 58.7167px !important;
+  min-width: 58.7167px !important;
+  max-width: 58.7167px !important;
+  padding-left: 10px !important;
+  padding-right: 24px !important;
+  font-size: 14px !important;
+}
+
+.course-create-page .select-wrap.form-inline.bulk-caret .moodle-select[style*="116.26"] {
+  width: 116.267px !important;
+  min-width: 116.267px !important;
+  max-width: 116.267px !important;
+  padding-left: 10px !important;
+  padding-right: 28px !important;
+  font-size: 14px !important;
+}
+
+.course-create-page .select-wrap.form-inline.bulk-caret .moodle-select[style*="75.41"] {
+  width: 75.4167px !important;
+  min-width: 75.4167px !important;
+  max-width: 75.4167px !important;
+  padding-left: 10px !important;
+  padding-right: 26px !important;
+  font-size: 14px !important;
 }
 
 /* Strong overrides for any native selects inside the course-create page (date inputs, small selects) */
@@ -1843,6 +2122,13 @@ html,body,#root {
   background-image: none !important;
   background-color: #fff !important;
   border: 1px solid #8f959e !important;
+  color: #495057 !important;
+}
+
+/* Match input border with selects */
+.course-create-page .mform-field .mform-input:not(.atto-textarea) {
+  border: 1px solid #8f959e !important;
+  background-color: #fff !important;
   color: #495057 !important;
 }
 
@@ -4597,17 +4883,19 @@ html,body,#root {
   border: 1px solid #bfbfbf !important;
   border-radius: 6px !important;
   box-shadow: 0 6px 18px rgba(0,0,0,0.16) !important;
-  padding: 8px !important;
+  padding: 6px !important;
   width: 260px !important;
-  height: 260px !important;
+  height: auto !important;
+  min-height: 260px !important;
   font-family: Arial, sans-serif;
+  box-sizing: border-box !important;
 }
 .zajuna-cal__header {
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding: 4px 8px;
-  margin-bottom: 6px;
+  padding: 2px 4px;
+  margin-bottom: 4px;
 }
 .zajuna-cal__title {
   font-weight: 700;
@@ -4619,28 +4907,29 @@ html,body,#root {
   background: none;
   border: none;
   font-size: 16px;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
+  padding: 0 !important;
   cursor: pointer;
   color: #222;
 }
 .zajuna-cal__weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: 2px;
   text-align: center;
-  font-size: 12px;
-  margin-bottom: 6px;
+  font-size: 11px;
+  margin-bottom: 4px;
 }
-.zajuna-cal__weekday { font-weight: 700; }
+.zajuna-cal__weekday { font-weight: 700; text-align: center; }
 .zajuna-cal__grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 0; /* cells are joined without gap */
+  gap: 1px; /* slight gap between cells to avoid border double thickness */
 }
 .zajuna-cal__cell {
-  height: 33.5px !important;
-  line-height: 33.5px !important;
+  height: 28px !important;
+  line-height: 28px !important;
   padding: 0 !important;
   margin: 0 !important;
   background: #fff;
@@ -4649,10 +4938,11 @@ html,body,#root {
   box-sizing: border-box !important;
   border-radius: 0 !important; /* joined squares */
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 28px;
 }
 .zajuna-cal__cell:hover { background: #f2f4f6; }
 .zajuna-cal__cell--muted {
@@ -4664,6 +4954,12 @@ html,body,#root {
   background: var(--moodle-green) !important; /* use Moodle green for selected day */
   color: #fff !important;
   border-color: var(--moodle-green) !important;
+}
+.zajuna-cal__cell--today {
+  background: var(--moodle-green) !important; /* highlight today in green */
+  color: #fff !important;
+  border-color: var(--moodle-green) !important;
+  font-weight: bold;
 }
 
 /* Show Primer acceso selects as blocked only when they are disabled (match País disabled style) */
@@ -5069,5 +5365,23 @@ html,body,#root {
    If you prefer a narrower scope (e.g. only filter inputs), tell me and I will restrain it. */
 input, textarea {
   border: 1px solid #8f959e;
+}
+
+/* Disabled state styling for Fecha de finalización selects and button */
+.course-create-page .mform-select:disabled,
+.course-create-page .mform-select[disabled] {
+  color: #6a737b !important;
+  background-color: #e9ecef !important;
+  border: 1px solid #8f959e !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6) !important;
+  cursor: default !important;
+  opacity: 1 !important;
+}
+
+.course-create-page button[disabled],
+.course-create-page button:disabled {
+  color: #6a737b !important;
+  cursor: default !important;
+  opacity: 1 !important;
 }
 

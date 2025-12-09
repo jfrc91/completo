@@ -29,11 +29,22 @@ export default function CourseCreatePage() {
   const [parentError, setParentError] = useState('');
   const location = useLocation();
 
+  // Start date (Fecha de inicio) - current date
+  const today = new Date();
+  const [startDay, setStartDay] = useState(String(today.getDate()));
+  const [startMonth, setStartMonth] = useState(['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][today.getMonth()]);
+  const [startYear, setStartYear] = useState(String(today.getFullYear()));
+  const [startHour, setStartHour] = useState('00');
+  const [startMinute, setStartMinute] = useState('00');
+  const startCalendarIconRef = useRef(null);
+
   // End date (Fecha de finalización) states to match UsersTableView calendar behavior
-  const [endEnabled, setEndEnabled] = useState(false);
-  const [endDay, setEndDay] = useState('27');
-  const [endMonth, setEndMonth] = useState('11');
-  const [endYear, setEndYear] = useState(String(new Date().getFullYear() + 1));
+  const [endEnabled, setEndEnabled] = useState(true);
+  const [endDay, setEndDay] = useState(String(today.getDate()));
+  const [endMonth, setEndMonth] = useState(String(today.getMonth() + 1));
+  const [endYear, setEndYear] = useState(String(today.getFullYear() + 1));
+  const [endHour, setEndHour] = useState('00');
+  const [endMinute, setEndMinute] = useState('00');
   const endCalendarIconRef = useRef(null);
   const [calendarState, setCalendarState] = useState({ visible: false, which: null, x: 0, y: 0, placement: 'bottom', month: null, year: null });
 
@@ -82,14 +93,26 @@ export default function CourseCreatePage() {
       return;
     }
     let el = anchorEl || endCalendarIconRef.current;
+    if (which === 'start') {
+      el = startCalendarIconRef.current;
+    }
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const preferBelow = rect.bottom + 260 < vh;
     const placement = preferBelow ? 'bottom' : 'top';
-    let month = Number(endMonth) - 1;
-    let year = Number(endYear);
+    
+    let month, year;
+    if (which === 'start') {
+      const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+      month = monthNames.indexOf(startMonth);
+      year = Number(startYear);
+    } else {
+      month = Number(endMonth) - 1;
+      year = Number(endYear);
+    }
+    
     if (!Number.isFinite(month) || isNaN(month) || month < 0 || month > 11 || !Number.isFinite(year) || isNaN(year)) {
       const now = new Date();
       month = now.getMonth();
@@ -101,11 +124,16 @@ export default function CourseCreatePage() {
   const closeCalendar = () => setCalendarState((s) => ({ ...s, visible: false }));
 
   const handleCalendarSelect = (which, y, m, d) => {
-    // only 'end' is supported here
-    setEndYear(String(y));
-    setEndMonth(String(m + 1));
-    setEndDay(String(d));
-    setEndEnabled(true);
+    if (which === 'start') {
+      setStartYear(String(y));
+      setStartMonth(['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][m]);
+      setStartDay(String(d));
+    } else if (which === 'end') {
+      setEndYear(String(y));
+      setEndMonth(String(m + 1));
+      setEndDay(String(d));
+      setEndEnabled(true);
+    }
     closeCalendar();
   };
 
@@ -114,7 +142,9 @@ export default function CourseCreatePage() {
     const onDocClick = (ev) => {
       const pop = document.getElementById('zajuna-calendar-popup');
       if (!pop) return;
-      if (!pop.contains(ev.target) && !endCalendarIconRef.current?.contains(ev.target)) closeCalendar();
+      const isClickOnStartIcon = startCalendarIconRef.current?.contains(ev.target);
+      const isClickOnEndIcon = endCalendarIconRef.current?.contains(ev.target);
+      if (!pop.contains(ev.target) && !isClickOnStartIcon && !isClickOnEndIcon) closeCalendar();
     };
     const onKey = (ev) => { if (ev.key === 'Escape') closeCalendar(); };
     document.addEventListener('mousedown', onDocClick);
@@ -129,8 +159,8 @@ export default function CourseCreatePage() {
     const top = state.placement === 'bottom' ? Math.round(state.y + 6) : Math.round(state.y - h - 6);
     const month = state.month; const year = state.year;
     const firstOfMonth = new Date(year, month, 1);
-    const startDay = firstOfMonth.getDay();
-    const adjustedStart = (startDay + 6) % 7;
+    const dayOfWeek = firstOfMonth.getDay();
+    const adjustedStart = (dayOfWeek + 6) % 7;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const prevDays = adjustedStart;
     const cells = [];
@@ -147,9 +177,26 @@ export default function CourseCreatePage() {
       setCalendarState((s) => ({ ...s, month: m, year: y }));
     };
     const weekdayLabels = ['lun','mar','mié','jue','vie','sáb','dom'];
-    const selectedDay = Number(endDay);
-    const selectedMonth = Number(endMonth) - 1;
-    const selectedYear = Number(endYear);
+    
+    // Get today's date
+    const todayDate = new Date();
+    const todayDay = todayDate.getDate();
+    const todayMonth = todayDate.getMonth();
+    const todayYear = todayDate.getFullYear();
+    
+    // Determine selected date based on which calendar is open
+    let selectedDay, selectedMonth, selectedYear;
+    if (state.which === 'start') {
+      selectedDay = Number(startDay);
+      const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+      selectedMonth = monthNames.indexOf(startMonth.trim());
+      selectedYear = Number(startYear);
+    } else {
+      selectedDay = Number(endDay);
+      selectedMonth = Number(endMonth) - 1;
+      selectedYear = Number(endYear);
+    }
+    
     return (
       <div id="zajuna-calendar-popup" className="zajuna-cal" style={{ position: 'fixed', left, top, width: w, height: h, zIndex: 9999 }}>
         <div className="zajuna-cal__header">
@@ -161,8 +208,12 @@ export default function CourseCreatePage() {
         <div className="zajuna-cal__grid">
           {cells.map((c, idx) => {
             const isDisabled = !c.inMonth;
+            const isToday = c.inMonth && todayDay === c.d && todayMonth === month && todayYear === year;
             const isSelected = c.inMonth && selectedDay === c.d && selectedMonth === month && selectedYear === year;
-            const cellClass = `zajuna-cal__cell${isDisabled ? ' zajuna-cal__cell--muted' : ''}${isSelected ? ' zajuna-cal__cell--selected' : ''}`;
+            let cellClass = `zajuna-cal__cell`;
+            if (isDisabled) cellClass += ' zajuna-cal__cell--muted';
+            if (isToday) cellClass += ' zajuna-cal__cell--today';
+            if (isSelected && !isToday) cellClass += ' zajuna-cal__cell--selected';
             return (
               <button key={idx} type="button" onClick={() => handleCalendarSelect(state.which, year, month, c.d)} disabled={isDisabled} className={cellClass} aria-disabled={isDisabled}>{c.d}</button>
             );
@@ -186,7 +237,7 @@ export default function CourseCreatePage() {
         </div>
       </div>
 
-      <form onSubmit={handleSave} className="mform-body" autoComplete="off" style={{paddingLeft: '0px'}}>
+      <form onSubmit={handleSave} className="mform-body" autoComplete="off" style={{paddingLeft: '0px', paddingRight: '0px', paddingTop: '0px'}}>
         {/* General section */}
         <div className="mform-section-row">
             <button
@@ -303,10 +354,12 @@ export default function CourseCreatePage() {
               <div className="mform-field">
                 <div className="field-with-icons" style={{gap: 10}}>
                   <span className="field-icons"><FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Visibilidad del curso" role="img" aria-label="Ayuda con Visibilidad del curso" size={16} /></span>
-                    <select className="mform-select" style={{ width: 92.8833, height: 36.5, borderRadius: 12 }}>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="mform-select moodle-select" style={{ width: 92.8833, height: 36.5, borderRadius: 12 }}>
                       <option>Mostrar</option>
                       <option>Ocultar</option>
                     </select>
+                  </div>
                 </div>
               </div>
             </div>
@@ -317,12 +370,54 @@ export default function CourseCreatePage() {
                 <div className="field-with-icons" style={{gap: 10}}>
                   <span className="field-icons"><FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Visibilidad del curso" role="img" aria-label="Ayuda con Visibilidad del curso" size={16} /></span>  
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <select className="mform-select" style={{ width: 70 }} defaultValue={27}><option>27</option></select>
-                    <select className="mform-select" style={{ width: 120 }} defaultValue={'noviembre'}><option>noviembre</option></select>
-                    <select className="mform-select" style={{ width: 90 }} defaultValue={2025}><option>2025</option></select>
-                    <select className="mform-select" style={{ width: 60 }} defaultValue={'00'}><option>00</option></select>
-                    <select className="mform-select" style={{ width: 60 }} defaultValue={'00'}><option>00</option></select>
-                    <FaCalendarAlt color="#3fa236" style={{ marginLeft: 6 }} />
+                    <div className="select-wrap form-inline bulk-caret">
+                      <select className="mform-select moodle-select" style={{ width: 58.7167 }} value={startDay} onChange={(e) => setStartDay(e.target.value)}>
+                        {Array.from({ length: 31 }, (_, i) => <option key={i+1} value={String(i+1)}>{i+1}</option>)}
+                      </select>
+                    </div>
+                    <div className="select-wrap form-inline bulk-caret">
+                      <select className="mform-select moodle-select" style={{ width: 116.267 }} value={startMonth} onChange={(e) => setStartMonth(e.target.value)}>
+                        <option value="enero">enero</option>
+                        <option value="febrero">febrero</option>
+                        <option value="marzo">marzo</option>
+                        <option value="abril">abril</option>
+                        <option value="mayo">mayo</option>
+                        <option value="junio">junio</option>
+                        <option value="julio">julio</option>
+                        <option value="agosto">agosto</option>
+                        <option value="septiembre">septiembre</option>
+                        <option value="octubre">octubre</option>
+                        <option value="noviembre">noviembre</option>
+                        <option value="diciembre">diciembre</option>
+                      </select>
+                    </div>
+                    <div className="select-wrap form-inline bulk-caret">
+                      <select className="mform-select moodle-select" style={{ width: 75.4167 }} value={startYear} onChange={(e) => setStartYear(e.target.value)}>
+                        {Array.from({ length: 2050 - 1900 + 1 }, (_, i) => {
+                          const y = 1900 + i;
+                          return <option key={y} value={String(y)}>{y}</option>;
+                        })}
+                      </select>
+                    </div>
+                    <div className="select-wrap form-inline bulk-caret">
+                      <select className="mform-select moodle-select" style={{ width: 58.7167 }} value={startHour} onChange={(e) => setStartHour(e.target.value)}>
+                        {Array.from({ length: 24 }, (_, i) => {
+                          const h = String(i).padStart(2, '0');
+                          return <option key={h} value={h}>{h}</option>;
+                        })}
+                      </select>
+                    </div>
+                    <div className="select-wrap form-inline bulk-caret">
+                      <select className="mform-select moodle-select" style={{ width: 58.7167 }} value={startMinute} onChange={(e) => setStartMinute(e.target.value)}>
+                        {Array.from({ length: 60 }, (_, i) => {
+                          const m = String(i).padStart(2, '0');
+                          return <option key={m} value={m}>{m}</option>;
+                        })}
+                      </select>
+                    </div>
+                    <button type="button" ref={startCalendarIconRef} onClick={() => openCalendarFor('start')} style={{ marginLeft: 6, border: 'none', background: 'transparent', cursor: 'pointer' }} aria-label="Abrir calendario">
+                      <FaCalendarAlt color="#3fa236" />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -337,33 +432,53 @@ export default function CourseCreatePage() {
                     <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <input type="checkbox" style={{width: 14, height: 14}} checked={endEnabled} onChange={(e) => setEndEnabled(e.target.checked)} /> Habilitar
                     </label>
-                    <select className="mform-select" style={{ width: 70 }} value={endDay} onChange={(e) => setEndDay(e.target.value)}>
-                      {Array.from({ length: 31 }).map((_, i) => <option key={i+1} value={String(i+1)}>{i+1}</option>)}
-                    </select>
-                    <select className="mform-select" style={{ width: 120 }} value={endMonth} onChange={(e) => setEndMonth(e.target.value)}>
-                      <option value="1">enero</option>
-                      <option value="2">febrero</option>
-                      <option value="3">marzo</option>
-                      <option value="4">abril</option>
-                      <option value="5">mayo</option>
-                      <option value="6">junio</option>
-                      <option value="7">julio</option>
-                      <option value="8">agosto</option>
-                      <option value="9">septiembre</option>
-                      <option value="10">octubre</option>
-                      <option value="11">noviembre</option>
-                      <option value="12">diciembre</option>
-                    </select>
-                    <select className="mform-select" style={{ width: 90 }} value={endYear} onChange={(e) => setEndYear(e.target.value)}>
-                      {Array.from({ length: 2050 - 1900 + 1 }).map((_, i) => {
-                        const y = 1900 + i;
-                        return <option key={y} value={String(y)}>{y}</option>;
-                      })}
-                    </select>
-                    <select className="mform-select" style={{ width: 60 }} defaultValue={'00'}><option>00</option></select>
-                    <select className="mform-select" style={{ width: 60 }} defaultValue={'00'}><option>00</option></select>
-                    <button type="button" ref={endCalendarIconRef} onClick={() => openCalendarFor('end')} style={{ marginLeft: 6, border: 'none', background: 'transparent', cursor: 'pointer' }} aria-label="Abrir calendario">
-                      <FaCalendarAlt color="#3fa236" />
+                    <div className="select-wrap form-inline bulk-caret">
+                      <select className="mform-select moodle-select" style={{ width: 58.7167 }} value={endDay} onChange={(e) => setEndDay(e.target.value)} disabled={!endEnabled}>
+                        {Array.from({ length: 31 }, (_, i) => <option key={i+1} value={String(i+1)}>{i+1}</option>)}
+                      </select>
+                    </div>
+                    <div className="select-wrap form-inline bulk-caret">
+                      <select className="mform-select moodle-select" style={{ width: 116.267 }} value={endMonth} onChange={(e) => setEndMonth(e.target.value)} disabled={!endEnabled}>
+                        <option value="1">enero</option>
+                        <option value="2">febrero</option>
+                        <option value="3">marzo</option>
+                        <option value="4">abril</option>
+                        <option value="5">mayo</option>
+                        <option value="6">junio</option>
+                        <option value="7">julio</option>
+                        <option value="8">agosto</option>
+                        <option value="9">septiembre</option>
+                        <option value="10">octubre</option>
+                        <option value="11">noviembre</option>
+                        <option value="12">diciembre</option>
+                      </select>
+                    </div>
+                    <div className="select-wrap form-inline bulk-caret">
+                      <select className="mform-select moodle-select" style={{ width: 75.4167 }} value={endYear} onChange={(e) => setEndYear(e.target.value)} disabled={!endEnabled}>
+                        {Array.from({ length: 2050 - 1900 + 1 }, (_, i) => {
+                          const y = 1900 + i;
+                          return <option key={y} value={String(y)}>{y}</option>;
+                        })}
+                      </select>
+                    </div>
+                    <div className="select-wrap form-inline bulk-caret">
+                      <select className="mform-select moodle-select" style={{ width: 58.7167 }} value={endHour || '00'} onChange={(e) => setEndHour(e.target.value)} disabled={!endEnabled}>
+                        {Array.from({ length: 24 }, (_, i) => {
+                          const h = String(i).padStart(2, '0');
+                          return <option key={h} value={h}>{h}</option>;
+                        })}
+                      </select>
+                    </div>
+                    <div className="select-wrap form-inline bulk-caret">
+                      <select className="mform-select moodle-select" style={{ width: 58.7167 }} value={endMinute || '00'} onChange={(e) => setEndMinute(e.target.value)} disabled={!endEnabled}>
+                        {Array.from({ length: 60 }, (_, i) => {
+                          const m = String(i).padStart(2, '0');
+                          return <option key={m} value={m}>{m}</option>;
+                        })}
+                      </select>
+                    </div>
+                    <button type="button" ref={endCalendarIconRef} onClick={() => openCalendarFor('end')} style={{ marginLeft: 6, border: 'none', background: 'transparent', cursor: 'pointer' }} disabled={!endEnabled} aria-label="Abrir calendario">
+                      <FaCalendarAlt color={endEnabled ? '#3fa236' : '#6a737b'} />
                     </button>
                   </div>
                 </div>
@@ -401,18 +516,77 @@ export default function CourseCreatePage() {
 
         {!sectionsCollapsed.description && (
           <>
-            <div className="mform-row">
-              <label className="mform-label"><span>Resumen del curso</span></label>
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}><span>Resumen del curso</span></label>
               <div className="mform-field">
-                <AttoToolbar value={summary} onChange={(v) => setSummary(v)} />
+                <div className="field-with-icons atto-field-icons" style={{gap: 10}}>
+                  <span className="field-icons"><FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Visibilidad del curso" role="img" aria-label="Ayuda con Visibilidad del curso" size={16} /></span>
+                  <AttoToolbar value={summary} onChange={(v) => setSummary(v)} />
+                </div>
               </div>
             </div>
 
-            <div className="mform-row">
-              <label className="mform-label"><span>Archivos del resumen del curso</span></label>
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}><span>Archivos del resumen del curso</span></label>
               <div className="mform-field">
-                <div className="file-drop-placeholder" style={{ border: '1px dashed #cfcfcf', padding: 28, borderRadius: 6 }}>
-                  <div style={{ textAlign: 'center', color: '#888' }}>Puede arrastrar y soltar archivos aquí para añadirlos</div>
+                <div className="field-with-icons filemanager-field-with-icons" style={{gap: 10, width: '100%'}}>
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Archivos del resumen del curso" role="img" aria-label="Ayuda con Archivos del resumen del curso" size={16} />
+                  </span>
+                  <div style={{ flex: 1 }}>
+                    <div className="filemanager-meta" style={{ fontSize: '15px' }}>Tamaño máximo de archivo: Sin límite, número máximo de archivos: 1</div>
+                    <div className="filemanager-top-container" style={{ height: '60.1833px', position: 'relative' }}>
+                      <a role="button" title="Agregar..." className="btn btn-secondary btn-sm" href="#" style={{ position: 'absolute', top: '3px', left: '10px' }}>
+                        <i className="icon fa fa-file-o fa-fw" aria-hidden="true"></i>
+                      </a>
+                      <span className="fp-path-folder" style={{ position: 'absolute', bottom: '10px', left: '10px' }}>
+                        <a className="fp-path-folder-name aalink" href="#">Archivos</a>
+                      </span>
+                      <div className="fp-viewbar btn-group float-sm-right" style={{ position: 'absolute', top: '3px', right: '10px' }}>
+                        <a title="Mostrar la carpeta con los iconos de los archivos" className="fp-vb-icons btn btn-secondary btn-sm" href="#">
+                          <i className="icon fa fa-th fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a title="Mostrar la carpeta con el detalle de los archivos" className="fp-vb-details btn btn-secondary btn-sm checked" href="#">
+                          <i className="icon fa fa-list fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a title="Mostrar la carpeta en forma de árbol de archivos" className="fp-vb-tree btn btn-secondary btn-sm" href="#">
+                          <i className="icon fa fa-folder fa-fw" aria-hidden="true"></i>
+                        </a>
+                      </div>
+                    </div>
+                    <div className="filemanager-container card">
+                      <div className="fm-content-wrapper">
+                        <div className="fp-content" tabIndex="0"></div>
+                        <div className="fm-empty-container">
+                          <div className="dndupload-arrow d-flex">
+                            <i className="fa fa-arrow-circle-o-down fa-3x m-auto"></i>
+                          </div>
+                          <div className="dndupload-message">
+                            Puede arrastrar y soltar archivos aquí para añadirlos
+                          </div>
+                        </div>
+                        <div className="dndupload-target">
+                          Suelte los archivos a subir aquí<br />
+                          <div className="dndupload-arrow d-flex" style={{marginBottom: 10, marginTop: 0}}>
+                            <i className="fa fa-arrow-circle-o-down fa-3x m-auto"></i>
+                          </div>
+                        </div>
+                        <div className="dndupload-progressbars"></div>
+                        <div className="dndupload-uploadinprogress">
+                          <i className="icon fa fa-circle-o-notch fa-spin fa-fw" aria-hidden="true"></i>
+                          <span className="sr-only">Cargando...</span>
+                        </div>
+                      </div>
+                      <div className="filemanager-updating">
+                        <i className="icon fa fa-circle-o-notch fa-spin fa-fw" aria-hidden="true"></i>
+                        <span className="sr-only">Cargando...</span>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '15px' }}>
+                      <div style={{marginBottom: 16}}><p>Tipos de archivo aceptados:</p></div>
+                      <div>Formatos de imagen usados para web .gif .jpe .jpeg .jpg .png .svg .svgz</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

@@ -360,4 +360,8 @@ let evaluacionesPendientes94;
 let sesionesEnVivo95;
 let materialesAdicionales96;
 let tutoriasSolicitadas97;
-let activida
+let actividadesCompletadas97;
+let tiempoInvertido97;
+let fechaUltimaActividad97;
+let proximoVenciemiento94;
+let recursosDescargados94;
