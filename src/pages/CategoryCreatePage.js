@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { FaQuestionCircle, FaExclamationCircle } from 'react-icons/fa';
 import AttoToolbar from '../components/AttoToolbar/AttoToolbar';
 import '../styles/moodle-theme.css';
 import { coursesService } from '../services/coursesService';
@@ -13,6 +14,10 @@ export default function CategoryCreatePage() {
   const [loading, setLoading] = useState(true);
   const [parentError, setParentError] = useState('');
   const [selectValue, setSelectValue] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [dropdownClicked, setDropdownClicked] = useState(false);
+  const parentInputRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -78,7 +83,7 @@ export default function CategoryCreatePage() {
                 <div className="mform-label" style={{ gap: 2, width: 330 }}>
                   <span>Categoría padre</span>
                   <span className="req-icon" title="Requerido" style={{ marginLeft: 2, display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#c62828"/><text x="12" y="14" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">!</text></svg>
+                    <FaExclamationCircle className="icon fa fa-exclamation-circle text-danger fa-fw" title="Obligatorio" role="img" aria-label="Obligatorio" size={16} />
                   </span>
                 </div>
                 <div className="mform-field">
@@ -99,29 +104,118 @@ export default function CategoryCreatePage() {
                           <div style={{ color: '#666', marginTop: 6, fontSize: '12px' }}>No hay selección</div>
                         </div>
                       ) : null}
-                      <div className="select-wrapper">
-                        <select
+                      
+                      <div className="select-wrapper" style={{ position: 'relative' }}>
+                        <input
+                          ref={parentInputRef}
+                          type="text"
                           className="mform-select"
-                          value={selectValue}
+                          placeholder="Buscar"
+                          value={searchInput}
                           onChange={(e) => {
-                            const v = String(e.target.value);
-                            // set parent to chosen value ('') clears selection
-                            setParent(v);
-                            // reset the visible select to show the placeholder 'Buscar'
-                            setSelectValue('');
-                            if (v) setParentError('');
+                            setSearchInput(e.target.value);
+                            setShowDropdown(true);
                           }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                            }
+                          }}
+                          onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
                           style={{ width: 218, height: 36.5, color: '#777' }}
+                        />
+                        <span 
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            const newShowDropdown = !showDropdown;
+                            setShowDropdown(newShowDropdown);
+                            setDropdownClicked(newShowDropdown);
+                            if (!newShowDropdown) {
+                              setSearchInput('');
+                            }
+                            setTimeout(() => parentInputRef.current?.focus(), 0);
+                          }}
+                          style={{
+                            position: 'absolute',
+                            right: '8px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            cursor: 'pointer',
+                            color: '#000',
+                            fontSize: '16px'
+                          }}
                         >
-                          {/* Placeholder shown in control but hidden from the dropdown */}
-                          <option value="" hidden>Buscar</option>
-                          {/* show Superior only if it's not currently selected */}
-                          {String(parent) !== '0' && <option value="0" style={{ color: '#000' }}>Superior</option>}
-                          {/* list categories except the currently selected one */}
-                          {(categories || []).filter((c) => String(c.id) !== String(parent)).map((c) => (
-                            <option key={c.id} value={String(c.id)} style={{ color: '#000' }}>{c.name || c.fullname || c.text}</option>
-                          ))}
-                        </select>
+                          ▼
+                        </span>
+                        {showDropdown && (() => {
+                          const filtered = (categories || [])
+                            .filter(c => String(c.id) !== String(parent))
+                            .filter(c =>
+                              searchInput === '' || (c.name || c.fullname || c.text || '')
+                                .toLowerCase()
+                                .includes(searchInput.toLowerCase())
+                            );
+                          
+                          // Add Superior option if not currently selected AND matches search
+                          const allOptions = String(parent) !== '0' && 
+                            (searchInput === '' || 'Superior'.toLowerCase().includes(searchInput.toLowerCase()))
+                            ? [{ id: '0', name: 'Superior' }, ...filtered]
+                            : filtered;
+                          
+                          return (
+                            <div style={{
+                              position: 'absolute',
+                              top: '100%',
+                              left: 0,
+                              width: 218,
+                              maxHeight: 200,
+                              overflowY: 'auto',
+                              border: '1px solid #bdbdbd',
+                              borderRadius: 4,
+                              backgroundColor: '#fff',
+                              marginTop: 4,
+                              zIndex: 1000
+                            }}>
+                              {allOptions.length === 0 ? (
+                                <div style={{
+                                  padding: '8px 10px',
+                                  color: '#666',
+                                  fontSize: '14px'
+                                }}>
+                                  No hay sugerencias
+                                </div>
+                              ) : (
+                                allOptions.map(c => (
+                                  <div
+                                    key={c.id}
+                                    onClick={() => {
+                                      setParent(String(c.id));
+                                      setSearchInput('');
+                                      setShowDropdown(false);
+                                      setDropdownClicked(false);
+                                      setParentError('');
+                                    }}
+                                    style={{
+                                      padding: '8px 10px',
+                                      cursor: 'pointer',
+                                      backgroundColor: '#fff',
+                                      borderBottom: '1px solid #f0f0f0',
+                                      fontSize: '14px',
+                                      color: '#000'
+                                    }}
+                                    onMouseEnter={(e) => e.target.style.backgroundColor = '#f5f5f5'}
+                                    onMouseLeave={(e) => e.target.style.backgroundColor = '#fff'}
+                                  >
+                                    {c.name || c.fullname || c.text}
+                                  </div>
+                                ))
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
                 </div>
@@ -131,7 +225,7 @@ export default function CategoryCreatePage() {
                 <div className="mform-label" style={{ gap: 2, width: 330 }}>
                   <span>Nombre de la categoría</span>
                   <span className="req-icon" title="Requerido" style={{ marginLeft: 2, display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#c62828"/><text x="12" y="14" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">!</text></svg>
+                    <FaExclamationCircle className="icon fa fa-exclamation-circle text-danger fa-fw" title="Obligatorio" role="img" aria-label="Obligatorio" size={16} />
                   </span>
                 </div>
                 <div className="mform-field">
@@ -143,7 +237,7 @@ export default function CategoryCreatePage() {
                 <div className="mform-label" style={{width:330}}>
                   <span>Número ID de la categoría</span>
                   <span className="help-icon" title="Ayuda" style={{ marginLeft: 8, display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#17a2b8"/><text x="12" y="14" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">?</text></svg>
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Número ID de la categoría" role="img" aria-label="Ayuda con Número ID de la categoría" size={16} />
                   </span>
                 </div>
                 <div className="mform-field">
@@ -181,7 +275,7 @@ export default function CategoryCreatePage() {
 
               <div className="mform-hint" style={{ marginTop: 18 }}>
                 <span className="req-icon" style={{ marginRight: 2, display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#c62828"/><text x="12" y="14" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">!</text></svg>
+                  <FaExclamationCircle className="icon fa fa-exclamation-circle text-danger fa-fw" title="Obligatorio" role="img" aria-label="Obligatorio" size={16} />
                 </span>
                 Requerido
               </div>

@@ -1295,7 +1295,7 @@ export default function CourseCreatePage() {
           </div>
         </div>
 
-        <div className="fdescription required" style={{ marginTop: 12 }}>
+        <div className="fdescription required" style={{ marginTop: 12, fontSize: '15px' }}>
           <FaExclamationCircle className="icon fa fa-exclamation-circle text-danger fa-fw" title="Obligatorio" role="img" aria-label="Obligatorio" size={16} /> Requerido
         </div>
       </form>

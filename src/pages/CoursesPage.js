@@ -26,8 +26,8 @@ function CoursesPage() {
         </div>
         
         <div className="category-section">
-          <h3 className="category-section-title" onClick={() => navigate('#')}>
-            Añade un curso nuevo
+          <h3 className="category-section-title" onClick={() => navigate("/courses/new?from=sidebar")}>
+            Crear un nuevo curso
           </h3>
         </div>
         

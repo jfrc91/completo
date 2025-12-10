@@ -5246,6 +5246,11 @@ html,body,#root {
   box-shadow: none !important;
 }
 
+/* Hide the CSS arrow when select-wrapper contains an input instead of a select */
+.users-category-page .select-wrapper:has(input)::after {
+  display: none !important;
+}
+
 /* tooltip baseline for buttons */
 .atto-btn[data-title] { position: relative; }
 .atto-btn[data-title]:hover::after {
