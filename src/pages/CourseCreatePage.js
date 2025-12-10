@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { FaQuestionCircle, FaExclamationCircle, FaCalendarAlt } from 'react-icons/fa';
 import AttoToolbar from '../components/AttoToolbar/AttoToolbar';
 import '../styles/moodle-theme.css';
@@ -7,7 +7,10 @@ import { coursesService } from '../services/coursesService';
 
 export default function CourseCreatePage() {
   const navigate = useNavigate();
-  const [collapsedAll, setCollapsedAll] = useState(false);
+  const [searchParams] = useSearchParams();
+  const fromSidebar = searchParams.get('from') === 'sidebar';
+  const categoryInputRef = useRef(null);
+  const [collapsedAll, setCollapsedAll] = useState(true);
   const [sectionsCollapsed, setSectionsCollapsed] = useState({
     general: false,
     description: false,
@@ -27,6 +30,14 @@ export default function CourseCreatePage() {
   const [loading, setLoading] = useState(true);
   const [selectValue, setSelectValue] = useState('');
   const [parentError, setParentError] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [dropdownClicked, setDropdownClicked] = useState(false);
+  const [tagsInput, setTagsInput] = useState('');
+  const [showTagsDropdown, setShowTagsDropdown] = useState(false);
+  const [tagsDropdownClicked, setTagsDropdownClicked] = useState(false);
+  const [selectedTags, setSelectedTags] = useState([]);
+  const tagsInputRef = useRef(null);
   const location = useLocation();
 
   // Start date (Fecha de inicio) - current date
@@ -48,6 +59,33 @@ export default function CourseCreatePage() {
   const endCalendarIconRef = useRef(null);
   const [calendarState, setCalendarState] = useState({ visible: false, which: null, x: 0, y: 0, placement: 'bottom', month: null, year: null });
 
+  // Format section states
+  const [format, setFormat] = useState('flexsections');
+  const [numsections, setNumsections] = useState('4');
+  const [showTopSectionTitle, setShowTopSectionTitle] = useState(true);
+  const [courseIndexDisplay, setCourseIndexDisplay] = useState('0');
+  const [accordionEffect, setAccordionEffect] = useState(true);
+  const [displayBackLink, setDisplayBackLink] = useState(true);
+
+  // Appearance section states
+  const [lang, setLang] = useState('');
+  const [newsitems, setNewsitems] = useState('5');
+  const [showgrades, setShowgrades] = useState('1');
+  const [showreports, setShowreports] = useState('0');
+  const [showactivitydates, setShowactivitydates] = useState('1');
+
+  // Files and upload section states
+  const [maxbytes, setMaxbytes] = useState('0');
+
+  // Completion tracking section states
+  const [enablecompletion, setEnablecompletion] = useState('1');
+  const [showcompletionconditions, setShowcompletionconditions] = useState('1');
+
+  // Groups section states
+  const [groupmode, setGroupmode] = useState('0');
+  const [groupmodeforce, setGroupmodeforce] = useState('0');
+  const [defaultgroupingid, setDefaultgroupingid] = useState('0');
+
   useEffect(() => {
     let mounted = true;
     const load = async () => {
@@ -59,6 +97,14 @@ export default function CourseCreatePage() {
         const incomingParent = location && location.state && location.state.parentId ? String(location.state.parentId) : null;
         if (incomingParent) {
           setCategory(incomingParent);
+        } else if (fromSidebar) {
+          // Si viene desde el sidebar, seleccionar la primera categoría que no sea Superior
+          const firstNonSuperior = cats.find(c => String(c.id) !== '0');
+          if (firstNonSuperior) {
+            setCategory(String(firstNonSuperior.id));
+          } else {
+            setCategory('0');
+          }
         } else {
           setCategory('0');
         }
@@ -70,7 +116,7 @@ export default function CourseCreatePage() {
     };
     load();
     return () => { mounted = false; };
-  }, [location]);
+  }, [location, fromSidebar]);
 
   const selectedName = category === '0' ? 'Superior' : (category ? ((categories || []).find((c) => String(c.id) === String(category)) || {}).name || '' : '');
 
@@ -85,6 +131,13 @@ export default function CourseCreatePage() {
     e && e.preventDefault();
     console.log('Guardar curso (simulado)', { fullname, shortname, category, summary });
     navigate('/courses/manage');
+  };
+
+  const handleFormKeyDown = (e) => {
+    // Prevent form submission on Enter key press
+    if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
+      e.preventDefault();
+    }
   };
 
   const openCalendarFor = (which, anchorEl) => {
@@ -231,13 +284,13 @@ export default function CourseCreatePage() {
 
       <div className="mform-topbar" style={{paddingRight: 0}}>
         <div className="mform-topbar-right">
-          <button type="button" className="link-btn" onClick={toggleAll}>
+          <button style={{paddingRight: 0}} type="button" className="link-btn" onClick={toggleAll}>
             {collapsedAll ? 'Expandir todo' : 'Colapsar todo'}
           </button>
         </div>
       </div>
 
-      <form onSubmit={handleSave} className="mform-body" autoComplete="off" style={{paddingLeft: '0px', paddingRight: '0px', paddingTop: '0px'}}>
+      <form onKeyDown={handleFormKeyDown} className="mform-body" autoComplete="off" style={{paddingLeft: '0px', paddingRight: '0px', paddingTop: '0px'}}>
         {/* General section */}
         <div className="mform-section-row">
             <button
@@ -325,24 +378,111 @@ export default function CourseCreatePage() {
                       </div>
                     ) : null}
                   
-                    <div className="select-wrapper">
-                      <select
+                    <div className="select-wrapper" style={{ position: 'relative' }}>
+                      <input
+                        ref={categoryInputRef}
+                        type="text"
                         className="mform-select"
-                        value={selectValue}
+                        placeholder="Buscar"
+                        value={searchInput}
                         onChange={(e) => {
-                          const v = String(e.target.value);
-                          setCategory(v);
-                          setSelectValue('');
-                          if (v) setParentError('');
+                          setSearchInput(e.target.value);
+                          setShowDropdown(true);
                         }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                          }
+                        }}
+                        onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
                         style={{ width: 218, height: 36.5, color: '#777' }}
+                      />
+                      <span 
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          const newShowDropdown = !showDropdown;
+                          setShowDropdown(newShowDropdown);
+                          setDropdownClicked(newShowDropdown);
+                          if (!newShowDropdown) {
+                            setSearchInput('');
+                          }
+                          setTimeout(() => categoryInputRef.current?.focus(), 0);
+                        }}
+                        style={{
+                          position: 'absolute',
+                          right: '8px',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          cursor: 'pointer',
+                          color: '#000',
+                          fontSize: '16px'
+                        }}
                       >
-                        <option value="" hidden>Buscar</option>
-                        {String(category) !== '0' && <option value="0" style={{ color: '#000' }}>Superior</option>}
-                        {(categories || []).filter((c) => String(c.id) !== String(category)).map((c) => (
-                          <option key={c.id} value={String(c.id)} style={{ color: '#000' }}>{c.name || c.fullname || c.text}</option>
-                        ))}
-                      </select>
+                        ▼
+                      </span>
+                      {showDropdown && (() => {
+                            const filtered = (categories || [])
+                              .filter(c => String(c.id) !== String(category))
+                              .filter(c =>
+                                searchInput === '' || (c.name || c.fullname || c.text || '')
+                                  .toLowerCase()
+                                  .includes(searchInput.toLowerCase())
+                              );
+                            
+                            return (
+                              <div style={{
+                                position: 'absolute',
+                                top: '100%',
+                                left: 0,
+                                width: 218,
+                                maxHeight: 200,
+                                overflowY: 'auto',
+                                border: '1px solid #bdbdbd',
+                                borderRadius: 4,
+                                backgroundColor: '#fff',
+                                marginTop: 4,
+                                zIndex: 1000
+                              }}>
+                                {filtered.length === 0 ? (
+                                  <div style={{
+                                    padding: '8px 10px',
+                                    color: '#666',
+                                    fontSize: '14px'
+                                  }}>
+                                    No hay sugerencias
+                                  </div>
+                                ) : (
+                                  filtered.map(c => (
+                                    <div
+                                      key={c.id}
+                                      onClick={() => {
+                                        setCategory(String(c.id));
+                                        setSearchInput('');
+                                        setShowDropdown(false);
+                                        setDropdownClicked(false);
+                                        setParentError('');
+                                      }}
+                                      style={{
+                                        padding: '8px 10px',
+                                        cursor: 'pointer',
+                                        backgroundColor: '#fff',
+                                        borderBottom: '1px solid #f0f0f0',
+                                        fontSize: '14px',
+                                        color: '#000'
+                                      }}
+                                      onMouseEnter={(e) => e.target.style.backgroundColor = '#f5f5f5'}
+                                      onMouseLeave={(e) => e.target.style.backgroundColor = '#fff'}
+                                    >
+                                      {c.name || c.fullname || c.text}
+                                    </div>
+                                  ))
+                                )}
+                              </div>
+                            );
+                          })()}
                     </div>
                   </div>
                 </div>
@@ -610,10 +750,103 @@ export default function CourseCreatePage() {
         </div>
 
         {!sectionsCollapsed.format && (
-          <div className="mform-row">
-            <label className="mform-label"><span>Formato</span></label>
-            <div className="mform-field">
-              <select className="mform-select"><option>Formato de Secciones Flexibles</option></select>
+          <div style={{fontSize: '15px'}}>
+            {/* Formato */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Formato</label>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Formato" role="img" aria-label="Ayuda con Formato" size={16} />
+                  </span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="format" id="id_format" data-formatchooser-field="selector" value={format} onChange={(e) => setFormat(e.target.value)} style={{width: '255.55px', height: '36.5px', borderRadius: '12px', padding: '6px 28px 6px 10px'}}>
+                      <option value="flexsections">Formato de Secciones Flexibles</option>
+                      <option value="singleactivity">Formato de actividad única</option>
+                      <option value="social">Formato Social</option>
+                      <option value="topics">Formato de temas</option>
+                      <option value="weeks">Formato semanal</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Número de secciones */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Número de secciones</label>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons" style={{width: 16, height: 16}}></span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="numsections" id="id_numsections" data-initial-value="4" value={numsections} onChange={(e) => setNumsections(e.target.value)} style={{width: '58.7167px', height: '36.5px', borderRadius: '12px'}}>
+                      {Array.from({length: 53}, (_, i) => i).map(i => (
+                        <option key={i} value={String(i)}>{i}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Show top section title */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <div className="mform-label" style={{width: 240}}></div>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons" style={{width: 16, height: 16}}></span>
+                  <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+                    <input type="checkbox" id="id_showTopSectionTitle" name="showTopSectionTitle" checked={showTopSectionTitle} onChange={(e) => setShowTopSectionTitle(e.target.checked)} style={{width: '14px', height: '14px'}} />
+                    <label htmlFor="id_showTopSectionTitle" style={{marginBottom: 0, cursor: 'pointer'}}>Show top section title</label>
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Show top section title" role="img" aria-label="Ayuda con Show top section title" size={16} />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Display course index */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Display course index</label>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons" style={{width: 16, height: 16}}></span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="courseindexdisplay" id="id_courseindexdisplay" value={courseIndexDisplay} onChange={(e) => setCourseIndexDisplay(e.target.value)} style={{width: '190.483px', height: '36.5px', borderRadius: '12px'}}>
+                      <option value="0">Sections and activities</option>
+                      <option value="1">Only sections</option>
+                      <option value="2">Do not display</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Accordion effect */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <div className="mform-label" style={{width: 240}}></div>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons" style={{width: 16, height: 16}}></span>
+                  <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+                    <input type="checkbox" id="id_accordionEffect" name="accordionEffect" checked={accordionEffect} onChange={(e) => setAccordionEffect(e.target.checked)} style={{width: '14px', height: '14px'}} />
+                    <label htmlFor="id_accordionEffect" style={{marginBottom: 0, cursor: 'pointer'}}>Accordion effect</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Display back link in activities */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <div className="mform-label" style={{width: 240}}></div>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons" style={{width: 16, height: 16}}></span>
+                  <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+                    <input type="checkbox" id="id_displayBackLink" name="displayBackLink" checked={displayBackLink} onChange={(e) => setDisplayBackLink(e.target.checked)} style={{width: '14px', height: '14px'}} />
+                    <label htmlFor="id_displayBackLink" style={{marginBottom: 0, cursor: 'pointer'}}>Display back link in activities</label>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -637,21 +870,97 @@ export default function CourseCreatePage() {
         </div>
 
         {!sectionsCollapsed.appearance && (
-          <>
-            <div className="mform-row">
-              <label className="mform-label"><span>Forzar idioma</span></label>
+          <div style={{fontSize: '15px'}}>
+            {/* Forzar idioma */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Forzar idioma</label>
               <div className="mform-field">
-                <select className="mform-select"><option>No forzar</option><option>Español</option></select>
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons" style={{width: 16, height: 16}}></span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="lang" id="id_lang" value={lang} onChange={(e) => setLang(e.target.value)} style={{width: '225.55px', height: '36.5px', borderRadius: '12px'}}>
+                      <option value="">No forzar</option>
+                      <option value="en">English ‎(en)‎</option>
+                      <option value="es">Español - Internacional ‎(es)‎</option>
+                    </select>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="mform-row">
-              <label className="mform-label"><span>Número de anuncios</span></label>
+            {/* Número de anuncios */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Número de anuncios</label>
               <div className="mform-field">
-                <input type="number" className="mform-input" defaultValue={5} />
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Número de anuncios" role="img" aria-label="Ayuda con Número de anuncios" size={16} />
+                  </span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="newsitems" id="id_newsitems" value={newsitems} onChange={(e) => setNewsitems(e.target.value)} style={{width: '58.7167px', height: '36.5px', borderRadius: '12px'}}>
+                      {Array.from({length: 11}, (_, i) => (
+                        <option key={i} value={String(i)}>{i}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
               </div>
             </div>
-          </>
+
+            {/* Mostrar libro de calificaciones a los aprendices */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Mostrar libro de calificaciones a los aprendices</label>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Mostrar libro de calificaciones a los aprendices" role="img" aria-label="Ayuda con Mostrar libro de calificaciones a los aprendices" size={16} />
+                  </span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="showgrades" id="id_showgrades" value={showgrades} onChange={(e) => setShowgrades(e.target.value)} style={{width: '61.2px !important', height: '36.5px', borderRadius: '12px'}}>
+                      <option value="0">No</option>
+                      <option value="1">Sí</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Mostrar informes de actividad */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Mostrar informes de actividad</label>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Mostrar informes de actividad" role="img" aria-label="Ayuda con Mostrar informes de actividad" size={16} />
+                  </span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="showreports" id="id_showreports" value={showreports} onChange={(e) => setShowreports(e.target.value)} style={{width: '61.2px !important', height: '36.5px', borderRadius: '12px'}}>
+                      <option value="0">No</option>
+                      <option value="1">Sí</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Mostrar fechas de actividad */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Mostrar fechas de actividad</label>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Mostrar fechas de actividad" role="img" aria-label="Ayuda con Mostrar fechas de actividad" size={16} />
+                  </span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="showactivitydates" id="id_showactivitydates" value={showactivitydates} onChange={(e) => setShowactivitydates(e.target.value)} style={{width: '61.2px !important', height: '36.5px', borderRadius: '12px'}}>
+                      <option value="0">No</option>
+                      <option value="1">Sí</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
 
         <div style={{ borderTop: '1px solid #e6e6e6', margin: '16px 0' }} />
@@ -670,10 +979,37 @@ export default function CourseCreatePage() {
         </div>
 
         {!sectionsCollapsed.files && (
-          <div className="mform-row">
-            <label className="mform-label"><span>Tamaño máximo para archivos cargados por usuarios</span></label>
-            <div className="mform-field">
-              <select className="mform-select"><option>Sitio límite de subida (1 GB)</option></select>
+          <div style={{fontSize: '15px'}}>
+            {/* Tamaño máximo para archivos cargados por usuarios */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Tamaño máximo para archivos cargados por usuarios</label>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Tamaño máximo para archivos cargados por usuarios" role="img" aria-label="Ayuda con Tamaño máximo para archivos cargados por usuarios" size={16} />
+                  </span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="maxbytes" id="id_maxbytes" data-initial-value="0" value={maxbytes} onChange={(e) => setMaxbytes(e.target.value)} style={{width: '228.833px', height: '36.5px', borderRadius: '12px'}}>
+                      <option value="0">Sitio límite de subida (1&nbsp;GB)</option>
+                      <option value="1073741824">1&nbsp;GB</option>
+                      <option value="786432000">750&nbsp;MB</option>
+                      <option value="524288000">500&nbsp;MB</option>
+                      <option value="262144000">250&nbsp;MB</option>
+                      <option value="104857600">100&nbsp;MB</option>
+                      <option value="52428800">50&nbsp;MB</option>
+                      <option value="20971520">20&nbsp;MB</option>
+                      <option value="10485760">10&nbsp;MB</option>
+                      <option value="5242880">5&nbsp;MB</option>
+                      <option value="2097152">2&nbsp;MB</option>
+                      <option value="1048576">1&nbsp;MB</option>
+                      <option value="512000">500&nbsp;KB</option>
+                      <option value="102400">100&nbsp;KB</option>
+                      <option value="51200">50&nbsp;KB</option>
+                      <option value="10240">10&nbsp;KB</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -694,10 +1030,41 @@ export default function CourseCreatePage() {
         </div>
 
         {!sectionsCollapsed.completion && (
-          <div className="mform-row">
-            <label className="mform-label"><span>Habilitar seguimiento del grado de finalización</span></label>
-            <div className="mform-field">
-              <select className="mform-select"><option>Sí</option><option>No</option></select>
+          <div style={{fontSize: '15px'}}>
+            {/* Habilitar seguimiento del grado de finalización */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Habilitar seguimiento del grado de finalización</label>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Habilitar seguimiento del grado de finalización" role="img" aria-label="Ayuda con Habilitar seguimiento del grado de finalización" size={16} />
+                  </span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="enablecompletion" id="id_enablecompletion" value={enablecompletion} onChange={(e) => setEnablecompletion(e.target.value)} style={{width: '61.2px !important', height: '36.5px', borderRadius: '12px'}}>
+                      <option value="0">No</option>
+                      <option value="1">Sí</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Mostrar condiciones de finalización de actividad */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Mostrar condiciones de finalización de actividad</label>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Mostrar condiciones de finalización de actividad" role="img" aria-label="Ayuda con Mostrar condiciones de finalización de actividad" size={16} />
+                  </span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="showcompletionconditions" id="id_showcompletionconditions" value={showcompletionconditions} onChange={(e) => setShowcompletionconditions(e.target.value)} style={{width: '61.2px !important', height: '36.5px', borderRadius: '12px'}}>
+                      <option value="0">No</option>
+                      <option value="1">Sí</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -718,21 +1085,59 @@ export default function CourseCreatePage() {
         </div>
 
         {!sectionsCollapsed.groups && (
-          <>
-            <div className="mform-row">
-              <label className="mform-label"><span>Modo de grupo</span></label>
+          <div style={{fontSize: '15px'}}>
+            {/* Modo de grupo */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Modo de grupo</label>
               <div className="mform-field">
-                <select className="mform-select"><option>No hay grupos</option></select>
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Modo de grupo" role="img" aria-label="Ayuda con Modo de grupo" size={16} />
+                  </span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="groupmode" id="id_groupmode" value={groupmode} onChange={(e) => setGroupmode(e.target.value)} style={{width: '165.5px', height: '36.5px', borderRadius: '12px'}}>
+                      <option value="0">No hay grupos</option>
+                      <option value="1">Grupos separados</option>
+                      <option value="2">Grupos visibles</option>
+                    </select>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="mform-row">
-              <label className="mform-label"><span>Forzar el modo de grupo</span></label>
+            {/* Forzar el modo de grupo */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Forzar el modo de grupo</label>
               <div className="mform-field">
-                <select className="mform-select"><option>No</option><option>Sí</option></select>
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ayuda con Forzar el modo de grupo" role="img" aria-label="Ayuda con Forzar el modo de grupo" size={16} />
+                  </span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="groupmodeforce" id="id_groupmodeforce" value={groupmodeforce} onChange={(e) => setGroupmodeforce(e.target.value)} style={{width: '61.2px !important', height: '36.5px', borderRadius: '12px'}}>
+                      <option value="0">No</option>
+                      <option value="1">Sí</option>
+                    </select>
+                  </div>
+                </div>
               </div>
             </div>
-          </>
+
+            {/* Agrupamiento por defecto */}
+            <div className="mform-row" style={{paddingLeft: 26}}>
+              <label className="mform-label" style={{width: 240}}>Agrupamiento por defecto</label>
+              <div className="mform-field">
+                <div className="field-with-icons" style={{gap: 10}}>
+                  <span className="field-icons" style={{width: 16, height: 16}}></span>
+                  <div className="select-wrap form-inline bulk-caret">
+                    <select className="custom-select mform-select moodle-select" name="defaultgroupingid" id="id_defaultgroupingid" value={defaultgroupingid} onChange={(e) => setDefaultgroupingid(e.target.value)} style={{width: '97.9333px', height: '36.5px', borderRadius: '12px'}}>
+                      <option value="0">Ninguno</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
 
         <div style={{ borderTop: '1px solid #e6e6e6', margin: '16px 0' }} />
@@ -751,11 +1156,124 @@ export default function CourseCreatePage() {
         </div>
 
         {!sectionsCollapsed.tags && (
-          <div className="mform-row">
-            <label className="mform-label"><span>Marcas</span></label>
+          <div className="mform-row" style={{paddingLeft: 26}}>
+            <label className="mform-label" style={{width: 240}}>Marcas</label>
             <div className="mform-field">
-              <div style={{ color: '#2e8b35', marginBottom: 6 }}>Administrar marcas estándar</div>
-              <input type="text" className="mform-input" placeholder="Introduzca etiquetas..." />
+              <div className="field-with-icons" style={{gap: 10}}>
+                <span className="field-icons" style={{width: 16, height: 16}}></span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div>
+                    <a href="#" className="manage-tags-link" style={{ color: '#39A900', textDecoration: 'none', fontSize: '15px' }}>
+                      Administrar marcas estándar
+                    </a>
+                  </div>
+                  
+                  {/* Mostrar etiquetas seleccionadas */}
+                  {selectedTags.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+                      {selectedTags.map((tag, index) => (
+                        <div key={index} className="category-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                          <button 
+                            type="button" 
+                            aria-label={`Eliminar etiqueta ${tag}`} 
+                            onClick={() => setSelectedTags(selectedTags.filter((_, i) => i !== index))}
+                            style={{ background: 'transparent', border: 'none', color: '#000', fontWeight: 400, cursor: 'pointer', padding: 0, margin: 0 }}
+                          >
+                            ×
+                          </button>
+                          <span className="category-pill-label">{tag}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  
+                  {selectedTags.length === 0 && (
+                    <div style={{ marginBottom: 8, fontSize: '15px' }}>No hay selección</div>
+                  )}
+                  
+                  <div className="select-wrapper" style={{ position: 'relative' }}>
+                    <input 
+                      ref={tagsInputRef}
+                      type="text" 
+                      className="mform-select" 
+                      placeholder="Introduzca etiquetas..." 
+                      value={tagsInput}
+                      onChange={(e) => {
+                        setTagsInput(e.target.value);
+                        setShowTagsDropdown(true);
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          if (tagsInput.trim()) {
+                            setSelectedTags([...selectedTags, tagsInput.trim()]);
+                            setTagsInput('');
+                            setShowTagsDropdown(false);
+                          }
+                        }
+                      }}
+                      onBlur={() => setTimeout(() => setShowTagsDropdown(false), 200)}
+                      style={{ width: 218, height: 36.5, color: '#777' }} 
+                    />
+                    <span 
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        const newShowDropdown = !showTagsDropdown;
+                        setShowTagsDropdown(newShowDropdown);
+                        setTagsDropdownClicked(newShowDropdown);
+                        if (!newShowDropdown) {
+                          setTagsInput('');
+                        }
+                        setTimeout(() => tagsInputRef.current?.focus(), 0);
+                      }}
+                      style={{
+                        position: 'absolute',
+                        right: '8px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        cursor: 'pointer',
+                        color: '#000',
+                        fontSize: '16px'
+                      }}
+                    >
+                      ▼
+                    </span>
+                    {showTagsDropdown && (() => {
+                      const tags = []; // Por ahora vacío, aquí irían las etiquetas disponibles
+                      const filtered = tags.filter(tag =>
+                        tagsInput === '' || tag.toLowerCase().includes(tagsInput.toLowerCase())
+                      );
+                      
+                      return (
+                        <div style={{
+                          position: 'absolute',
+                          top: '100%',
+                          left: 0,
+                          width: 218,
+                          maxHeight: 200,
+                          overflowY: 'auto',
+                          border: '1px solid #bdbdbd',
+                          borderRadius: 4,
+                          backgroundColor: '#fff',
+                          marginTop: 4,
+                          zIndex: 1000
+                        }}>
+                          <div style={{
+                            padding: '8px 10px',
+                            color: '#666',
+                            fontSize: '14px'
+                          }}>
+                            No hay sugerencias
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -764,13 +1282,15 @@ export default function CourseCreatePage() {
         <div style={{ borderTop: '1px solid #e6e6e6', margin: '16px 0' }} />
 
         {/* Actions */}
-        <div className="mform-row" style={{ marginTop: 24 }}>
-          <div className="mform-label" />
+        <div className="mform-row" style={{ marginTop: 0, paddingTop: 0, paddingLeft: 26 }}>
+          <div className="mform-label" style={{width: 277}} />
           <div className="mform-field">
             <div className="mform-actions">
-              <button type="submit" className="btn-primary" style={{ background: 'var(--moodle-green)', borderColor: 'var(--moodle-green)' }}>Guardar y volver</button>
-              <button type="button" className="btn-primary" onClick={handleSave} style={{ background: 'var(--moodle-green)', borderColor: 'var(--moodle-green)' }}>Guardar cambios y mostrar</button>
-              <button type="button" className="btn-secondary" onClick={() => navigate('/courses/manage')}>Cancelar</button>
+              {!fromSidebar && (
+                <button type="button" className="btn btn-primary" onClick={handleSave} style={{ width: '134.283px', height: '37.6833px', whiteSpace: 'nowrap', paddingLeft: '12px', paddingRight: '12px' }}>Guardar y volver</button>
+              )}
+              <button type="button" className="btn btn-primary" onClick={handleSave} style={{ width: '196.333px', height: '37.6833px', whiteSpace: 'nowrap', paddingLeft: '12px', paddingRight: '12px' }}>Guardar cambios y mostrar</button>
+              <button type="button" className="btn btn-secondary" onClick={() => navigate('/courses/manage')} style={{ width: '89.75px', height: '37.6833px', whiteSpace: 'nowrap', paddingLeft: '12px', paddingRight: '12px' }}>Cancelar</button>
             </div>
           </div>
         </div>

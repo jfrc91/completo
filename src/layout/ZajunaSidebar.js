@@ -119,7 +119,7 @@ function ZajunaSidebar() {
                   <>
                     <SidebarNavItem icon="cog" text="Examinar lista de usuarios" href="/" level={3} />
                     <SidebarNavItem icon="cog" text="Acciones de usuario masivas" href="#" level={3} />
-                    <SidebarNavItem icon="cog" text="Añade un nuevo usuario" href="/users/new" level={3} />
+                    <SidebarNavItem icon="cog" text="Crear un nuevo usuario" href="/users/new" level={3} />
                     <SidebarNavItem icon="cog" text="Gestión de usuarios" href="#" level={3} />
                   </>
                 )}
@@ -141,7 +141,7 @@ function ZajunaSidebar() {
               <>
                 <SidebarNavItem icon="cog" text="Administrar cursos y categorías" href="/courses/manage" level={2} />
                 <SidebarNavItem icon="cog" text="Añadir una categoría" href="/courses/categories/new" level={2} />
-                <SidebarNavItem icon="cog" text="Añade un curso nuevo" href="#" level={2} />
+                <SidebarNavItem icon="cog" text="Crear un nuevo curso" href="/courses/new?from=sidebar" level={2} />
                 <SidebarNavItem icon="cog" text="Restaurar curso" href="#" level={2} />
                 <SidebarNavItem icon="cog" text="Descargar contenido del curso" href="#" level={2} />
                 <SidebarNavItem icon="cog" text="Solicitud de curso" href="#" level={2} />
