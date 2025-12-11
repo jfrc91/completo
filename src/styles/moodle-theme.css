@@ -1690,6 +1690,222 @@ html,body,#root {
 /* Ensure the h3 doesn't add default margins when used elsewhere */
 .course-create-page .section-title { margin: 0 !important; }
 
+/* User Form: match course create section title sizing */
+.user-form .mform-section-toggle .section-title {
+  display: inline-block !important;
+  margin: 0 !important;
+  font-size: 18.72px !important;
+  line-height: 1 !important;
+  font-weight: 400 !important;
+  vertical-align: middle !important;
+}
+
+.user-form .section-title { margin: 0 !important; }
+
+/* Section content padding for user form */
+.user-form .section-content {
+  padding: 0 26px;
+}
+
+/* User Form: make label and field share one line */
+.user-form .mform-row {
+  display: flex;
+  align-items: center;
+  gap: var(--mform-row-gap);
+}
+.user-form .mform-row .mform-label {
+  flex: 0 0 var(--mform-label-width);
+  display: inline-flex;
+  align-items: center;
+}
+.user-form .mform-row .mform-label span {
+  white-space: nowrap; /* keep label on one line */
+}
+.user-form .mform-row .mform-field {
+  flex: 1 1 auto;
+}
+
+/* User Form: all checkboxes 14x14 */
+.user-form input[type="checkbox"] {
+  width: 14px !important;
+  height: 14px !important;
+  flex-shrink: 0;
+  margin-right: -4px !important; /* reduce space between checkbox and text */
+}
+
+/* User Form: checkbox labels and hints 15px */
+.user-form .mform-check label span,
+.user-form .mform-hint span {
+  font-size: 15px !important;
+}
+
+/* User Form: reduce space between checkbox label text and help icon */
+.user-form .mform-check label svg {
+  margin-left: -4px !important;
+}
+
+/* User Form: dropdown arrow and native caret */
+.user-form .select-wrapper select {
+  -webkit-appearance: menulist !important;
+  -moz-appearance: auto !important;
+  appearance: auto !important;
+  padding-right: 34px !important; /* preserve spacing so text doesn't overlap arrows */
+  color: #495057 !important; /* requested select text color */
+  font-size: 15px !important;
+}
+
+/* User Form: explicit bulk-caret rules to match users table style */
+.user-form .select-wrap.form-inline.bulk-caret {
+  position: relative !important;
+  display: inline-block !important;
+}
+.user-form .select-wrap.form-inline.bulk-caret::after {
+  content: "" !important;
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 16px !important;
+  height: 18px !important;
+  pointer-events: none !important;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3e%3cpath fill='%23343a40' d='M7 3L3 7h8L7 3z'/%3e%3cpath fill='%23343a40' d='M7 13l4-4H3l4 4z'/%3e%3c/svg%3e") !important;
+  background-size: 16px 18px !important;
+  background-repeat: no-repeat !important;
+  z-index: 2 !important;
+}
+.user-form .select-wrap.form-inline.bulk-caret select,
+.user-form .select-wrap.form-inline.bulk-caret .moodle-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+  height: 36.5px !important;
+  border-radius: 12px !important;
+  padding: 6px 28px 6px 10px !important;
+  border: 1px solid #8f8f8f !important; /* outer contour line to match users selects */
+  color: #495057 !important; /* requested select text color */
+  font-size: 15px !important;
+}
+
+/* Focus state: thicker green outline like users selects */
+.user-form .select-wrap.form-inline.bulk-caret select:focus,
+.user-form .select-wrap.form-inline.bulk-caret .moodle-select:focus {
+  outline: none !important;
+  border: 3px solid var(--moodle-green) !important;
+  box-shadow: none !important;
+  padding: 4px 26px 4px 8px !important; /* keep visual size stable when border grows */
+}
+
+/* User Form: outer contour line for Nombre de usuario input */
+.user-form .mform-field input[name="username"].mform-input {
+  border: 1px solid #8f8f8f !important;
+}
+
+.user-form .mform-field input[name="username"].mform-input:focus {
+  outline: none !important;
+  border: 3px solid var(--moodle-green) !important;
+  box-shadow: none !important;
+}
+
+/* User Form: outer contour line for Descripción de la imagen input */
+.user-form .mform-field input[name="imageDescription"].mform-input {
+  width: 308px !important;
+  height: 36.5px !important;
+  border: 1px solid #8f8f8f !important;
+}
+
+.user-form .mform-field input[name="imageDescription"].mform-input:focus {
+  outline: none !important;
+  border: 3px solid var(--moodle-green) !important;
+  box-shadow: none !important;
+}
+
+/* User Form: password input size and contour */
+.user-form .password-field input[type="password"],
+.user-form .password-field input[type="text"] {
+  width: 239.317px !important;
+  height: 36.5px !important;
+  border: 1px solid #8f8f8f !important;
+}
+/* User Form: Nombre input size */
+.user-form .mform-field input[name="firstname"].mform-input {
+  width: 308px !important;
+  height: 36.5px !important;
+}
+
+/* User Form: Apellido(s) and Dirección de correo input sizes match Nombre */
+.user-form .mform-field input[name="lastname"].mform-input,
+.user-form .mform-field input[name="email"].mform-input {
+  width: 308px !important;
+  height: 36.5px !important;
+}
+.user-form .mform-field input[name="city"].mform-input {
+  width: 227px !important;
+  height: 36.5px !important;
+  border: 1px solid #8f8f8f !important;
+}
+.user-form .mform-field input[name="city"].mform-input:focus {
+  outline: none !important;
+  border: 3px solid var(--moodle-green) !important;
+  box-shadow: none !important;
+}
+.user-form .mform-field input[name="moodlenetprofileid"].mform-input {
+  width: 308px !important;
+  height: 36.5px !important;
+  border: 1px solid #8f8f8f !important;
+}
+.user-form .mform-field input[name="moodlenetprofileid"].mform-input:focus {
+  outline: none !important;
+  border: 3px solid var(--moodle-green) !important;
+  box-shadow: none !important;
+}
+
+/* User Form: apply outer contour line to Nombre, Apellido(s) and Dirección de correo */
+.user-form .mform-field input[name="firstname"].mform-input,
+.user-form .mform-field input[name="lastname"].mform-input,
+.user-form .mform-field input[name="email"].mform-input {
+  border: 1px solid #8f8f8f !important;
+}
+
+.user-form .mform-field input[name="firstname"].mform-input:focus,
+.user-form .mform-field input[name="lastname"].mform-input:focus,
+.user-form .mform-field input[name="email"].mform-input:focus {
+  outline: none !important;
+  border: 3px solid var(--moodle-green) !important;
+  box-shadow: none !important;
+}
+/* Eye icon button styles to match FontAwesome look */
+.user-form .password-field .icon-btn.eye {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin-left: -10px !important; /* overlap to sit closer to input */
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.user-form .password-field .icon-btn.eye .icon.fa.fa-eye.fa-fw {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  margin-right: 0 !important;
+  padding: 0 !important;
+  box-sizing: content-box !important;
+  color: var(--moodle-green) !important; /* #39a900 requested color */
+}
+.user-form .password-field .icon-btn.eye[disabled] {
+  opacity: 0.5 !important;
+  cursor: default !important;
+}
+
+.user-form .password-field input[type="password"]:focus,
+.user-form .password-field input[type="text"]:focus {
+  outline: none !important;
+  border: 3px solid var(--moodle-green) !important;
+  box-shadow: none !important;
+}
+
 /* Make the secondary action (Cancelar) match requested dimensions and visual rules */
 .users-category-page .mform-actions .btn-secondary {
   min-width: 89.75px !important;
@@ -1840,6 +2056,109 @@ html,body,#root {
 }
 .course-create-page .field-with-icons.atto-field-icons .field-icons {
   margin-top: 2px !important;
+}
+
+/* UserForm: align atto editor icons with the top */
+.user-form .field-with-icons.atto-field-icons {
+  align-items: flex-start !important;
+}
+.user-form .field-with-icons.atto-field-icons .field-icons {
+  margin-top: 2px !important;
+}
+
+/* UserForm: File manager styles */
+.user-form .filemanager-field-with-icons {
+  align-items: flex-start !important;
+}
+.user-form .filemanager-field-with-icons .field-icons {
+  margin-top: 2px !important;
+}
+
+.user-form .filemanager-meta {
+  text-align: right !important;
+  width: 100%;
+  display: block;
+}
+
+.user-form .filemanager-top-container,
+.user-form .filemanager-container {
+  width: 1066.5px !important;
+  max-width: 100%;
+}
+
+/* File manager add button styles */
+.user-form .filemanager-top-container .btn-secondary {
+  color: #1d2125;
+  background-color: #ced4da;
+  border-color: #ced4da;
+  display: inline-block;
+  font-weight: 400;
+  text-align: center;
+  vertical-align: middle;
+  user-select: none;
+  padding: .25rem .5rem;
+  font-size: .8203125rem;
+  line-height: 1.5;
+  border-radius: 12px;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.user-form .filemanager-top-container .btn-secondary:hover {
+  color: #1d2125;
+  background-color: #b8c1ca;
+  border-color: #b1bbc4;
+  text-decoration: none;
+}
+
+.user-form .filemanager-top-container .btn-secondary:not(:disabled):not(.disabled) {
+  cursor: pointer;
+}
+
+/* File manager breadcrumb path */
+.user-form .filemanager-top-container .fp-path-folder {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%23000000' stroke='none'%3E%3Cpath d='M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/%3E%3C/svg%3E") left top no-repeat;
+  background-size: 12px 12px;
+  height: 12px;
+  padding-left: 18px;
+  display: inline-block;
+  line-height: 12px;
+}
+
+/* File manager view buttons */
+.user-form .filemanager-top-container .btn-group {
+  display: inline-flex;
+}
+
+.user-form .filemanager-top-container .btn-group .btn {
+  border-radius: 0;
+  margin-left: -1px;
+}
+
+.user-form .filemanager-top-container .btn-group .btn:first-child {
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+  margin-left: 0;
+}
+
+.user-form .filemanager-top-container .btn-group .btn:last-child {
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.user-form .filemanager-top-container .btn-group .btn.checked {
+  background-color: #b8c1ca;
+  border-color: #b1bbc4;
+}
+
+.user-form .filemanager-top-container .fp-path-folder-name {
+  color: #39a900;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.user-form .filemanager-top-container .fp-path-folder-name:hover {
+  color: #1f5d00;
+  text-decoration: underline;
 }
 
 .course-create-page .mform-label span,
