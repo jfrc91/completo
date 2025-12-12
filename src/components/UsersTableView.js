@@ -4,11 +4,12 @@ import React, { useEffect, useState, useCallback, useRef, useMemo } from "react"
 import { getUsers, getUsersByField, deleteUsers } from "../services/usersService";
 import { coursesService } from "../services/coursesService";
 import "../styles/moodle-theme.css";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import MoreUserFilters from "./MoreUserFilters";
 
 export default function UsersTableView() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
@@ -152,6 +153,25 @@ export default function UsersTableView() {
   const resultsCache = useRef(new Map());
   const containerRef = useRef(null);
 
+  const parseUpdatedFromHash = () => {
+    if (!location.hash) return false;
+    const idx = location.hash.indexOf("?");
+    if (idx === -1) return false;
+    const search = location.hash.slice(idx + 1);
+    const sp = new URLSearchParams(search);
+    return sp.get("updated") === "1";
+  };
+
+  const getUpdatedFlag = () => {
+    const searchParams = new URLSearchParams(location.search || "");
+    const fromSearch = searchParams.get("updated") === "1";
+    const fromHash = parseUpdatedFromHash();
+    const fromState = Boolean(location.state?.userUpdated);
+    return fromState || fromSearch || fromHash;
+  };
+
+  const [showUpdatedAlert, setShowUpdatedAlert] = useState(() => getUpdatedFlag());
+
   const headerHeightRef = useRef(null);
 
   const detectHeaderHeight = () => {
@@ -229,6 +249,22 @@ export default function UsersTableView() {
   const [calendarState, setCalendarState] = useState({ visible: false, which: null, x: 0, y: 0, placement: 'bottom', month: null, year: null });
 
   const [filtersVersion, setFiltersVersion] = useState(0);
+
+  React.useEffect(() => {
+    if (getUpdatedFlag()) {
+      setShowUpdatedAlert(true);
+      const searchParams = new URLSearchParams(location.search || "");
+      if (searchParams.has("updated")) searchParams.delete("updated");
+      const nextState = location.state ? { ...location.state, userUpdated: false } : undefined;
+      navigate({ pathname: location.pathname, search: searchParams.toString() ? `?${searchParams.toString()}` : "" }, { replace: true, state: nextState });
+    }
+  }, [location, navigate]);
+
+  React.useEffect(() => {
+    if (showUpdatedAlert) {
+      scrollToTop(true);
+    }
+  }, [showUpdatedAlert]);
   
   // Reset advanced filter controls (used in multiple places: add, replace, page-change)
   const resetAdvancedFilters = useCallback(() => {
@@ -1639,16 +1675,9 @@ export default function UsersTableView() {
     }
   };
 
-  const handleDelete = useCallback(async (user) => {
-    if (window.confirm(`¿Eliminar usuario ${user.firstname} ${user.lastname}?`)) {
-      try {
-        await deleteUsers([user.id]);
-        fetchUsers();
-      } catch (error) {
-        console.error("Error al eliminar usuario:", error);
-      }
-    }
-  }, [fetchUsers]);
+  const handleDelete = useCallback((user) => {
+    navigate(`/usuarios/eliminar/${user.id}`);
+  }, [navigate]);
 
   const totalPages = Math.ceil(total / perPage);
 
@@ -1764,6 +1793,33 @@ export default function UsersTableView() {
       <div className="moodle-side-marker" aria-hidden="true" />
       <div ref={containerRef} className="moodle-container" style={{ position: "relative" }}>
         <style>{staticStyles}</style>
+        {showUpdatedAlert && (
+          <div
+            className="alert alert-success alert-block fade in show alert-dismissible"
+            role="alert"
+            data-aria-autofocus="true"
+            style={{
+              marginTop: 12,
+              position: 'relative',
+              zIndex: 10,
+              fontSize: 15,
+              opacity: 1,
+            }}
+          >
+            <span style={{ display: 'inline-block' }}>Cambios actualizados</span>
+            <button
+              type="button"
+              className="close"
+              aria-label="Descartar esta notificación"
+              onClick={() => setShowUpdatedAlert(false)}
+              style={{ position: "absolute", top: 8, right: 12, background: "transparent", border: "none", fontSize: 20, lineHeight: 1, cursor: "pointer" }}
+            >
+              <span aria-hidden="true">×</span>
+              <span className="sr-only">Descartar esta notificación</span>
+            </button>
+          </div>
+        )}
+
         <div className="moodle-top-row">
           <h2 className="moodle-title h2">
             {filters.length > 0 ? `${total} / ${fullTotal ?? total} Usuarios` : `${fullTotal ?? total} Usuarios`}

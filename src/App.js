@@ -11,12 +11,15 @@ import CoursesManagePage from "./pages/CoursesManagePage";
 import CategoryCreatePage from "./pages/CategoryCreatePage";
 import CourseCreatePage from "./pages/CourseCreatePage";
 import EnrolledUsersPage from "./pages/EnrolledUsersPage";
+import UserDeleteConfirmPage from "./pages/UserDeleteConfirmPage";
 
 function App() {
   return (
     <ZajunaLayout>
       <Routes>
         <Route path="/" element={<UsersTableView />} />
+        <Route path="/usuarios" element={<UsersTableView />} />
+        <Route path="/usuarios/eliminar/:userId" element={<UserDeleteConfirmPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/users/accounts" element={<AccountsPage />} />
         <Route path="/users/new" element={<UserFormPage />} />

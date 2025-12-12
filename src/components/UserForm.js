@@ -16,75 +16,43 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
     profesional: true,
     otros: true,
   });
+
+  const [formData, setFormData] = useState(() => ({
+    id: user?.id || user?.userid || "",
+    username: user?.username || "",
+    auth: user?.auth || "manual",
+    suspended: Boolean(user?.suspended),
+    createpassword: false,
+    forcepasswordchange: Boolean(user?.forcepasswordchange),
+    password: "",
+    firstname: user?.firstname || "",
+    lastname: user?.lastname || "",
+    email: user?.email || "",
+    maildisplay: user?.maildisplay ?? 2,
+    city: user?.city || "",
+    country: user?.country || "CO",
+    timezone: user?.timezone || "99",
+    lang: user?.lang || "es",
+    description: user?.description || "",
+    deleteImage: false,
+    imageDescription: "",
+    firstnamephonetic: user?.firstnamephonetic || "",
+    lastnamephonetic: user?.lastnamephonetic || "",
+    middlename: user?.middlename || "",
+    alternatename: user?.alternatename || "",
+    interests: user?.interests || "",
+    idnumber: user?.idnumber || "",
+    institution: user?.institution || "",
+    department: user?.department || "",
+    phone1: user?.phone1 || "",
+    phone2: user?.phone2 || "",
+    address: user?.address || "",
+    profession: user?.profession || "",
+    professional_experience: user?.professional_experience || "",
+    about_me: user?.about_me || "",
+  }));
+
   const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState(
-    user ? {
-      id: user.id,
-      username: user.username || "",
-      auth: user.auth || "manual",
-      suspended: Boolean(user.suspended),
-      createpassword: false,
-      forcepasswordchange: Boolean(user.forcepasswordchange),
-      password: "",
-      firstname: user.firstname || "",
-      lastname: user.lastname || "",
-      email: user.email || "",
-      maildisplay: user.maildisplay ?? 2,
-      city: user.city || "",
-      country: user.country || "",
-      timezone: user.timezone || "99",
-      lang: user.lang || "es",
-      description: user.description || "",
-      deleteImage: false,
-      imageDescription: user.imageDescription || "",
-      firstnamephonetic: user.firstnamephonetic || "",
-      lastnamephonetic: user.lastnamephonetic || "",
-      middlename: user.middlename || "",
-      alternatename: user.alternatename || "",
-      interests: user.interests || "",
-      idnumber: user.idnumber || "",
-      institution: user.institution || "",
-      department: user.department || "",
-      phone1: user.phone1 || "",
-      phone2: user.phone2 || "",
-      address: user.address || "",
-      profession: user.profession || "",
-      professional_experience: user.professional_experience || "",
-      about_me: user.about_me || "",
-    } : {
-      username: "",
-      auth: "manual",
-      suspended: false,
-      createpassword: false,
-      forcepasswordchange: false,
-      password: "",
-      firstname: "",
-      lastname: "",
-      email: "",
-      maildisplay: 2,
-      city: "",
-      country: "",
-      timezone: "99",
-      lang: "es",
-      description: "",
-      deleteImage: false,
-      imageDescription: "",
-      firstnamephonetic: "",
-      lastnamephonetic: "",
-      middlename: "",
-      alternatename: "",
-      interests: "",
-      idnumber: "",
-      institution: "",
-      department: "",
-      phone1: "",
-      phone2: "",
-      address: "",
-      profession: "",
-      professional_experience: "",
-      about_me: "",
-    }
-  );
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [interestsInput, setInterestsInput] = useState("");
@@ -127,6 +95,9 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
       payload.createpassword = formData.createpassword ? 1 : 0;
       payload.forcepasswordchange = formData.forcepasswordchange ? 1 : 0;
       if (formData.createpassword) {
+        delete payload.password;
+      } else if (isEdit && !formData.password?.trim()) {
+        // No enviar contraseña vacía en edición para evitar errores de backend
         delete payload.password;
       }
 
@@ -309,64 +280,62 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
             </div>
           </div>
 
-          {/* Nueva contraseña */}
-          {!isEdit && (
-            <div className="mform-row">
-              <label className="mform-label">
-                <span>Nueva contraseña</span>
-              </label>
-              <div className="mform-field password-field">
-                <div className="password-input-row">
+          {/* Nueva contraseña (también visible en edición; opcional en edición) */}
+          <div className="mform-row">
+            <label className="mform-label">
+              <span>Nueva contraseña</span>
+            </label>
+            <div className="mform-field password-field">
+              <div className="password-input-row">
+                <div className="field-with-icons">
+                  <span className="field-icons">
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Defina o revele la contraseña del usuario." role="img" aria-label="Ayuda sobre la contraseña" size={16} />
+                  </span>
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    className={`mform-input ${requiredInvalid.password ? "invalid" : ""}`}
+                    placeholder="Haz click para insertar texto"
+                    disabled={!!formData.createpassword}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="icon-btn eye"
+                  onClick={() => setShowPassword((v) => !v)}
+                  disabled={!!formData.createpassword}
+                  aria-label={showPassword ? "Ocultar contraseña" : "Revelar contraseña"}
+                  title={showPassword ? "Ocultar" : "Revelar"}
+                >
+                  <i className="icon fa fa-eye fa-fw" title={showPassword ? "Ocultar" : "Revelar"} aria-label={showPassword ? "Ocultar" : "Revelar"}></i>
+                </button>
+              </div>
+              <div className="mform-check">
+                <label className="checkbox" onClick={(e) => {
+                  if (e.target !== e.currentTarget.querySelector('input[type="checkbox"]')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }
+                }}>
                   <div className="field-with-icons">
-                    <span className="field-icons">
-                      <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Defina o revele la contraseña del usuario." role="img" aria-label="Ayuda sobre la contraseña" size={16} />
-                    </span>
+                    <span className="field-icons" aria-hidden="true"></span>
                     <input
-                      type={showPassword ? "text" : "password"}
-                      name="password"
-                      value={formData.password}
+                      type="checkbox"
+                      name="forcepasswordchange"
+                      checked={!!formData.forcepasswordchange}
                       onChange={handleChange}
-                      className={`mform-input ${requiredInvalid.password ? "invalid" : ""}`}
-                      placeholder="Haz click para insertar texto"
                       disabled={!!formData.createpassword}
                     />
+                    <span>Forzar cambio de contraseña</span>
+                    <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Obligar al usuario a cambiar su contraseña en el próximo inicio de sesión." role="img" aria-label="Ayuda sobre forzar cambio de contraseña" size={16} style={{marginLeft: 6}} />
                   </div>
-                  <button
-                    type="button"
-                    className="icon-btn eye"
-                    onClick={() => setShowPassword((v) => !v)}
-                    disabled={!!formData.createpassword}
-                    aria-label={showPassword ? "Ocultar contraseña" : "Revelar contraseña"}
-                    title={showPassword ? "Ocultar" : "Revelar"}
-                  >
-                    <i className="icon fa fa-eye fa-fw" title={showPassword ? "Ocultar" : "Revelar"} aria-label={showPassword ? "Ocultar" : "Revelar"}></i>
-                  </button>
-                </div>
-                <div className="mform-check">
-                  <label className="checkbox" onClick={(e) => {
-                    if (e.target !== e.currentTarget.querySelector('input[type="checkbox"]')) {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }
-                  }}>
-                    <div className="field-with-icons">
-                      <span className="field-icons" aria-hidden="true"></span>
-                      <input
-                        type="checkbox"
-                        name="forcepasswordchange"
-                        checked={!!formData.forcepasswordchange}
-                        onChange={handleChange}
-                        disabled={!!formData.createpassword}
-                      />
-                      <span>Forzar cambio de contraseña</span>
-                      <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Obligar al usuario a cambiar su contraseña en el próximo inicio de sesión." role="img" aria-label="Ayuda sobre forzar cambio de contraseña" size={16} style={{marginLeft: 6}} />
-                    </div>
-                    
-                  </label>
-                </div>
+                  
+                </label>
               </div>
             </div>
-          )}
+          </div>
 
           {/* Nombre */}
           <div className="mform-row">

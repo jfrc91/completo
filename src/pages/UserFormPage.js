@@ -8,7 +8,7 @@ export default function UserFormPage() {
     <div>
       <UserForm
         onCancel={() => navigate("/")}
-        onSuccess={() => navigate("/")}
+        onSuccess={() => navigate("/usuarios?updated=1", { state: { userUpdated: true } })}
       />
     </div>
   );

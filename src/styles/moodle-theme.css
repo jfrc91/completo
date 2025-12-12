@@ -1695,6 +1695,40 @@ html,body,#root {
   cursor: pointer;
 }
 
+/* Alert styles for success message in UsersTableView */
+.alert {
+  position: relative;
+  padding: 0.75rem 1.25rem;
+  margin-bottom: 1rem;
+  border: 0 solid transparent;
+  border-radius: 0.25rem;
+  display: flex;
+  align-items: center;
+  min-height: 46.5px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.alert-dismissible {
+  padding-right: 3.90625rem;
+}
+.alert-success {
+  color: #1c3f1a;
+  background-color: #d7e4d6;
+  border-color: #c6dac6;
+}
+.alert-block {
+  display: block;
+}
+.fade {
+  transition: opacity 0.15s linear;
+}
+.fade.in {
+  opacity: 1;
+}
+.fade:not(.show) {
+  opacity: 0;
+}
+
 /* Page-scoped fine tuning: ensure icons in the CategoryCreatePage sit immediately
    to the right of the label text (≈2px) and are vertically aligned with the input.
    Scope to .users-category-page so other forms across the app aren't affected. */
