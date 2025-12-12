@@ -1410,7 +1410,7 @@ html,body,#root {
 .mform-topbar .link-btn { background: none; border: none; color: var(--moodle-green); cursor: pointer; font-size: 14px; }
 .mform-body { padding: 16px 18px; }
 .mform-row { display: flex; align-items: center; gap: var(--mform-row-gap); padding: 8px 0; }
-.mform-label { width: var(--mform-label-width); min-width: var(--mform-label-width); color: #222; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; align-self: flex-start; padding-top: 6px; }
+.mform-label { width: var(--mform-label-width); min-width: var(--mform-label-width); color: #1d2125; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; align-self: flex-start; padding-top: 6px; }
 .mform-field { flex: 1; position: relative; }
 .mform-input, .mform-select {
   width: 420px;
@@ -1463,6 +1463,15 @@ html,body,#root {
 .password-input-row { display: flex; align-items: flex-start; gap: 8px; }
 .mform-check { margin-top: 12px !important; }
 .mform-field .mform-check { margin-top: 12px !important; }
+
+/* User Form: set default text color for section content */
+.user-form .section-content,
+.user-form .mform-field,
+.user-form .mform-hint,
+.user-form .mform-check span,
+.user-form .section-title {
+  color: #1d2125;
+}
 .checkbox { display: inline-flex; align-items: center; gap: 8px; color: #333; font-size: 14px; width: 100%; }
 /* Checkbox active/ focus styles */
 .mform-field input[type="checkbox"] { accent-color: #d32f2f; }
@@ -1618,6 +1627,73 @@ html,body,#root {
 .btn-primary { background: var(--moodle-green); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
 .btn-primary:hover { background: #2f8a00; }
 .btn-secondary { background: #6c757d; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+
+/* User Form: primary action button sizing/styling (Crear usuario / Actualizar usuario) */
+.user-form .mform-actions .btn-primary {
+  width: 116.767px;
+  height: 37.6833px;
+  display: inline-block;
+  font-weight: 400;
+  color: #fff;
+  text-align: center;
+  vertical-align: middle;
+  user-select: none;
+  background-color: #39a900;
+  border: 1px solid #39a900;
+  padding: 0.5rem 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  border-radius: 12px;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  cursor: pointer;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+.user-form .mform-actions .btn-primary.update-mode {
+  width: 240.417px;
+}
+.user-form .mform-actions .btn-primary:hover {
+  color: #fff;
+  background-color: #2c8300;
+  border-color: #287600;
+  text-decoration: none;
+}
+.user-form .mform-actions .btn-primary:not(:disabled):not(.disabled) {
+  cursor: pointer;
+}
+
+/* User Form: secondary action button (Cancelar) matching CourseCreatePage */
+.user-form .mform-actions .btn-secondary {
+  width: 89.75px;
+  height: 37.6833px;
+  display: inline-block;
+  font-weight: 400;
+  color: #1d2125;
+  text-align: center;
+  vertical-align: middle;
+  user-select: none;
+  background-color: #ced4da;
+  border: 1px solid #ced4da;
+  padding: 0.5rem 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  border-radius: 12px;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  cursor: pointer;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  white-space: nowrap;
+}
+.user-form .mform-actions .btn-secondary:hover {
+  color: #1d2125;
+  background-color: #b8c1ca;
+  border-color: #b1bbc4;
+  text-decoration: none;
+}
+.user-form .mform-actions .btn-secondary:not(:disabled):not(.disabled) {
+  cursor: pointer;
+}
 
 /* Page-scoped fine tuning: ensure icons in the CategoryCreatePage sit immediately
    to the right of the label text (≈2px) and are vertically aligned with the input.
@@ -1815,6 +1891,80 @@ html,body,#root {
 }
 
 .user-form .mform-field input[name="imageDescription"].mform-input:focus {
+  outline: none !important;
+  border: 3px solid var(--moodle-green) !important;
+  box-shadow: none !important;
+}
+
+/* User Form: Nombres adicionales inputs (same styling as imageDescription) */
+.user-form .mform-field input[name="firstnamephonetic"].mform-input,
+.user-form .mform-field input[name="lastnamephonetic"].mform-input,
+.user-form .mform-field input[name="middlename"].mform-input,
+.user-form .mform-field input[name="alternatename"].mform-input {
+  width: 308px !important;
+  height: 36.5px !important;
+  border: 1px solid #8f8f8f !important;
+}
+
+/* User Form: Lista de intereses input (match alternatename border/contour) */
+.user-form .mform-field input[name="interests"].mform-input {
+  width: 218px !important;
+  height: 36.5px !important;
+  border: 1px solid #8f8f8f !important;
+}
+/* Preserve green focus effect for interests input */
+.user-form .mform-field input[name="interests"].mform-input:focus {
+  background-color: #fff;
+  border: 3px solid var(--moodle-green) !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 4px 8px !important;
+}
+
+/* User Form: Interests tags styling (match Marcas category-pill) */
+.user-form .category-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: #d8d8d8 !important; /* light grey background */
+  border: 3px solid var(--moodle-green) !important; /* green outer contour */
+  height: 34px !important;
+  padding: 0 10px !important;
+  border-radius: 6px !important;
+  color: #000 !important;
+}
+.user-form .category-pill .category-pill-label {
+  line-height: 34px !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  color: #000 !important;
+  pointer-events: none !important;
+  cursor: default !important;
+}
+
+/* User Form: Opcional section inputs (match alternatename border/contour) */
+.user-form .mform-field input[name="idnumber"].mform-input,
+.user-form .mform-field input[name="institution"].mform-input,
+.user-form .mform-field input[name="department"].mform-input,
+.user-form .mform-field input[name="phone1"].mform-input,
+.user-form .mform-field input[name="phone2"].mform-input,
+.user-form .mform-field input[name="address"].mform-input {
+  width: 263px !important;
+  height: 36.5px !important;
+  border: 1px solid #8f8f8f !important;
+}
+
+/* User Form: Profesión input (match alternatename border/contour) */
+.user-form .mform-field input[name="profession"].mform-input {
+  width: 308px !important;
+  height: 36.5px !important;
+  border: 1px solid #8f8f8f !important;
+}
+
+.user-form .mform-field input[name="firstnamephonetic"].mform-input:focus,
+.user-form .mform-field input[name="lastnamephonetic"].mform-input:focus,
+.user-form .mform-field input[name="middlename"].mform-input:focus,
+.user-form .mform-field input[name="alternatename"].mform-input:focus {
   outline: none !important;
   border: 3px solid var(--moodle-green) !important;
   box-shadow: none !important;

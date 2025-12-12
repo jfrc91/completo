@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useRef } from "react";
 import { FaQuestionCircle, FaExclamationCircle, FaEye, FaEyeSlash } from "react-icons/fa";
 import { createUser, updateUser } from "../services/usersService";
 import AttoToolbar from "../components/AttoToolbar/AttoToolbar";
@@ -6,7 +6,7 @@ import "../styles/moodle-theme.css";
 
 export default function UserForm({ user = null, onSuccess, onCancel }) {
   const isEdit = Boolean(user);
-  const [collapsedAll, setCollapsedAll] = useState(false);
+  const [collapsedAll, setCollapsedAll] = useState(true);
   const [sectionsCollapsed, setSectionsCollapsed] = useState({
     general: false,
     imagen: false,
@@ -37,6 +37,20 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
       description: user.description || "",
       deleteImage: false,
       imageDescription: user.imageDescription || "",
+      firstnamephonetic: user.firstnamephonetic || "",
+      lastnamephonetic: user.lastnamephonetic || "",
+      middlename: user.middlename || "",
+      alternatename: user.alternatename || "",
+      interests: user.interests || "",
+      idnumber: user.idnumber || "",
+      institution: user.institution || "",
+      department: user.department || "",
+      phone1: user.phone1 || "",
+      phone2: user.phone2 || "",
+      address: user.address || "",
+      profession: user.profession || "",
+      professional_experience: user.professional_experience || "",
+      about_me: user.about_me || "",
     } : {
       username: "",
       auth: "manual",
@@ -55,10 +69,27 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
       description: "",
       deleteImage: false,
       imageDescription: "",
+      firstnamephonetic: "",
+      lastnamephonetic: "",
+      middlename: "",
+      alternatename: "",
+      interests: "",
+      idnumber: "",
+      institution: "",
+      department: "",
+      phone1: "",
+      phone2: "",
+      address: "",
+      profession: "",
+      professional_experience: "",
+      about_me: "",
     }
   );
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [interestsInput, setInterestsInput] = useState("");
+  const [interestsTags, setInterestsTags] = useState([]);
+  const interestsInputRef = useRef(null);
 
   const requiredInvalid = useMemo(() => {
     const errs = {};
@@ -136,8 +167,8 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
   return (
     <div className="moodle-userform user-form">
       {isEdit && (
-        <div className="mform-user-title">
-          <h2>{formData.firstname} {formData.lastname}</h2>
+        <div className="mform-user-title" style={{ paddingLeft: 0, paddingRight: 0}}>
+          <h2 style={{ fontSize: 30}}>{formData.firstname} {formData.lastname}</h2>
         </div>
       )}
       <div className="mform-topbar" style={{paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
@@ -1373,10 +1404,75 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
         </div>
         {!sectionsCollapsed.nombres && (
           <div className="section-content">
+          {/* Nombre - fonético */}
           <div className="mform-row">
-            <div className="mform-label" />
+            <label className="mform-label"><span>Nombre - fonético</span></label>
             <div className="mform-field">
-              <div className="mform-hint">No hay campos en esta sección.</div>
+              <div className="field-with-icons">
+                <span className="field-icons" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  name="firstnamephonetic"
+                  value={formData.firstnamephonetic}
+                  onChange={handleChange}
+                  className="mform-input"
+                  style={{ width: '308px', height: '36.5px' }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Apellido(s) - fonético */}
+          <div className="mform-row">
+            <label className="mform-label"><span>Apellido(s) - fonético</span></label>
+            <div className="mform-field">
+              <div className="field-with-icons">
+                <span className="field-icons" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  name="lastnamephonetic"
+                  value={formData.lastnamephonetic}
+                  onChange={handleChange}
+                  className="mform-input"
+                  style={{ width: '308px', height: '36.5px' }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Nombre intermedio */}
+          <div className="mform-row">
+            <label className="mform-label"><span>Nombre intermedio</span></label>
+            <div className="mform-field">
+              <div className="field-with-icons">
+                <span className="field-icons" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  name="middlename"
+                  value={formData.middlename}
+                  onChange={handleChange}
+                  className="mform-input"
+                  style={{ width: '308px', height: '36.5px' }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Nombre alternativo */}
+          <div className="mform-row">
+            <label className="mform-label"><span>Nombre alternativo</span></label>
+            <div className="mform-field">
+              <div className="field-with-icons">
+                <span className="field-icons" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  name="alternatename"
+                  value={formData.alternatename}
+                  onChange={handleChange}
+                  className="mform-input"
+                  style={{ width: '308px', height: '36.5px' }}
+                />
+              </div>
             </div>
           </div>
           </div>
@@ -1402,10 +1498,58 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
         </div>
         {!sectionsCollapsed.intereses && (
           <div className="section-content">
+          {/* Lista de intereses */}
           <div className="mform-row">
-            <div className="mform-label" />
+            <label className="mform-label">
+              <span>Lista de intereses</span>
+            </label>
             <div className="mform-field">
-              <div className="mform-hint">No hay campos en esta sección.</div>
+              <div className="field-with-icons" style={{ alignItems: 'flex-start' }}>
+                <span className="field-icons">
+                  <FaQuestionCircle className="icon fa fa-question-circle text-info fa-fw" title="Ingrese las etiquetas de intereses separadas por comas." role="img" aria-label="Ayuda sobre lista de intereses" size={16} />
+                </span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {interestsTags.length === 0 ? (
+                    <span style={{ fontSize: '15px', color: '#1d2125' }}>No hay selección</span>
+                  ) : (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      {interestsTags.map((tag, index) => (
+                        <div key={index} className="category-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                          <button
+                            type="button"
+                            aria-label={`Eliminar etiqueta ${tag}`}
+                            onClick={() => setInterestsTags(interestsTags.filter((_, i) => i !== index))}
+                            style={{ background: 'transparent', border: 'none', color: '#000', fontWeight: 400, cursor: 'pointer', padding: 0, margin: 0 }}
+                          >
+                            ×
+                          </button>
+                          <span className="category-pill-label">{tag}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <input
+                    ref={interestsInputRef}
+                    type="text"
+                    name="interests"
+                    value={interestsInput}
+                    onChange={(e) => setInterestsInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const v = interestsInput.trim();
+                        if (v) {
+                          setInterestsTags([...interestsTags, v]);
+                          setInterestsInput('');
+                        }
+                      }
+                    }}
+                    placeholder="Introduzca etiquetas..."
+                    className="mform-input"
+                    style={{ width: '218px', height: '36.5px' }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
           </div>
@@ -1431,10 +1575,111 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
         </div>
         {!sectionsCollapsed.opcional && (
           <div className="section-content">
+          {/* Número de ID */}
           <div className="mform-row">
-            <div className="mform-label" />
+            <label className="mform-label"><span>Número de ID</span></label>
             <div className="mform-field">
-              <div className="mform-hint">No hay campos en esta sección.</div>
+              <div className="field-with-icons">
+                <span className="field-icons" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  name="idnumber"
+                  value={formData.idnumber}
+                  onChange={handleChange}
+                  className="mform-input"
+                  style={{ width: '308px', height: '36.5px' }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Institución */}
+          <div className="mform-row">
+            <label className="mform-label"><span>Institución</span></label>
+            <div className="mform-field">
+              <div className="field-with-icons">
+                <span className="field-icons" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  name="institution"
+                  value={formData.institution}
+                  onChange={handleChange}
+                  className="mform-input"
+                  style={{ width: '308px', height: '36.5px' }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Departamento */}
+          <div className="mform-row">
+            <label className="mform-label"><span>Departamento</span></label>
+            <div className="mform-field">
+              <div className="field-with-icons">
+                <span className="field-icons" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  name="department"
+                  value={formData.department}
+                  onChange={handleChange}
+                  className="mform-input"
+                  style={{ width: '308px', height: '36.5px' }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Teléfono */}
+          <div className="mform-row">
+            <label className="mform-label"><span>Teléfono</span></label>
+            <div className="mform-field">
+              <div className="field-with-icons">
+                <span className="field-icons" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  name="phone1"
+                  value={formData.phone1}
+                  onChange={handleChange}
+                  className="mform-input"
+                  style={{ width: '308px', height: '36.5px' }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Teléfono móvil */}
+          <div className="mform-row">
+            <label className="mform-label"><span>Teléfono móvil</span></label>
+            <div className="mform-field">
+              <div className="field-with-icons">
+                <span className="field-icons" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  name="phone2"
+                  value={formData.phone2}
+                  onChange={handleChange}
+                  className="mform-input"
+                  style={{ width: '308px', height: '36.5px' }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Dirección */}
+          <div className="mform-row">
+            <label className="mform-label"><span>Dirección</span></label>
+            <div className="mform-field">
+              <div className="field-with-icons">
+                <span className="field-icons" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  name="address"
+                  value={formData.address}
+                  onChange={handleChange}
+                  className="mform-input"
+                  style={{ width: '308px', height: '36.5px' }}
+                />
+              </div>
             </div>
           </div>
           </div>
@@ -1460,10 +1705,40 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
         </div>
         {!sectionsCollapsed.profesional && (
           <div className="section-content">
+          {/* Profesión */}
           <div className="mform-row">
-            <div className="mform-label" />
+            <label className="mform-label"><span>Profesión</span></label>
             <div className="mform-field">
-              <div className="mform-hint">No hay campos en esta sección.</div>
+              <div className="field-with-icons">
+                <span className="field-icons" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  name="profession"
+                  value={formData.profession}
+                  onChange={handleChange}
+                  className="mform-input"
+                  style={{ width: '308px', height: '36.5px' }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Experiencia Profesional */}
+          <div className="mform-row">
+            <label className="mform-label">
+              <span>Experiencia Profesional</span>
+            </label>
+            <div className="mform-field">
+              <div className="field-with-icons atto-field-icons">
+                <span className="field-icons"></span>
+                <div style={{ width: '100%' }}>
+                  <AttoToolbar 
+                    value={formData.professional_experience} 
+                    onChange={(html) => setFormData((prev) => ({ ...prev, professional_experience: html }))} 
+                    placeholder="Escribe la experiencia profesional del usuario..." 
+                  />
+                </div>
+              </div>
             </div>
           </div>
           </div>
@@ -1489,10 +1764,22 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
         </div>
         {!sectionsCollapsed.otros && (
           <div className="section-content">
+          {/* Acerca de mi */}
           <div className="mform-row">
-            <div className="mform-label" />
+            <label className="mform-label">
+              <span>Acerca de mi</span>
+            </label>
             <div className="mform-field">
-              <div className="mform-hint">No hay campos en esta sección.</div>
+              <div className="field-with-icons atto-field-icons">
+                <span className="field-icons"></span>
+                <div style={{ width: '100%' }}>
+                  <AttoToolbar 
+                    value={formData.about_me} 
+                    onChange={(html) => setFormData((prev) => ({ ...prev, about_me: html }))} 
+                    placeholder="Escribe información sobre ti..." 
+                  />
+                </div>
+              </div>
             </div>
           </div>
           </div>
@@ -1504,14 +1791,23 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
             <div className="mform-alert success">{success}</div>
           )}
           {/* Actions - Always visible */}
-          <div className="mform-row">
+          <div style={{ borderTop: '1px solid #e6e6e6', margin: '12px 0px 0px 0px' }} />
+          <div className="mform-row" style={{ paddingTop: 0 }}>
             <div className="mform-label" />
             <div className="mform-field">
               <div className="mform-actions">
-                <button type="submit" className="btn-primary">{isEdit ? "Actualizar usuario" : "Crear usuario"}</button>
+                <button
+                  type="submit"
+                  className={`btn-primary ${isEdit ? 'update-mode' : ''}`}
+                >
+                  {isEdit ? "Actualizar información personal" : "Crear usuario"}
+                </button>
                 <button type="button" className="btn-secondary" onClick={onCancel}>Cancelar</button>
               </div>
             </div>
+          </div>
+          <div className="fdescription required" style={{ marginTop: 12, fontSize: '15px' }}>
+            <FaExclamationCircle className="icon fa fa-exclamation-circle text-danger fa-fw" title="Obligatorio" role="img" aria-label="Obligatorio" size={16} /> Requerido
           </div>
         </form>
     </div>
