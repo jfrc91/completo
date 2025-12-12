@@ -173,7 +173,7 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
       )}
       <div className="mform-topbar" style={{paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
         <div className="mform-topbar-right">
-          <button type="button" className="link-btn" onClick={toggleAll}>
+          <button style={{ paddingRight: 0 }} type="button" className="link-btn" onClick={toggleAll}>
             {collapsedAll ? "Expandir todo" : "Colapsar todo"}
           </button>
         </div>
@@ -1795,7 +1795,7 @@ export default function UserForm({ user = null, onSuccess, onCancel }) {
           <div className="mform-row" style={{ paddingTop: 0 }}>
             <div className="mform-label" />
             <div className="mform-field">
-              <div className="mform-actions">
+              <div className="mform-actions" style={{ paddingLeft: 67 }}>
                 <button
                   type="submit"
                   className={`btn-primary ${isEdit ? 'update-mode' : ''}`}

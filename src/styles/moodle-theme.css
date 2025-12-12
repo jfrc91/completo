@@ -23,7 +23,7 @@
   --table-from-second-left-padding: 44px; /* total left padding from column 2 onwards */
   /* Form layout variables: label width and gap between label and field */
   --mform-label-width: 240px;
-  --mform-row-gap: 64px;
+  --mform-row-gap: 57px;
 }
 
 /* Ensure consistent visual width: reserve scrollbar gutter and hide native scrollbar visually
