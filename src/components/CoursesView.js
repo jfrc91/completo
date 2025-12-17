@@ -177,16 +177,17 @@ export default function CoursesView() {
   const [coursesInCategory, setCoursesInCategory] = useState([]);
   const [loadingCategoryCourses, setLoadingCategoryCourses] = useState(false);
   const [moveTargetCategory, setMoveTargetCategory] = useState("");
+  const [moveTargetCourse, setMoveTargetCourse] = useState("");
   // Track selected course ids (for enabling the move filter when at least one is selected)
   const [selectedCourseIds, setSelectedCourseIds] = useState(new Set());
   // Track selected category ids in the left panel (for enabling ordering/move controls)
   const [selectedCategoryIds, setSelectedCategoryIds] = useState(new Set());
   // Ordering filters state inside the categories panel
-  const [orderingFilter1, setOrderingFilter1] = useState("");
-  const [orderingFilter2, setOrderingFilter2] = useState("");
-  const [orderingFilter3, setOrderingFilter3] = useState("");
+  const [orderingFilter1, setOrderingFilter1] = useState("selectedcategories");
+  const [orderingFilter2, setOrderingFilter2] = useState("name");
+  const [orderingFilter3, setOrderingFilter3] = useState("fullname");
   // Derived flag: when true, ordering secondary filters and Ordenar button should be disabled
-  const orderingDisabled = (orderingFilter1 === "" && selectedCategoryIds.size === 0);
+  const orderingDisabled = (orderingFilter1 === "selectedcategories" && selectedCategoryIds.size === 0);
   // Track which floating menu is open in the create-controls area: 'order' | 'perpage' | null
   const [openMenu, setOpenMenu] = useState(null);
   const createControlsRef = useRef(null);
@@ -342,7 +343,7 @@ export default function CoursesView() {
   const handleMoveSelectedCourses = () => {
     // Placeholder: implement actual move logic later. For now log the chosen category and selected ids.
     const ids = Array.from(selectedCourseIds);
-    console.log('Mover cursos seleccionados a', moveTargetCategory, 'ids:', ids);
+    console.log('Mover cursos seleccionados a', moveTargetCourse, 'ids:', ids);
     // TODO: collect selected course ids and call backend endpoint to move them.
   };
 
@@ -730,18 +731,21 @@ export default function CoursesView() {
                     <div className="move-top">
                       <div className="move-first">Mover los cursos seleccionados a...</div>
                       <div className="move-controls">
-                        <select
-                          className="move-select"
-                          value={moveTargetCategory}
-                          onChange={(e) => setMoveTargetCategory(String(e.target.value))}
-                          disabled={selectedCourseIds.size === 0}
-                          title={selectedCourseIds.size === 0 ? 'Selecciona al menos un curso para activar este filtro' : 'Selecciona la categoría de destino'}
-                        >
-                          <option value="">Elegir...</option>
-                          {(categories || []).map((c) => (
-                            <option key={c.id} value={String(c.id)}>{c.name || c.fullname || c.text}</option>
-                          ))}
-                        </select>
+                        <div className="select-wrap form-inline bulk-caret">
+                          <select
+                            className="move-select moodle-select ordering-select custom-select mform-select"
+                            value={moveTargetCategory}
+                            onChange={(e) => setMoveTargetCategory(String(e.target.value))}
+                            disabled={selectedCourseIds.size === 0}
+                            title={selectedCourseIds.size === 0 ? 'Selecciona al menos un curso para activar este filtro' : 'Selecciona la categoría de destino'}
+                            style={{ width: '306.417px' }}
+                          >
+                            <option value="">Elegir...</option>
+                            {(categories || []).map((c) => (
+                              <option key={c.id} value={String(c.id)}>{c.name || c.fullname || c.text}</option>
+                            ))}
+                          </select>
+                        </div>
                         <button type="button" className="move-btn" onClick={handleMoveSelectedCourses}>Mover</button>
                       </div>
                     </div>
@@ -762,7 +766,7 @@ export default function CoursesView() {
                     <div className={`left-panel ${onlyCategories ? 'full-width' : ''}`}>
                       <div className="panel">
                         <div className="panel-title">Categorías</div>
-                        <div className="panel-body categories-panel">
+                        <div className="panel-body categories-panel" style={{ paddingLeft: 25, paddingRight: 20, paddingBottom: 20 }}>
                           <div style={{ textAlign: 'center' }}>
                             <button
                               type="button"
@@ -772,114 +776,161 @@ export default function CoursesView() {
                               Crear nueva categoría
                             </button>
                           </div>
-                          <div className="categories-list">
+                          <div className="categories-list" style={{ padding: 0 }}>
                             {filteredCategories.length === 0 ? (
                               <div className="courses-empty">No hay categorías en esta vista</div>
                             ) : (
-                              filteredCategories.map((cat) => (
-                                <div
-                                  className={`courses-row category-row ${String(cat.id) === String(selectedCategory) ? 'selected' : ''}`}
-                                  key={cat.id}
-                                  onClick={() => { if (topFilter === 'categories') setTopFilter(''); setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
-                                  role="button"
-                                  tabIndex={0}
-                                >
-                                  <div className="row-left">
-                                    <input
-                                      type="checkbox"
-                                      checked={selectedCategoryIds.has(String(cat.id))}
-                                      onChange={(e) => { e.stopPropagation(); toggleCategorySelected(cat.id); }}
-                                      onClick={(e) => e.stopPropagation()}
-                                    />
-                                    <a
-                                      className="course-link"
-                                      href="#"
-                                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (topFilter === 'categories') setTopFilter(''); setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
-                                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (topFilter === 'categories') setTopFilter(''); setSelectedCategory(String(cat.id)); setExpandedCourse(null); } }}
-                                      role="button"
-                                      tabIndex={0}
-                                    >
-                                      {cat.name || cat.fullname || cat.text}
-                                    </a>
-                                  </div>
-                                  <div className="row-right">
-                                    {/* Category visibility toggle: show/hide category to other users */}
-                                    <button
-                                      className="icon-btn"
-                                      title={cat.visible === false ? 'Mostrar categoría' : 'Ocultar categoría'}
-                                      aria-pressed={cat.visible === false ? 'false' : 'true'}
-                                      onClick={(e) => { e.stopPropagation(); toggleCategoryVisibility(cat.id); }}
-                                    >
-                                      <FaEye />
-                                    </button>
-                                    <button className="icon-btn icon-arrow" title="Subir" onClick={(e) => { e.stopPropagation(); handleMoveCategoryUp(cat.id); }}><FaArrowUp /></button>
-                                    <button className="icon-btn icon-arrow" title="Bajar" onClick={(e) => { e.stopPropagation(); handleMoveCategoryDown(cat.id); }}><FaArrowDown /></button>
-                                    <button className="icon-btn" title="Editar" onClick={(e) => { e.stopPropagation(); /* open edit UI if implemented */ }}><FaCog /></button>
-                                    {/* Show course count aligned to the right; accessible and indicates 'Cursos' on hover */}
-                                    <div
-                                      className="category-count"
-                                      title={`Cursos: ${getCategoryCount(cat)}`}
-                                      tabIndex={0}
-                                      role="button"
-                                      aria-label={`Cursos: ${getCategoryCount(cat)}`}
-                                      onClick={(e) => { e.stopPropagation(); /* no-op click - keeps accessibility affordance */ }}
-                                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); } }}
-                                    >
-                                      {getCategoryCount(cat)}
+                              filteredCategories.map((cat, idx) => {
+                                const isFirst = idx === 0;
+                                const isLast = idx === filteredCategories.length - 1;
+                                return (
+                                  <div
+                                    className={`courses-row category-row ${String(cat.id) === String(selectedCategory) ? 'selected' : ''}`}
+                                    key={cat.id}
+                                    onClick={() => { if (topFilter === 'categories') setTopFilter(''); setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
+                                    role="button"
+                                    tabIndex={0}
+                                  >
+                                    <div className="row-left">
+                                      <input
+                                        type="checkbox"
+                                        checked={selectedCategoryIds.has(String(cat.id))}
+                                        onChange={(e) => { e.stopPropagation(); toggleCategorySelected(cat.id); }}
+                                        onClick={(e) => e.stopPropagation()}
+                                      />
+                                      <a
+                                        className="course-link"
+                                        href="#"
+                                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (topFilter === 'categories') setTopFilter(''); setSelectedCategory(String(cat.id)); setExpandedCourse(null); }}
+                                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (topFilter === 'categories') setTopFilter(''); setSelectedCategory(String(cat.id)); setExpandedCourse(null); } }}
+                                        role="button"
+                                        tabIndex={0}
+                                      >
+                                        {cat.name || cat.fullname || cat.text}
+                                      </a>
+                                    </div>
+                                    <div className="row-right">
+                                      {/* Ojo */}
+                                      <button
+                                        className="icon-btn"
+                                        title={cat.visible === false ? 'Mostrar categoría' : 'Ocultar categoría'}
+                                        aria-pressed={cat.visible === false ? 'false' : 'true'}
+                                        onClick={(e) => { e.stopPropagation(); toggleCategoryVisibility(cat.id); }}
+                                      >
+                                        <FaEye />
+                                      </button>
+                                      {/* Subir (solo si no es la primera fila) */}
+                                      {!isFirst && (
+                                        <button
+                                          className="icon-btn icon-arrow"
+                                          title="Subir"
+                                          onClick={(e) => { e.stopPropagation(); handleMoveCategoryUp(cat.id); }}
+                                        >
+                                          <FaArrowUp />
+                                        </button>
+                                      )}
+                                      {/* Bajar (solo si no es la última fila) */}
+                                      {!isLast && (
+                                        <button
+                                          className="icon-btn icon-arrow"
+                                          title="Bajar"
+                                          onClick={(e) => { e.stopPropagation(); handleMoveCategoryDown(cat.id); }}
+                                        >
+                                          <FaArrowDown />
+                                        </button>
+                                      )}
+                                      {/* Engranaje */}
+                                      <button className="icon-btn" title="Editar" onClick={(e) => { e.stopPropagation(); /* open edit UI if implemented */ }}><FaCog /></button>
+                                      {/* Contador */}
+                                      <div
+                                        className="category-count"
+                                        title={`Cursos: ${getCategoryCount(cat)}`}
+                                        tabIndex={0}
+                                        role="button"
+                                        aria-label={`Cursos: ${getCategoryCount(cat)}`}
+                                        onClick={(e) => { e.stopPropagation(); /* no-op click - keeps accessibility affordance */ }}
+                                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); } }}
+                                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', color: '#6a737b', fontWeight: 600, fontSize: 16 }}
+                                      >
+                                        {getCategoryCount(cat)}
+                                        <i className="icon fa fa-graduation-cap fa-fw category-cap-icon" title="Cursos" role="img" aria-label="Cursos"></i>
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                              ))
+                                );
+                              })
                             )}
                           </div>
 
                           {/* Bloque exactamente al final del contenedor blanco: título a la izquierda, filtros centrados y botón debajo */}
-                          <div className="categories-ordering" aria-label="Ordenando" style={{ marginTop: 12, paddingLeft: 8 }}>
-                            <div className="ordering-title">Ordenando</div>
-                            <div className="ordering-controls">
-                              <select
-                                className="moodle-select ordering-select"
-                                aria-label="Filtro 1"
-                                value={orderingFilter1}
-                                onChange={(e) => setOrderingFilter1(String(e.target.value))}
-                              >
-                                <option value="">Categorías seleccionadas</option>
-                                {(categories || []).map((c) => (
-                                  <option key={`o1-${c.id}`} value={String(c.id)}>{c.name || c.fullname || c.text}</option>
-                                ))}
-                              </select>
+                          <div className="categories-ordering" aria-label="Ordenando" style={{ marginTop: 12, paddingBottom: 0 }}>
+                            <div className="ordering-title" style={{ paddingTop: 0 }}>Ordenando</div>
+                            <div className="ordering-controls" style={{ paddingLeft: 10 }}>
+                              <div className="select-wrap form-inline bulk-caret">
+                                <select
+                                  className="moodle-select ordering-select custom-select mform-select"
+                                  id="menuselectsortby"
+                                  name="selectsortby"
+                                  aria-label="¿Qué categorías desearía ordenar?"
+                                  value={orderingFilter1}
+                                  onChange={(e) => setOrderingFilter1(String(e.target.value))}
+                                >
+                                  <option value="thiscategory">Esta categoría</option>
+                                  <option value="selectedcategories">Categorías seleccionadas</option>
+                                  <option value="allcategories">Todas las categorías</option>
+                                </select>
+                              </div>
 
-                              <select
-                                className="moodle-select ordering-select"
-                                aria-label="Filtro 2"
-                                value={orderingFilter2}
-                                onChange={(e) => setOrderingFilter2(String(e.target.value))}
-                                disabled={orderingDisabled}
-                                title={orderingDisabled ? 'Selecciona al menos una categoría o cambia el primer filtro' : ''}
-                                style={orderingDisabled ? { opacity: 0.65, pointerEvents: 'none', background: '#efefef', color: '#8a8a8a' } : {}}
-                              >
-                                <option value="">Ordenar por Nombre de la categoría ascendente</option>
-                                <option value="name_desc">Ordenar por Nombre de la categoría descendente</option>
-                              </select>
+                              <div className="select-wrap form-inline bulk-caret">
+                                <select
+                                  className="moodle-select ordering-select custom-select mform-select"
+                                  id="menuresortcategoriesby"
+                                  name="resortcategoriesby"
+                                  aria-label="Seleccione cómo le gustaría ordenar las categorías"
+                                  value={orderingFilter2}
+                                  onChange={(e) => setOrderingFilter2(String(e.target.value))}
+                                  disabled={orderingDisabled}
+                                  title={orderingDisabled ? 'Selecciona al menos una categoría o cambia el primer filtro' : ''}
+                                  style={orderingDisabled ? { opacity: 0.65, pointerEvents: 'none', background: '#efefef', color: '#8a8a8a' } : {}}
+                                >
+                                  <option value="name">Ordenar por Nombre de la categoría ascendente</option>
+                                  <option value="namedesc">Ordenar por Nombre de la categoría descendente</option>
+                                  <option value="idnumber">Ordenar por Número ID de la categoría ascendente</option>
+                                  <option value="idnumberdesc">Ordenar por Número ID de la categoría descendente</option>
+                                  <option value="none">No ordenar categorías</option>
+                                </select>
+                              </div>
 
-                              <select
-                                className="moodle-select ordering-select"
-                                aria-label="Filtro 3"
-                                value={orderingFilter3}
-                                onChange={(e) => setOrderingFilter3(String(e.target.value))}
-                                disabled={orderingDisabled}
-                                title={orderingDisabled ? 'Selecciona al menos una categoría o cambia el primer filtro' : ''}
-                                style={orderingDisabled ? { opacity: 0.65, pointerEvents: 'none', background: '#efefef', color: '#8a8a8a' } : {}}
-                              >
-                                <option value="">Ordenar por Nombre completo del curso ascendente</option>
-                                <option value="course_desc">Ordenar por Nombre completo del curso descendente</option>
-                              </select>
+                              <div className="select-wrap form-inline bulk-caret">
+                                <select
+                                  className="moodle-select ordering-select custom-select mform-select"
+                                  id="menuresortcoursesby"
+                                  name="resortcoursesby"
+                                  aria-label="Seleccione cómo le gustaría ordenar los cursos"
+                                  value={orderingFilter3}
+                                  onChange={(e) => setOrderingFilter3(String(e.target.value))}
+                                  disabled={orderingDisabled}
+                                  title={orderingDisabled ? 'Selecciona al menos una categoría o cambia el primer filtro' : ''}
+                                  style={orderingDisabled ? { opacity: 0.65, pointerEvents: 'none', background: '#efefef', color: '#8a8a8a' } : {}}
+                                >
+                                  <option value="fullname">Ordenar por Nombre completo del curso ascendente</option>
+                                  <option value="fullnamedesc">Ordenar por Nombre completo del curso descendente</option>
+                                  <option value="shortname">Ordenar por Nombre corto del curso ascendente</option>
+                                  <option value="shortnamedesc">Ordenar por Nombre corto del curso descendente</option>
+                                  <option value="idnumber">Ordenar por Número ID del curso ascendente</option>
+                                  <option value="idnumberdesc">Ordenar por Número ID del curso descendente</option>
+                                  <option value="timecreated">Ordenar por Hora de creación del curso ascendente</option>
+                                  <option value="timecreateddesc">Ordenar por Hora de creación del curso descendente</option>
+                                  <option value="none">No ordenar cursos</option>
+                                </select>
+                              </div>
 
-                              <div style={{ marginTop: 10 }}>
+                              <div>
                                 <button
                                   type="button"
                                   className="create-category-btn ordering-action-btn"
                                   title={'Ordenar'}
+                                  style={{ width: '85.3833px' }}
                                 >
                                   Ordenar
                                 </button>
@@ -890,21 +941,24 @@ export default function CoursesView() {
                           {/* Bloque de mover categorías (mismo estilo que en la vista de cursos) */}
                           <div className="courses-move-area categories-move-area" style={{ marginTop: 12 }}>
                             <div className="move-top">
-                              <div className="move-first">Mover las categorías seleccionadas a</div>
+                              <div className="move-first" style={{ marginRight: 0 }}>Mover las categorías seleccionadas a</div>
                               <div className="move-controls">
-                                <select
-                                  className="move-select"
-                                  value={moveTargetCategory}
-                                  onChange={(e) => setMoveTargetCategory(String(e.target.value))}
-                                  disabled={selectedCategoryIds.size === 0}
-                                  title={selectedCategoryIds.size === 0 ? 'Selecciona al menos una categoría para activar este filtro' : 'Selecciona la categoría de destino'}
-                                >
-                                  <option value="">Elegir...</option>
-                                  {(categories || []).map((c) => (
-                                    <option key={`mv-${c.id}`} value={String(c.id)}>{c.name || c.fullname || c.text}</option>
-                                  ))}
-                                </select>
-                                <button type="button" className="move-btn" onClick={handleMoveSelectedCategories}>Mover</button>
+                                <div className="select-wrap form-inline bulk-caret">
+                                  <select
+                                    className="move-select moodle-select ordering-select custom-select mform-select"
+                                    value={moveTargetCategory}
+                                    onChange={(e) => setMoveTargetCategory(String(e.target.value))}
+                                    disabled={selectedCategoryIds.size === 0}
+                                    title={selectedCategoryIds.size === 0 ? 'Selecciona al menos una categoría para activar este filtro' : 'Selecciona la categoría de destino'}
+                                    style={{ width: '306.417px' }}
+                                  >
+                                    <option value="">Elegir...</option>
+                                    {(categories || []).map((c) => (
+                                      <option key={`mv-${c.id}`} value={String(c.id)}>{c.name || c.fullname || c.text}</option>
+                                    ))}
+                                  </select>
+                                </div>
+                                <button style={{ marginLeft: 0 }} type="button" className="move-btn" onClick={handleMoveSelectedCategories}>Mover</button>
                               </div>
                             </div>
                           </div>
@@ -931,8 +985,9 @@ export default function CoursesView() {
                             <>
                             <div className="create-controls" role="toolbar" aria-label="Crear cursos" ref={createControlsRef}>
                               <button
+                                style={{ marginBottom: 0, marginTop: 0}}
                                 type="button"
-                                className="create-category-btn create-course-btn"
+                                className="create-course-btn"
                                 onClick={() => navigate('/courses/new', { state: { parentId: selectedCategory } })}
                               >
                                 Crear nuevo curso
@@ -1115,18 +1170,21 @@ export default function CoursesView() {
                               <div className="move-top">
                                 <div className="move-first">Mover los cursos seleccionados a...</div>
                                 <div className="move-controls">
+                                  <div className="select-wrap form-inline bulk-caret">
                                     <select
-                                    className="move-select"
-                                    value={moveTargetCategory}
-                                    onChange={(e) => setMoveTargetCategory(String(e.target.value))}
-                                    disabled={selectedCourseIds.size === 0}
-                                    title={selectedCourseIds.size === 0 ? 'Selecciona al menos un curso para activar este filtro' : 'Selecciona la categoría de destino'}
-                                  >
-                                    <option value="">Elegir...</option>
-                                    {(categories || []).map((c) => (
-                                      <option key={c.id} value={String(c.id)}>{c.name || c.fullname || c.text}</option>
-                                    ))}
-                                  </select>
+                                      className="move-select moodle-select ordering-select custom-select mform-select"
+                                      value={moveTargetCourse}
+                                      onChange={(e) => setMoveTargetCourse(String(e.target.value))}
+                                      disabled={selectedCourseIds.size === 0}
+                                      title={selectedCourseIds.size === 0 ? 'Selecciona al menos un curso para activar este filtro' : 'Selecciona la categoría de destino'}
+                                      style={{ width: '306.417px' }}
+                                    >
+                                      <option value="">Elegir...</option>
+                                      {(categories || []).map((c) => (
+                                        <option key={c.id} value={String(c.id)}>{c.name || c.fullname || c.text}</option>
+                                      ))}
+                                    </select>
+                                  </div>
                                   <button type="button" className="move-btn" onClick={handleMoveSelectedCourses}>Mover</button>
                                 </div>
                               </div>
