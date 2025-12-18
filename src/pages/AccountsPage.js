@@ -11,7 +11,7 @@ function AccountsPage() {
       
       <div className="category-sections">
         <div className="category-section">
-          <h3 className="category-section-title" onClick={() => navigate('/')}>
+          <h3 className="category-section-title" onClick={() => navigate('/usuarios')}>
             Examinar lista de usuarios
           </h3>
         </div>

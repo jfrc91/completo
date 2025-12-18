@@ -42,7 +42,7 @@ function ZajunaSidebar() {
             <SidebarNavItem 
               icon="home"
               text="Página principal del sitio" 
-              href="/" 
+              href="/usuarios" 
               level={1}
             />
             <SidebarNavItem 
@@ -117,7 +117,7 @@ function ZajunaSidebar() {
                 />
                 {expandedItems.adminAccounts && (
                   <>
-                    <SidebarNavItem icon="cog" text="Examinar lista de usuarios" href="/" level={3} />
+                    <SidebarNavItem icon="cog" text="Examinar lista de usuarios" href="/usuarios" level={3} />
                     <SidebarNavItem icon="cog" text="Acciones de usuario masivas" href="#" level={3} />
                     <SidebarNavItem icon="cog" text="Crear un nuevo usuario" href="/users/new" level={3} />
                     <SidebarNavItem icon="cog" text="Gestión de usuarios" href="#" level={3} />
